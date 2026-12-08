@@ -48,6 +48,7 @@
     dom.screenLife = document.getElementById('screen-life');
     dom.screenPet = document.getElementById('screen-pet');
     dom.screenSandbox = document.getElementById('screen-sandbox');
+    dom.screenTyping = document.getElementById('screen-typing');
     dom.btnModulesPrev = document.getElementById('btn-modules-prev');
     dom.btnModulesNext = document.getElementById('btn-modules-next');
     dom.btnProjectsBack = document.getElementById('btn-projects-back');
@@ -55,7 +56,9 @@
     dom.topbar = document.getElementById('app-topbar');
     dom.mark = document.getElementById('app-mark');
     dom.btnTopbarSandbox = document.getElementById('btn-topbar-sandbox');
+    dom.btnTopbarTyping = document.getElementById('btn-topbar-typing');
     dom.btnStartSandbox = document.getElementById('btn-start-sandbox');
+    dom.btnStartTyping = document.getElementById('btn-start-typing');
     dom.breadcrumb = document.getElementById('app-breadcrumb');
     dom.progressFill = document.getElementById('progress-fill');
 
@@ -509,6 +512,11 @@
     if (window.VkatSandbox && wasSandbox && screen !== 'sandbox') {
       window.VkatSandbox.leave();
     }
+    // Экран тренажёра клавиатуры: перед уходом остановить таймеры и сохранить
+    const wasTyping = dom.screenTyping && dom.screenTyping.classList.contains('active');
+    if (window.VkatTyping && wasTyping && screen !== 'typing') {
+      window.VkatTyping.leave();
+    }
     const wasLesson = dom.screenLesson && dom.screenLesson.classList.contains('active');
     const wasCatalog = dom.screenStart.classList.contains('active');
     const wasStart = wasCatalog && catalogPage === catalogPages.start;
@@ -523,6 +531,7 @@
     if (dom.screenLife) dom.screenLife.classList.remove('active');
     if (dom.screenPet) dom.screenPet.classList.remove('active');
     if (dom.screenSandbox) dom.screenSandbox.classList.remove('active');
+    if (dom.screenTyping) dom.screenTyping.classList.remove('active');
 
     updateProfileBadges();
 
@@ -567,6 +576,10 @@
         if (dom.screenSandbox) dom.screenSandbox.classList.add('active');
         dom.topbar.style.display = 'none';
         if (window.VkatSandbox) window.VkatSandbox.enter(wasLesson ? 'lesson' : wasAdvanced ? 'advanced' : 'start');
+      } else if (screen === 'typing') {
+        if (dom.screenTyping) dom.screenTyping.classList.add('active');
+        dom.topbar.style.display = 'none';
+        if (window.VkatTyping) window.VkatTyping.enter(wasLesson ? 'lesson' : wasAdvanced ? 'advanced' : wasSandbox ? 'sandbox' : 'start');
       } else if (screen === 'finish') {
         dom.screenFinish.classList.add('active');
         dom.topbar.style.display = 'flex';
@@ -854,6 +867,8 @@
     if (dom.btnTreeStart) dom.btnTreeStart.addEventListener('click', openTreeDrawer);
     if (dom.btnTopbarSandbox) dom.btnTopbarSandbox.addEventListener('click', () => showScreen('sandbox'));
     if (dom.btnStartSandbox) dom.btnStartSandbox.addEventListener('click', () => showScreen('sandbox'));
+    if (dom.btnTopbarTyping) dom.btnTopbarTyping.addEventListener('click', () => showScreen('typing'));
+    if (dom.btnStartTyping) dom.btnStartTyping.addEventListener('click', () => showScreen('typing'));
     dom.btnModulesPrev.addEventListener('click', () => showScreen(catalogPage.prev[0]));
     dom.btnModulesNext.addEventListener('click', () => showScreen(catalogPage.next[0]));
     if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => showScreen('advanced'));
@@ -1007,7 +1022,7 @@
     if (activeProfile) {
       await loadStorage();
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || (window.location.hash ? window.location.hash.slice(1) : null);
-      if (urlScreen && ['start', 'lesson', 'advanced', 'projects', 'pet', 'life', 'sandbox', 'profiles', 'finish'].includes(urlScreen)) {
+      if (urlScreen && ['start', 'lesson', 'advanced', 'projects', 'pet', 'life', 'sandbox', 'typing', 'profiles', 'finish'].includes(urlScreen)) {
         showScreen(urlScreen);
       } else {
         showScreen('start');
@@ -1020,6 +1035,7 @@
     }
 
     if (window.VkatSandbox) window.VkatSandbox.init();
+    if (window.VkatTyping) window.VkatTyping.init();
 
     // Фоновая подготовка Pyodide
     if (dom.startStatus) dom.startStatus.textContent = 'Подготовка среды Python...';

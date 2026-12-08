@@ -159,13 +159,13 @@ check('require незарегистрированного имени броса�
 check('require зарегистрированного имени возвращает сервис', Vkat.require('__validation_probe')[0] === 1);
 const EXPECTED_SERVICES = ['storage', 'errors', 'checker', 'codeHints', 'autocomplete', 'glyphs', 'highlighter',
   'profiles', 'renderers', 'checkers', 'connect', 'help', 'gridWarp', 'life', 'petArt', 'petDictionaryLab',
-  'pet', 'sandbox', 'app'];
+  'pet', 'sandbox', 'typingEngine', 'typingKeyboard', 'typing', 'app'];
 const missingServices = EXPECTED_SERVICES.filter(s => !Vkat.list().includes(s));
-check('все 19 app-сервисов зарегистрированы в kernel', missingServices.length === 0);
+check('все 22 app-сервисов зарегистрированы в kernel', missingServices.length === 0);
 check('window-алиасы сервисов сохранены (контракт валидатора/харнесса/types.d.ts)',
   ['VkatStorage', 'FriendlyErrors', 'CodeChecker', 'CodeHints', 'CodeIntelliSense', 'Glyphs', 'PythonHighlighter',
    'VkatProfiles', 'VkatRenderers', 'VkatCheckers', 'VkatConnect', 'VkatHelp', 'VkatGridWarp', 'VkatLife',
-   'PetArt', 'PetDictionaryLab', 'VkatPet', 'VkatSandbox', 'VkatApp'].every(n => Boolean(context.window[n])));
+   'PetArt', 'PetDictionaryLab', 'VkatPet', 'VkatSandbox', 'TypingEngine', 'TypingKeyboard', 'VkatTyping', 'VkatApp'].every(n => Boolean(context.window[n])));
 
 console.log('\n=== Валидация этапов и тем ===');
 check('Модуль ООП доступен после практикума и перед «Разборами»',
@@ -1521,6 +1521,76 @@ async function runBridgeValidation() {
   check('Sandbox: манифест подключает app/sandbox.js', vkatManifest.app.includes('app/sandbox.js'));
   check('Sandbox: styles.css содержит селекторы #screen-sandbox и .sandbox-header',
     currentCss.includes('#screen-sandbox') && currentCss.includes('.sandbox-header'));
+
+  // ── 23. Модуль «Тренажёр клавиатуры» (Typing) ───────────────────────────────
+  console.log('\n=== Валидация модуля Тренажёр клавиатуры (Typing) ===');
+
+  const typingFiles = [
+    'content/typing/snippets.js',
+    'app/typing-engine.js',
+    'app/typing-keyboard.js',
+    'app/typing.js'
+  ];
+  typingFiles.forEach(rel => {
+    const full = path.join(__dirname, '..', rel);
+    check(`Typing: файл ${rel} существует на диске`, fs.existsSync(full));
+    const src = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+    check(`Typing: ${rel} не содержит запрещённых импортов и прямого localStorage/sessionStorage`,
+      !src.includes('require(') && !/import\s+.*from\s+['"]/.test(src) &&
+      !src.includes('localStorage') && !src.includes('sessionStorage'));
+  });
+
+  check('Typing: манифест подключает snippets.js и три app-модуля',
+    vkatManifest.content.includes('content/typing/snippets.js') &&
+    vkatManifest.app.includes('app/typing-engine.js') &&
+    vkatManifest.app.includes('app/typing-keyboard.js') &&
+    vkatManifest.app.includes('app/typing.js'));
+
+  const TG = context.TypingGenerator;
+  const TE = context.TypingEngine;
+  const TK = context.TypingKeyboard;
+  const VT = context.VkatTyping;
+  check('Typing: экспортированы TYPING_PACKS, TypingGenerator, TypingEngine, TypingKeyboard, VkatTyping',
+    Boolean(Array.isArray(context.TYPING_PACKS) && context.TYPING_PACKS.length === 5 && TG && TE && TK && VT));
+
+  if (TG && typeof TG.generate === 'function') {
+    const genOk = ['words', 'code', 'blocks', 'texts', 'stress'].every(pack =>
+      ['base', 'full'].every(lvl => {
+        const it = TG.generate(pack, lvl);
+        return Boolean(it && typeof it.code === 'string' && it.code.length > 5);
+      })
+    );
+    check('Typing: TypingGenerator.generate работает для всех 5 режимов и уровней base/full', genOk);
+  }
+
+  if (TE && typeof TE.createSession === 'function') {
+    const s1 = TE.createSession({ strictMode: true, tabAsSpaces: true, autoPairs: true });
+    s1.loadSnippet({ code: 'f(a)' });
+    const rOpen = s1.handleChar('f', 1000);
+    const rParen = s1.handleChar('(', 1100);
+    const rBody = s1.handleChar('a', 1200);
+    check('Typing: движок закрывает автопару () и пропускает ) после содержимого',
+      rOpen.correct === true && rParen.correct === true && rBody.snippetDone === true);
+
+    const s2 = TE.createSession({ strictMode: true, tabAsSpaces: true, autoPairs: true });
+    s2.loadSnippet({ code: 'if x:\n    y = 1' });
+    'if x:'.split('').forEach((c, idx) => s2.handleChar(c, 2000 + idx * 50));
+    s2.handleEnter(2300);
+    const rTab = s2.handleTab(2400);
+    const rLayout = s2.handleChar('н', 2500);
+    check('Typing: handleTab закрывает 4 пробела отступа, а кириллица ловит layoutMismatch',
+      rTab.correct === true && rTab.tabSpaces === 4 &&
+      rLayout.correct === false && rLayout.layoutMismatch === true);
+  }
+
+  check('Typing: index.html содержит #screen-typing и кнопки в топбарах',
+    currentHtml.includes('id="screen-typing"') &&
+    currentHtml.includes('id="btn-start-typing"') &&
+    currentHtml.includes('id="btn-topbar-typing"'));
+  check('Typing: styles.css содержит .btn-typing-nav, #screen-typing и .typing-caret',
+    currentCss.includes('.btn-typing-nav') &&
+    currentCss.includes('#screen-typing') &&
+    currentCss.includes('.typing-caret'));
 }
 
 runStorageValidation().catch(err => {

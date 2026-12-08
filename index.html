@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css?v=3.9.0">
+  <link rel="stylesheet" href="app/styles.css?v=3.10.0">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
@@ -24,6 +24,7 @@
       </div>
       <button id="btn-tree-toggle" class="btn-tree-toggle" title="Оглавление курса">дерево тем</button>
       <button type="button" id="btn-topbar-sandbox" class="btn-tree-toggle" style="margin-left: 8px;" title="Свободная песочница Python">песочница</button>
+      <button type="button" id="btn-topbar-typing" class="btn-tree-toggle btn-typing-nav" title="Отдельный модуль: 15-минутная разминка печати">разминка · печать</button>
     </div>
     <div class="topbar-right">
       <div id="app-user-badge" class="topbar-user" title="Активный профиль">
@@ -218,6 +219,7 @@
           <span>connect</span>
         </div>
         <button id="btn-tree-start" class="btn-tree-toggle" title="Оглавление курса">дерево тем</button>
+        <button type="button" id="btn-start-typing" class="btn-tree-toggle btn-typing-nav" title="Отдельный модуль: 15-минутная разминка печати">разминка · печать</button>
       </div>
       <div id="start-user-badge" class="topbar-user" title="Активный профиль">
         <span id="start-user-name" class="user-name"></span>
@@ -537,6 +539,165 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- ЭКРАН 6: КЛАВИАТУРНЫЙ ТРЕНАЖЁР (РАЗМИНКА) -->
+  <div id="screen-typing" class="screen">
+    <header class="typing-topbar">
+      <div class="typing-topbar-brand">
+        <button type="button" id="btn-typing-back" class="btn-ghost-sm" title="Вернуться назад">← Назад</button>
+        <div class="mark">
+          <svg viewBox="0 0 28 18" fill="none" class="brand-sign-mini" aria-hidden="true">
+            <path d="M4 2.5L11 9L4 15.5" stroke="#FF6A00" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="14" y="13.5" width="10" height="2.75" rx="1.375" fill="#FFFFFF"/>
+          </svg>
+          <span>connect <span class="typing-mark-sub">· разминка</span></span>
+        </div>
+
+        <nav id="typing-mode-tabs" class="mode-tabs" aria-label="Режим генерации текста">
+          <button type="button" class="mode-tab" data-pack="words">слова</button>
+          <button type="button" class="mode-tab is-active" data-pack="code">код</button>
+          <button type="button" class="mode-tab" data-pack="blocks">блоки</button>
+          <button type="button" class="mode-tab" data-pack="texts">тексты</button>
+          <button type="button" class="mode-tab" data-pack="stress">стресс</button>
+        </nav>
+      </div>
+
+      <div class="typing-topbar-actions">
+        <button type="button" id="btn-typing-kb" class="typing-topbar-btn is-active">клавиатура: вкл</button>
+      </div>
+    </header>
+
+    <div class="progress-track">
+      <div id="typing-progress-fill" class="progress-fill"></div>
+    </div>
+
+    <main class="typing-stage-shell">
+      <div class="typing-controls-bar">
+        <div class="typing-controls-group">
+          <div class="typing-control-block" role="group" aria-label="Длительность замера">
+            <button type="button" class="typing-seg-btn" data-typing-round="30s">30с</button>
+            <button type="button" class="typing-seg-btn is-active" data-typing-round="60s">60с</button>
+            <button type="button" class="typing-seg-btn" data-typing-round="3m">3 мин</button>
+            <button type="button" class="typing-seg-btn" data-typing-round="5m">5 мин</button>
+            <button type="button" class="typing-seg-btn" data-typing-round="free">без времени</button>
+          </div>
+
+          <span class="typing-control-divider" aria-hidden="true"></span>
+
+          <div class="typing-control-block" role="group" aria-label="Уровень">
+            <button type="button" class="typing-seg-btn" data-typing-level="base">база</button>
+            <button type="button" class="typing-seg-btn is-active" data-typing-level="full">полный</button>
+          </div>
+
+          <span class="typing-control-divider" aria-hidden="true"></span>
+
+          <div class="typing-control-block typing-control-block-options" role="group" aria-label="Параметры ввода">
+            <button type="button" id="btn-typing-strict" class="typing-seg-btn is-toggle-on">строгий</button>
+            <button type="button" id="btn-typing-tab" class="typing-seg-btn is-toggle-on">табуляция: Tab</button>
+            <button type="button" id="btn-typing-pairs" class="typing-seg-btn is-toggle-on">автопары</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="typing-hud-row">
+        <div class="typing-hud-metrics">
+          <div class="typing-hud-metric">
+            <span id="typing-metric-timer" class="typing-hud-val is-accent">60с</span>
+          </div>
+          <div class="typing-hud-metric">
+            <span id="typing-metric-cpm" class="typing-hud-val">0</span>
+            <span class="typing-hud-lbl">cpm</span>
+          </div>
+          <div class="typing-hud-metric">
+            <span id="typing-metric-acc" class="typing-hud-val">100%</span>
+            <span class="typing-hud-lbl">точность</span>
+          </div>
+          <div class="typing-hud-metric">
+            <span id="typing-metric-err" class="typing-hud-val">0</span>
+            <span class="typing-hud-lbl">ошибок</span>
+          </div>
+        </div>
+
+        <div class="typing-snippet-meta">
+          <span id="typing-hud-best" class="typing-hud-best">рекорд: —</span>
+          <span id="typing-snippet-tag" class="typing-snippet-tag">генератор</span>
+        </div>
+      </div>
+
+      <div id="typing-editor-shell" class="typing-editor-shell">
+        <input
+          type="text"
+          id="typing-input"
+          class="typing-hidden-input"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Поле ввода кода"
+        >
+        <div class="typing-code-stage">
+          <span id="typing-caret" class="typing-caret" aria-hidden="true"></span>
+          <div id="typing-code-lines" class="typing-code-lines" aria-live="off"></div>
+        </div>
+        <div id="typing-focus-banner" class="typing-focus-banner" hidden>
+          кликни сюда, чтобы вернуть фокус и продолжить ввод
+        </div>
+      </div>
+
+      <div id="typing-summary-card" class="typing-summary-card" hidden>
+        <div class="typing-summary-head">
+          <div class="typing-summary-title">✓ Замер завершён</div>
+          <div id="typing-summary-sub" class="typing-summary-sub"></div>
+        </div>
+
+        <div class="typing-summary-grid">
+          <div class="typing-summary-stat">
+            <div id="typing-sum-cpm" class="typing-summary-stat-val">0</div>
+            <div class="typing-summary-stat-lbl">символов / мин</div>
+          </div>
+          <div class="typing-summary-stat">
+            <div id="typing-sum-wpm" class="typing-summary-stat-val">0</div>
+            <div class="typing-summary-stat-lbl">слов / мин</div>
+          </div>
+          <div class="typing-summary-stat">
+            <div id="typing-sum-acc" class="typing-summary-stat-val">100%</div>
+            <div class="typing-summary-stat-lbl">точность</div>
+          </div>
+          <div class="typing-summary-stat">
+            <div id="typing-sum-layout" class="typing-summary-stat-val">0</div>
+            <div class="typing-summary-stat-lbl">сбоев раскладки</div>
+          </div>
+        </div>
+
+        <div id="typing-summary-weak" class="typing-summary-weak"></div>
+
+        <div class="typing-summary-actions">
+          <button type="button" id="btn-typing-repeat" class="typing-btn-primary">Ещё раунд</button>
+        </div>
+      </div>
+
+      <div class="typing-status-strip">
+        <div id="typing-status-hint" class="typing-status-hint" role="status"></div>
+        <div class="typing-action-links">
+          <button type="button" id="btn-typing-finish" class="typing-link-btn" hidden>завершить</button>
+          <button type="button" id="btn-typing-skip" class="typing-link-btn" title="Ctrl+Enter">следующий</button>
+          <button type="button" id="btn-typing-restart" class="typing-link-btn" title="Esc">сбросить</button>
+        </div>
+      </div>
+
+      <div id="typing-keyboard-panel" class="typing-keyboard-panel" aria-hidden="true"></div>
+    </main>
+
+    <footer class="typing-bottombar">
+      <span id="typing-bottom-mode">python · код</span>
+      <span class="typing-bottombar-shortcuts">
+        <span><kbd class="keycap">Esc</kbd> новый замер</span>
+        <span><kbd class="keycap">Ctrl</kbd> <kbd class="keycap">Enter</kbd> другой текст</span>
+        <span><kbd class="keycap">Tab</kbd> отступ</span>
+      </span>
+      <span id="typing-bottom-step">фрагментов пройдено: 0</span>
+    </footer>
   </div>
 
   <!-- ЭКРАН 3: ФИНАЛЬНЫЙ -->
@@ -1610,7 +1771,7 @@ def _match_output_proxy(actual_str, expected_str):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=3.9.0"></script>
+  <script src="content/manifest.js?v=3.10.0"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1619,7 +1780,7 @@ def _match_output_proxy(actual_str, expected_str):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=3.9.0"><\/script>');
+        document.write('<script src="' + all[i] + '?v=3.10.0"><\/script>');
       }
     })();
   </script>

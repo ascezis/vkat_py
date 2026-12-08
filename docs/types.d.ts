@@ -332,7 +332,15 @@ interface Window {
   VKAT_MANIFEST?: { content: string[]; app: string[] };
   /** Микро-контейнер зависимостей (app/kernel.js, загружается первым). */
   Vkat?: VkatKernelApi;
+  /** Экран песочницы Python (app/sandbox.js). */
   VkatSandbox?: VkatSandboxApi;
+  /** Словарь и генератор клавиатурного тренажёра (content/typing/snippets.js). */
+  TYPING_PACKS?: Array<{ id: string; label: string; title: string }>;
+  TypingGenerator?: Record<string, any>;
+  /** Движок, клавиатура и контроллер клавиатурного тренажёра. */
+  TypingEngine?: Record<string, any>;
+  TypingKeyboard?: Record<string, any>;
+  VkatTyping?: Record<string, any>;
   COURSE_STAGES?: CourseStage[];
   COURSE_TOPICS?: CourseTopic[];
   COURSE_SELFTEST?: Record<string, SelftestEntry>;

@@ -56,7 +56,9 @@ window.VKAT_MANIFEST = {
     'content/cheatsheet.js',
     // Витрина пет-проектов (вне COURSE_TOPICS/COURSE_STAGES)
     'content/projects/life/tasks.js',
-    'content/projects/pet/tasks.js'
+    'content/projects/pet/tasks.js',
+    // Словарь и генератор клавиатурного тренажёра
+    'content/typing/snippets.js'
   ],
 
   // ─── Ядро и модули приложения ────────────────────────────────────────────────
@@ -81,6 +83,9 @@ window.VKAT_MANIFEST = {
     'app/pet-dictionary-lab.js',
     'app/pet-renderer.js',
     'app/sandbox.js',
+    'app/typing-engine.js',
+    'app/typing-keyboard.js',
+    'app/typing.js',
     'app/app.js'
   ]
 };

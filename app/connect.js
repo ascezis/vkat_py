@@ -206,6 +206,7 @@
       lesson: 'task',
       finish: 'summary',
       sandbox: 'sandbox',
+      typing: 'typing',
       projects: 'projects',
       pet: 'pet',
       life: 'life'
@@ -269,6 +270,15 @@
       } else {
         location.topicId = 'life';
         location.topicTitle = 'Alife-System';
+      }
+    } else if (screen === 'typing') {
+      location.stageTitle = 'Разминка';
+      location.topicTitle = 'Клавиатурный тренажёр';
+      const typingState = window.VkatTyping && window.VkatTyping._state;
+      if (typingState) {
+        location.itemTitle = `${typingState.packId} · ${typingState.level} (${typingState.roundMode})`;
+      } else {
+        location.itemTitle = 'Печать';
       }
     }
     return location;
@@ -491,6 +501,29 @@
     return post(session.base + '/report', payload);
   }
 
+  /**
+   * Итог замера клавиатурной разминки (typing_round)
+   */
+  function trackTypingRound(summary) {
+    if (!session || !summary) return;
+    touchActivity();
+    sendEvent({
+      kind: 'typing_round',
+      ts: Date.now(),
+      profileId: session.profileId,
+      name: session.name,
+      packId: summary.packId || null,
+      level: summary.level || null,
+      roundMode: summary.roundMode || null,
+      cpm: summary.cpm || 0,
+      wpm: summary.wpm || 0,
+      accuracy: summary.accuracy != null ? summary.accuracy : 100,
+      layoutErrors: summary.layoutErrors || 0,
+      completedSnippets: summary.completedSnippets || 0,
+      rawKeystrokes: summary.rawKeystrokes || 0
+    });
+  }
+
   window.VkatConnect = {
     sessionStart,
     sessionEnd,
@@ -499,6 +532,7 @@
     trackCheck,
     trackItemComplete,
     trackStageComplete,
+    trackTypingRound,
     // Для самопроверки (dev/run_js_validation.js) и отладки
     isEnabled,
     resolveEndpoint

@@ -73,18 +73,7 @@ body {
   gap: 16px;
 }
 
-#screen-start .topbar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-}
-#btn-guided-start { justify-self: center; }
-#start-user-badge { justify-self: end; }
-@media (max-width: 640px) {
-  #screen-start .topbar { grid-template-columns: 1fr auto; }
-  #btn-guided-start { grid-row: 2; grid-column: 1 / -1; }
-  #start-user-badge { grid-row: 1; grid-column: 2; }
-  #screen-start .topbar-brand { flex-wrap: wrap; }
-}
+#screen-start .topbar-brand { flex-wrap: wrap; }
 
 .btn-tree-toggle {
   font-family: var(--font-mono);
@@ -1281,25 +1270,19 @@ body {
    КАРТОЧКИ ЭТАПОВ, КАРУСЕЛЬ МОДУЛЕЙ И ВИТРИНА ПЕТ-ПРОЕКТОВ (СТАРТОВЫЙ ЭКРАН)
    ========================================================================== */
 
-/* Карусель: стрелки <> по бокам сетки модулей ведут на витрину пет-проектов */
 .modules-carousel {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas: 'prev grid next';
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   width: 100%;
   max-width: 1180px;
-  margin: 10px auto 10px;
+  margin: 10px auto;
 }
 
-.modules-nav-prev { grid-area: prev; }
-.modules-nav-next { grid-area: next; }
-
 .modules-nav-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 72px;
   padding: 0;
@@ -1307,24 +1290,21 @@ body {
   border: 1px solid var(--border);
   color: var(--text-muted);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
 }
 
 .modules-nav-arrow svg { width: 15px; height: 18px; }
-
 .modules-nav-arrow:hover {
   border-color: var(--border-strong);
   color: var(--text);
   background: var(--bg-panel-alt);
 }
-
 .modules-nav-arrow:focus-visible {
   outline: 1px solid var(--brand-orange);
   outline-offset: 2px;
 }
 
 .start-modules-grid {
-  grid-area: grid;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 340px));
   gap: 12px 18px;
@@ -1338,10 +1318,16 @@ body {
   display: contents;
 }
 
+@media (max-width: 860px) {
+  .modules-carousel { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .modules-carousel .start-modules-grid { order: 1; }
+  .modules-nav-arrow { width: 72px; height: 44px; }
+}
+
 /* В неполном ряду карточки модулей остаются по центру. */
 @media (min-width: 769px) {
-  #screen-start .start-modules-grid { display: flex; flex-wrap: wrap; }
-  #stage-cards > .stage-card { flex: 1 1 280px; max-width: 340px; }
+  .start-modules-grid { display: flex; flex-wrap: wrap; }
+  .stage-cards > .stage-card { flex: 1 1 280px; max-width: 340px; }
 }
 
 /* Витрина пет-проектов (#screen-projects) */
@@ -2619,19 +2605,6 @@ body {
   .visual { max-width: none; }
   .editor, .predict-input { font-size: 16px; }   /* iOS не зумит поле при фокусе */
   .editor-wrapper { height: 260px; }
-  /* Карусель: пара стрелок по центру над сеткой.
-     Не grid-areas: spanning-элемент 'grid grid' распирает auto-треки,
-     и стрелки разъезжаются по четвертям. Flex-wrap + order. */
-  .modules-carousel {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-  }
-  .modules-nav-prev, .modules-nav-next { order: 1; }
-  .modules-nav-arrow { width: 72px; height: 44px; }
-  .start-modules-grid { order: 2; margin: 0 auto; }
   .projects-center { padding: 12px 20px 20px; }
 }
 
@@ -2836,8 +2809,6 @@ body {
   .kicker { margin-bottom: 8px; }
   .start-center h1 { font-size: 26px; max-width: 28ch; min-height: 48px; margin-bottom: 10px; }
   .start-sub { margin-bottom: 14px; font-size: 14px; }
-  .modules-carousel { margin: 12px auto 10px; gap: 12px; }
-  .modules-nav-arrow { height: 56px; }
   .start-modules-grid { gap: 14px 18px; }
   .projects-center { padding: 16px 20px 12px; }
   .stage-card { padding: 16px 20px; }

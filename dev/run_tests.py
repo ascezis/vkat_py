@@ -1281,6 +1281,46 @@ else:
     print(f"  × [regression_stdin_clean_runs_fail] ОШИБКА: неверное решение принято: {res_stdin_fail}")
     failed_tests += 1
 
+class_cart = """class Cart:
+    def __init__(self):
+        self.items = []
+
+
+def cart_sizes():
+    first = Cart()
+    second = Cart()
+    first.items.append("book")
+    return [len(first.items), len(second.items)]
+"""
+cart_task = {"tests": [{"call": "cart_sizes()", "returns": [1, 0]}]}
+shared_cart = class_cart.replace("    def __init__(self):\n        self.items = []", "    items = []")
+inheritance = """class Pet:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return self.name
+
+
+class Cat(Pet):
+    def speak(self):
+        return super().speak() + ": meow"
+
+
+print(Cat("Byte").speak())
+"""
+for label, result, failure in [
+    ("class_instance_state", check_solution(class_cart, cart_task), None),
+    ("class_shared_state", check_solution(shared_cart, cart_task), "TestFailed"),
+    ("class_inheritance_super", check_solution(inheritance, {"expectedOutput": "Byte: meow"}), None),
+]:
+    if result["passed"] == (failure is None) and result.get("title") == failure:
+        print(f"  ✓ [{label}]")
+        passed_tests += 1
+    else:
+        print(f"  × [{label}] {result}")
+        failed_tests += 1
+
 print(f"\nИТОГ: {passed_tests} пройдено, {failed_tests} ошибок.")
 if failed_tests > 0:
     sys.exit(1)

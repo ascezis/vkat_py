@@ -906,7 +906,201 @@
       tx(180, 174, 'a[i][j] → result[j][i]', 'gt', mid), 195);
   }
 
+  function classOverview() {
+    n = 0;
+    return svg(
+      rect(90, 20, 180, 130, "gm") +
+      tx(180, 44, "Door", "gT", mid) +
+      path("M90 56 H270", "gm") +
+      tx(180, 82, "данные: is_open", "gt", mid) +
+      path("M90 98 H270", "gl dash") +
+      tx(180, 120, "действия: open()", "gt", mid) +
+      tx(180, 140, "close()", "gt", mid),
+      170
+    );
+  }
+
+  function separateDataActions() {
+    n = 0;
+    return svg(
+      tx(80, 24, "данные", "gt", mid) +
+      tx(280, 24, "действия", "gt", mid) +
+      rect(20, 40, 120, 36, "gm") +
+      tx(80, 63, "лампа", "gT", mid) +
+      rect(20, 114, 120, 36, "gm") +
+      tx(80, 137, "дверь", "gT", mid) +
+      rect(220, 40, 120, 36, "gm") +
+      tx(280, 63, "open()", "gT", mid) +
+      rect(220, 114, 120, 36, "gm") +
+      tx(280, 137, "switch()", "gT", mid) +
+      path("M140 58 L220 132", "gl dash") +
+      path("M140 132 L220 58", "gl dash"),
+      180
+    );
+  }
+
+  function classInstances() {
+    n = 0;
+    return svg(
+      rect(110, 16, 140, 38, "gm") +
+      tx(180, 40, "класс Lamp", "gT", mid) +
+      path("M150 54 L90 112 M90 102 L90 112 L100 110", "gm") +
+      path("M210 54 L270 112 M260 110 L270 112 L270 102", "gm") +
+      rect(30, 112, 120, 48, "gm") +
+      tx(90, 132, "объект", "gT", mid) +
+      tx(90, 150, "on = True", "gt", mid) +
+      rect(210, 112, 120, 48, "gm") +
+      tx(270, 132, "объект", "gT", mid) +
+      tx(270, 150, "on = False", "gt", mid),
+      180
+    );
+  }
+
+  function independentObjects() {
+    n = 0;
+    return svg(
+      tx(90, 28, "a = Lamp()", "gT", mid) +
+      tx(270, 28, "b = Lamp()", "gT", mid) +
+      path("M90 40 V80 M84 72 L90 80 L96 72", "gm") +
+      path("M270 40 V80 M264 72 L270 80 L276 72", "gm") +
+      rect(30, 84, 120, 56, "gm") +
+      tx(90, 117, "on = True", "gt", mid) +
+      rect(210, 84, 120, 56, "gm") +
+      tx(270, 117, "on = False", "gt", mid),
+      170
+    );
+  }
+
+  function sharedObject() {
+    n = 0;
+    return svg(
+      tx(90, 32, "a", "gT", mid) +
+      tx(270, 32, "b = a", "gT", mid) +
+      path("M90 44 L155 92 M144 91 L155 92 L151 82", "gm") +
+      path("M270 44 L205 92 M209 82 L205 92 L216 91", "gm") +
+      rect(110, 94, 140, 50, "gm") +
+      tx(180, 124, "один объект", "gT", mid),
+      170
+    );
+  }
+
+  function constructorArguments() {
+    n = 0;
+    return svg(
+      tx(180, 28, "Lamp(\"синий\")", "gT", mid) +
+      path("M180 40 V68 M174 60 L180 68 L186 60", "gm") +
+      rect(70, 70, 220, 38, "gm") +
+      tx(180, 94, "__init__(self, color)", "gT", mid) +
+      path("M180 108 V134 M174 126 L180 134 L186 126", "gm") +
+      rect(90, 136, 180, 34, "gm") +
+      tx(180, 158, "self.color", "gT", mid),
+      180
+    );
+  }
+
+  function independentItemLists() {
+    n = 0;
+    return svg(
+      rect(25, 30, 140, 100, "gm") +
+      tx(95, 60, "объект a", "gT", mid) +
+      rect(45, 76, 100, 36, "gm") +
+      tx(95, 99, "items: [ ]", "gt", mid) +
+      rect(195, 30, 140, 100, "gm") +
+      tx(265, 60, "объект b", "gT", mid) +
+      rect(215, 76, 100, 36, "gm") +
+      tx(265, 99, "items: [ ]", "gt", mid),
+      160
+    );
+  }
+
+  function methodStateChange() {
+    n = 0;
+    return svg(
+      rect(20, 50, 100, 50, "gm") +
+      tx(70, 80, "on = False", "gt", mid) +
+      path("M124 75 H232 M222 69 L232 75 L222 81", "gm") +
+      tx(180, 60, "switch()", "gT", mid) +
+      rect(240, 50, 100, 50, "gm") +
+      tx(290, 80, "on = True", "gt", mid),
+      150
+    );
+  }
+
+  function methodResult() {
+    n = 0;
+    return svg(
+      rect(110, 60, 140, 50, "gm") +
+      tx(180, 90, "объект Lamp", "gT", mid) +
+      tx(55, 35, "switch()", "gT", mid) +
+      path("M60 46 L106 72 M95 72 L106 72 L101 62", "gm") +
+      tx(55, 150, "меняет", "gt", mid) +
+      tx(305, 35, "is_on()", "gT", mid) +
+      path("M254 96 L300 130 M289 129 L300 130 L295 120", "gm") +
+      tx(305, 150, "True", "gt", mid),
+      170
+    );
+  }
+
+  function objectCollection() {
+    n = 0;
+    return svg(
+      rect(20, 20, 320, 130, "gm") +
+      tx(180, 46, "Library", "gT", mid) +
+      tx(180, 68, "books: список", "gt", mid) +
+      rect(40, 86, 80, 44, "gm") +
+      tx(80, 113, "Book", "gT", mid) +
+      rect(140, 86, 80, 44, "gm") +
+      tx(180, 113, "Book", "gT", mid) +
+      rect(240, 86, 80, 44, "gm") +
+      tx(280, 113, "Book", "gT", mid),
+      170
+    );
+  }
+
+  function queryEachObject() {
+    n = 0;
+    return svg(
+      tx(180, 28, "count_open()", "gT", mid) +
+      path("M180 40 L70 100 M78 90 L70 100 L83 100", "gm") +
+      path("M180 40 V100 M174 92 L180 100 L186 92", "gm") +
+      path("M180 40 L290 100 M277 100 L290 100 L282 90", "gm") +
+      rect(30, 104, 80, 44, "gm") +
+      tx(70, 131, "Door", "gT", mid) +
+      rect(140, 104, 80, 44, "gm") +
+      tx(180, 131, "Door", "gT", mid) +
+      rect(250, 104, 80, 44, "gm") +
+      tx(290, 131, "Door", "gT", mid),
+      180
+    );
+  }
+
   const REGISTRY = {
+    oop_together: { draw: objectCollection, cap: "Один объект хранит список других объектов" },
+    oop_tog_t2: { draw: queryEachObject, cap: "Метод обходит объекты и спрашивает каждый о его данных" },
+    oop_methods: { draw: methodStateChange, cap: "Метод меняет состояние объекта, у которого его вызвали" },
+    oop_meth_t2: { draw: methodResult, cap: "Один метод меняет объект, другой возвращает ответ о нём" },
+    oop_init: { draw: constructorArguments, cap: "__init__ переносит значения из вызова в атрибуты нового объекта" },
+    oop_init_t2: { draw: independentItemLists, cap: "Список, созданный в __init__, у каждого объекта свой" },
+    oop_intro: {
+      draw: classOverview,
+      cap: "Класс записывает вместе данные объекта и действия с ними"
+    },
+    oop_intro_t2: {
+      draw: separateDataActions,
+      cap: "Словари и функции лежат порознь, связь между ними держится в голове"
+    },
+    oop_intro_t3: {
+      draw: classInstances,
+      cap: "По одному классу создаются отдельные объекты со своими данными"
+    },
+    oop_class_objects: {
+      draw: independentObjects,
+      cap: "Каждый вызов класса создаёт отдельный объект со своими атрибутами"
+    },
+    oop_obj_t2: {
+      draw: sharedObject,
+      cap: "Присваивание b = a даёт тому же объекту второе имя"
+    },
     l1_matrices: { draw: () => matrixRead('cell'), cap: 'первый индекс выбирает строку, второй — ячейку' },
     l1_mat_predict: { draw: () => matrixRead('cell'), cap: 'читай индексы слева направо' },
     l1_mat_column: { draw: () => matrixRead('column'), cap: 'номер столбца постоянен при переходе между строками' },

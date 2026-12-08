@@ -374,6 +374,42 @@
     'Разбирай чужой код и учись на ошибках'
   ];
 
+  const catalogPages = {
+    start: {
+      phrases: TYPEWRITER_PHRASES,
+      caption: 'python · до классов',
+      prev: ['projects', 'Пет-проекты'],
+      next: ['advanced', 'Следующие модули']
+    },
+    advanced: {
+      phrases: [
+        'От функций к классам и объектам',
+        'Собирай данные и методы в одном классе',
+        'Разбирай матрицы строка за строкой'
+      ],
+      caption: 'python · классы и разборы',
+      prev: ['start', 'Главная'],
+      next: ['projects', 'Пет-проекты']
+    }
+  };
+  let catalogPage = catalogPages.start;
+
+  function selectCatalogPage(page) {
+    if (catalogPage !== page) {
+      stopTypewriter();
+      catalogPage = page;
+      typewriterState.phraseIdx = 0;
+      typewriterState.charIdx = page.phrases[0].length;
+      typewriterState.isDeleting = false;
+      dom.startTypewriter.textContent = page.phrases[0];
+    }
+    document.getElementById('catalog-caption').textContent = page.caption;
+    for (const [button, label] of [[dom.btnModulesPrev, page.prev[1]], [dom.btnModulesNext, page.next[1]]]) {
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    }
+  }
+
   const typewriterState = {
     phraseIdx: 0,
     charIdx: TYPEWRITER_PHRASES[0].length,
@@ -390,7 +426,7 @@
   function tickTypewriter() {
     if (!typewriterState.isRunning || !dom.startTypewriter) return;
 
-    const currentPhrase = TYPEWRITER_PHRASES[typewriterState.phraseIdx];
+    const currentPhrase = catalogPage.phrases[typewriterState.phraseIdx];
 
     if (!typewriterState.isDeleting) {
       typewriterState.charIdx++;
@@ -408,7 +444,7 @@
 
       if (typewriterState.charIdx <= 0) {
         typewriterState.isDeleting = false;
-        typewriterState.phraseIdx = (typewriterState.phraseIdx + 1) % TYPEWRITER_PHRASES.length;
+        typewriterState.phraseIdx = (typewriterState.phraseIdx + 1) % catalogPage.phrases.length;
         typewriterState.timerId = setTimeout(tickTypewriter, PAUSE_BEFORE_TYPE);
         return;
       }
@@ -420,14 +456,14 @@
     if (!dom.startTypewriter) return;
 
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      dom.startTypewriter.textContent = TYPEWRITER_PHRASES[0];
+      dom.startTypewriter.textContent = catalogPage.phrases[0];
       return;
     }
 
     if (typewriterState.isRunning) return;
     typewriterState.isRunning = true;
 
-    if (typewriterState.charIdx === TYPEWRITER_PHRASES[typewriterState.phraseIdx].length && !typewriterState.isDeleting) {
+    if (typewriterState.charIdx === catalogPage.phrases[typewriterState.phraseIdx].length && !typewriterState.isDeleting) {
       typewriterState.isDeleting = true;
       typewriterState.timerId = setTimeout(tickTypewriter, HOLD_TIME);
     } else {
@@ -446,7 +482,7 @@
   // ─── Навигация экранов ────────────────────────────────────────────────────────
 
   function animateScreenSlide(el, cls) {
-    // Направленный вход экрана (карусель «модули ↔ пет-проекты»).
+    // Направленный вход соседнего экрана.
     // Класс снимается по факту анимации; таймер — страховка (reduced-motion гасит анимации).
     if (!el) return;
     el.classList.remove(cls);
@@ -474,7 +510,9 @@
       window.VkatSandbox.leave();
     }
     const wasLesson = dom.screenLesson && dom.screenLesson.classList.contains('active');
-    const wasStart = dom.screenStart.classList.contains('active');
+    const wasCatalog = dom.screenStart.classList.contains('active');
+    const wasStart = wasCatalog && catalogPage === catalogPages.start;
+    const wasAdvanced = wasCatalog && catalogPage === catalogPages.advanced;
     const wasProjects = dom.screenProjects && dom.screenProjects.classList.contains('active');
 
     if (dom.screenProfiles) dom.screenProfiles.classList.remove('active');
@@ -488,13 +526,15 @@
 
     updateProfileBadges();
 
-    if (screen === 'start') {
+    if (screen === 'start' || screen === 'advanced') {
+      selectCatalogPage(catalogPages[screen]);
       dom.screenStart.classList.add('active');
       dom.topbar.style.display = 'none';
-      window.VkatRenderers.renderStartCards();
+      window.VkatRenderers.renderStageCards(dom.stageCards, screen === 'advanced');
       startTypewriter();
       if (state.gridWarp) state.gridWarp.resume();
-      if (wasProjects) animateScreenSlide(dom.screenStart, 'screen-slide-left');
+      if (wasStart && screen === 'advanced') animateScreenSlide(dom.screenStart, 'screen-slide-right');
+      if ((wasAdvanced && screen === 'start') || wasProjects) animateScreenSlide(dom.screenStart, 'screen-slide-left');
     } else {
       stopTypewriter();
       if (state.gridWarp) state.gridWarp.pause();
@@ -512,7 +552,8 @@
         dom.topbar.style.display = 'none';
         if (window.VkatPet) window.VkatPet.renderCard();
         if (window.VkatLife) window.VkatLife.renderStartCard();
-        if (wasStart) animateScreenSlide(dom.screenProjects, 'screen-slide-right');
+        if (wasAdvanced) animateScreenSlide(dom.screenProjects, 'screen-slide-right');
+        if (wasStart) animateScreenSlide(dom.screenProjects, 'screen-slide-left');
       } else if (screen === 'life') {
         dom.screenLife.classList.add('active');
         dom.topbar.style.display = 'none';
@@ -525,7 +566,7 @@
       } else if (screen === 'sandbox') {
         if (dom.screenSandbox) dom.screenSandbox.classList.add('active');
         dom.topbar.style.display = 'none';
-        if (window.VkatSandbox) window.VkatSandbox.enter(wasLesson ? 'lesson' : 'start');
+        if (window.VkatSandbox) window.VkatSandbox.enter(wasLesson ? 'lesson' : wasAdvanced ? 'advanced' : 'start');
       } else if (screen === 'finish') {
         dom.screenFinish.classList.add('active');
         dom.topbar.style.display = 'flex';
@@ -813,11 +854,9 @@
     if (dom.btnTreeStart) dom.btnTreeStart.addEventListener('click', openTreeDrawer);
     if (dom.btnTopbarSandbox) dom.btnTopbarSandbox.addEventListener('click', () => showScreen('sandbox'));
     if (dom.btnStartSandbox) dom.btnStartSandbox.addEventListener('click', () => showScreen('sandbox'));
-    document.getElementById('btn-guided-start').addEventListener('click', () => startOrContinueStage('guided'));
-    // Карусель модулей: стрелки <> ведут на витрину пет-проектов
-    if (dom.btnModulesPrev) dom.btnModulesPrev.addEventListener('click', () => showScreen('projects'));
-    if (dom.btnModulesNext) dom.btnModulesNext.addEventListener('click', () => showScreen('projects'));
-    if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => showScreen('start'));
+    dom.btnModulesPrev.addEventListener('click', () => showScreen(catalogPage.prev[0]));
+    dom.btnModulesNext.addEventListener('click', () => showScreen(catalogPage.next[0]));
+    if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => showScreen('advanced'));
     if (dom.btnTreeClose) dom.btnTreeClose.addEventListener('click', closeTreeDrawer);
     if (dom.treeBackdrop) dom.treeBackdrop.addEventListener('click', closeTreeDrawer);
 
@@ -968,7 +1007,7 @@
     if (activeProfile) {
       await loadStorage();
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || (window.location.hash ? window.location.hash.slice(1) : null);
-      if (urlScreen && ['start', 'lesson', 'projects', 'pet', 'life', 'sandbox', 'profiles', 'finish'].includes(urlScreen)) {
+      if (urlScreen && ['start', 'lesson', 'advanced', 'projects', 'pet', 'life', 'sandbox', 'profiles', 'finish'].includes(urlScreen)) {
         showScreen(urlScreen);
       } else {
         showScreen('start');

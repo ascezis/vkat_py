@@ -9,7 +9,7 @@
  *   renderPredictView(task)  — предсказание вывода программы
  *   renderQuizView(task)     — проверочный вопрос с вариантами ответа
  *
- *   renderStartCards()       — карточки этапов на стартовом экране
+ *   renderStageCards()       — карточки этапов курса
  *   renderStepDots(topic)    — точки шагов в боттомбаре
  *   renderCourseTree()       — выдвижное дерево тем/этапов
  *   renderVisual(topic)      — SVG-схема-иллюстрация темы
@@ -384,13 +384,13 @@
 
   // ─── Стартовый экран: карточки этапов ────────────────────────────────────────
 
-  function renderStartCards() {
-    const dom = window.VkatApp.dom;
+  function renderStageCards(container, advanced) {
     const state = window.VkatApp.state;
-    if (!dom.stageCards) return;
-    dom.stageCards.innerHTML = '';
+    if (!container) return;
+    container.innerHTML = '';
 
-    state.stages.forEach(stage => {
+    const mainStageIds = ['start', 'core', 'practice'];
+    state.stages.filter(stage => mainStageIds.includes(stage.id) !== advanced).forEach(stage => {
       const stageTopics = state.topics.filter(t => t.stageId === stage.id);
       const topicsCount = stageTopics.length;
       const progress = window.VkatApp.getStageProgress(stage.id);
@@ -424,7 +424,7 @@
         window.VkatApp.startOrContinueStage(stage.id);
       });
 
-      dom.stageCards.appendChild(card);
+      container.appendChild(card);
     });
   }
 
@@ -745,7 +745,7 @@
     renderCodeView,
     renderPredictView,
     renderQuizView,
-    renderStartCards,
+    renderStageCards,
     renderStepDots,
     renderCourseTree,
     renderVisual,

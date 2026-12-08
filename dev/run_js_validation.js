@@ -168,8 +168,8 @@ check('window-алиасы сервисов сохранены (контракт
    'PetArt', 'PetDictionaryLab', 'VkatPet', 'VkatSandbox', 'VkatApp'].every(n => Boolean(context.window[n])));
 
 console.log('\n=== Валидация этапов и тем ===');
-check('Три самостоятельных этапа и «Разборы» доступны по порядку',
-  Array.isArray(stages) && stages.map(stage => stage.id).join(',') === 'start,core,practice,guided');
+check('Модуль ООП доступен после практикума и перед «Разборами»',
+  Array.isArray(stages) && stages.map(stage => stage.id).join(',') === 'start,core,practice,oop,guided');
 check('Матрицы входят только в «Разборы»',
   stages.filter(stage => stage.topics.includes('l1_matrices')).map(stage => stage.id).join(',') === 'guided');
 check('Этап start содержит 6 тем', stages[0].id === 'start' && stages[0].topics.length === 6);
@@ -1168,14 +1168,17 @@ async function runStorageValidation() {
   // Витрина пет-проектов: карусель на старте + hero-карточка на своём экране
   const projectsAppJs = fs.readFileSync(path.join(__dirname, '..', 'app', 'app.js'), 'utf8');
   check('Projects: index.html содержит витрину <div id="screen-projects">', lifeIndexHtml.includes('id="screen-projects"'));
-  check('Projects: стартовая карусель содержит стрелки btn-modules-prev/next',
-    lifeIndexHtml.includes('id="btn-modules-prev"') && lifeIndexHtml.includes('id="btn-modules-next"'));
+  check('Projects: между главной и витриной есть экран следующих модулей',
+    ['btn-modules-prev', 'btn-modules-next', 'btn-projects-back']
+      .every(id => lifeIndexHtml.includes(`id="${id}"`)) &&
+    projectsAppJs.includes("next: ['advanced', 'Следующие модули']") &&
+    projectsAppJs.includes("prev: ['start', 'Главная']"));
   check('Projects: hero-карточки life-start-card и pet-start-card живут на витрине между start и life',
     lifeIndexHtml.indexOf('id="screen-start"') < lifeIndexHtml.indexOf('id="pet-start-card"') &&
     lifeIndexHtml.indexOf('id="pet-start-card"') < lifeIndexHtml.indexOf('id="life-start-card"') &&
     lifeIndexHtml.indexOf('id="life-start-card"') < lifeIndexHtml.indexOf('id="screen-life"'));
-  check('Projects: экраны витрины и терариума в allowlist deep-link app.js',
-    /'start', 'lesson', 'projects', 'pet', 'life'/.test(projectsAppJs));
+  check('Projects: следующие модули, витрина и терариум в allowlist deep-link app.js',
+    /'start', 'lesson', 'advanced', 'projects', 'pet', 'life'/.test(projectsAppJs));
 
   const lifeStylesCss = fs.readFileSync(path.join(__dirname, '..', 'app', 'styles.css'), 'utf8');
   check('Life: styles.css содержит селекторы .life-canvas-container и .life-hud',

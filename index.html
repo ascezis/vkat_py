@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css">
+  <link rel="stylesheet" href="app/styles.css?v=oop-9">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
@@ -219,7 +219,6 @@
         </div>
         <button id="btn-tree-start" class="btn-tree-toggle" title="Оглавление курса">дерево тем</button>
       </div>
-      <button type="button" id="btn-guided-start" class="btn-tree-toggle">Разборы</button>
       <div id="start-user-badge" class="topbar-user" title="Активный профиль">
         <span id="start-user-name" class="user-name"></span>
         <button id="btn-start-switch-profile" class="btn-switch-profile">сменить</button>
@@ -228,27 +227,15 @@
     <div class="start-center">
       <div class="kicker">Платформа CONNECT</div>
       <h1 id="start-heading"><span class="heading-prompt">&gt;</span> <span id="start-typewriter">Пишешь код — сразу видишь результат</span></h1>
-      <p class="start-sub">Для самостоятельной работы выбери «Начало», «Основной курс» или «Практикум».
-        На паре открой «Разборы». Пет-проекты доступны по стрелке.</p>
-
-      <!-- Карточки модулей курса; стрелки по бокам ведут на витрину пет-проектов -->
       <div class="modules-carousel">
-        <button type="button" id="btn-modules-prev" class="modules-nav-arrow" aria-label="Пет-проекты: Alife-System"
-          title="Пет-проекты: Alife-System">
-          <svg viewBox="0 0 15 18" fill="none" aria-hidden="true">
-            <path d="M11 2.5L4 9L11 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"
-              stroke-linejoin="round" />
-          </svg>
+        <button type="button" id="btn-modules-prev" class="modules-nav-arrow" aria-label="Пет-проекты" title="Пет-проекты">
+          <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M11 2.5L4 9L11 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="start-modules-grid">
           <div id="stage-cards" class="stage-cards"></div>
         </div>
-        <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Пет-проекты: Alife-System"
-          title="Пет-проекты: Alife-System">
-          <svg viewBox="0 0 15 18" fill="none" aria-hidden="true">
-            <path d="M4 2.5L11 9L4 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"
-              stroke-linejoin="round" />
-          </svg>
+        <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Следующие модули" title="Следующие модули">
+          <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M4 2.5L11 9L4 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
 
@@ -265,7 +252,7 @@
       <div id="start-status" class="status-badge">Загрузка Python...</div>
     </div>
     <div class="bottombar">
-      <span>python · до классов</span>
+      <span id="catalog-caption">python · до классов</span>
       <span>standalone</span>
     </div>
   </div>
@@ -575,8 +562,7 @@
   <div id="screen-projects" class="screen">
     <header class="life-header">
       <div class="life-header-left">
-        <button type="button" id="btn-projects-back" class="btn-ghost-sm" title="Вернуться к модулям курса">← Модули
-          курса</button>
+        <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Следующие модули</button>
         <span class="life-header-title">Пет-проекты</span>
       </div>
     </header>
@@ -1162,6 +1148,7 @@ _SAFE_BUILTINS = {
     ) if hasattr(_builtins_mod, k)
 }
 _SAFE_BUILTINS['__import__'] = _student_import
+_SAFE_BUILTINS['__build_class__'] = _builtins_mod.__build_class__
 _SAFE_BUILTINS['__name__'] = '__student__'
 _SAFE_BUILTINS['__doc__'] = None
 
@@ -1623,7 +1610,7 @@ def _match_output_proxy(actual_str, expected_str):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=guided-1"></script>
+  <script src="content/manifest.js?v=oop-9"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1632,7 +1619,7 @@ def _match_output_proxy(actual_str, expected_str):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=guided-1"><\/script>');
+        document.write('<script src="' + all[i] + '?v=oop-9"><\/script>');
       }
     })();
   </script>

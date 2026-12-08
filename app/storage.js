@@ -688,7 +688,7 @@
 
     const exportBundle = {
       vkat_export_version: 1,
-      vkat_app_version: (typeof window !== 'undefined' && window.VKAT_VERSION) ? window.VKAT_VERSION : '2.3.1',
+      vkat_app_version: (typeof window !== 'undefined' && window.VKAT_VERSION) ? window.VKAT_VERSION : 'unknown',
       exportedAt: new Date().toISOString(),
       profile: {
         id: profile.id,

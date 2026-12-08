@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css?v=oop-9">
+  <link rel="stylesheet" href="app/styles.css?v=3.9.0">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
@@ -201,7 +201,7 @@
     <div class="bottombar">
       <span>профили · изоляция сессий</span>
       <span id="version-reset-label" class="version-label"
-        title="Удерживай 4 секунды для сброса всех профилей">v2.3.1</span>
+        title="Удерживай 4 секунды для сброса всех профилей"></span>
     </div>
   </div>
 
@@ -1610,7 +1610,7 @@ def _match_output_proxy(actual_str, expected_str):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=oop-9"></script>
+  <script src="content/manifest.js?v=3.9.0"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1619,7 +1619,7 @@ def _match_output_proxy(actual_str, expected_str):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=oop-9"><\/script>');
+        document.write('<script src="' + all[i] + '?v=3.9.0"><\/script>');
       }
     })();
   </script>

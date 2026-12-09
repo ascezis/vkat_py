@@ -64,7 +64,7 @@ window.COURSE_TOPICS.push({
       type: "theory",
       title: "Тот же персонаж как класс",
       blocks: [
-        { type: "p", html: "Пока этот код нужно только прочитать. Писать такой ты начнёшь в следующих темах." },
+        { type: "p", html: "Начни с трёх последних строк. Какое здоровье у Арона сначала? Какая строка его меняет? Затем найди внутри класса правило, по которому здоровье останавливается на нуле." },
         { type: "code", code: "class Hero:\n    def __init__(self, name, health):\n        self.name = name\n        self.health = health\n\n    def take_damage(self, damage):\n        self.health -= damage\n        if self.health < 0:\n            self.health = 0\n\nhero = Hero(\"Арон\", 50)\nhero.take_damage(80)\nprint(hero.health)", output: "0" },
         { type: "list", items: [
           "<code>class Hero</code> описывает, как устроен любой персонаж.",

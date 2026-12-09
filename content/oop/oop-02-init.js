@@ -30,7 +30,7 @@ window.COURSE_TOPICS.push({
         },
         {
           "type": "p",
-          "html": "<code>self</code> это тот объект, который сейчас создаётся. Его не передают в скобках: Python подставляет сам. <code>\"Арон\"</code> попадает в <code>name</code>, а <code>100</code> в <code>health</code>."
+          "html": "Внутри метода <code>self</code> указывает на объект, для которого вызвали этот метод. Здесь Python вызывает <code>__init__</code> для нового персонажа и сам передаёт его первым аргументом. <code>\"Арон\"</code> попадает в <code>name</code>, а <code>100</code> в <code>health</code>."
         },
         {
           "type": "note",

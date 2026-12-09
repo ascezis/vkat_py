@@ -141,7 +141,7 @@ window.COURSE_TOPICS.push({
           "returns": 7
         },
         {
-          "call": "(p := Party(), p.total_health())[-1]",
+          "call": "Party().total_health()",
           "returns": 0,
           "hidden": true
         }
@@ -178,7 +178,7 @@ window.COURSE_TOPICS.push({
           "returns": 0
         },
         {
-          "call": "(p := Party(), len(p.alive_names()))[-1]",
+          "call": "len(Party().alive_names())",
           "returns": 0,
           "hidden": true
         }
@@ -247,7 +247,7 @@ window.COURSE_TOPICS.push({
           "returns": true
         },
         {
-          "call": "(p := Party(), p.weakest() is None)[-1]",
+          "call": "Party().weakest() is None",
           "returns": true,
           "hidden": true
         }

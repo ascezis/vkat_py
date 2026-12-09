@@ -62,10 +62,10 @@ window.COURSE_STAGES = [
     id: 'oop',
     title: 'Классы и ООП',
     description: 'Начни со знакомого словаря и разберись, зачем программе нужны классы, объекты и методы.',
-    topics: ['oop_intro', 'oop_class_objects', 'oop_init', 'oop_methods', 'oop_together'],
+    topics: ['oop_intro', 'oop_class_objects', 'oop_init', 'oop_methods', 'oop_together', 'oop_inheritance', 'oop_summary'],
     finish: {
       title: 'Введение в классы пройдено',
-      text: 'Ты умеешь различать класс и объект, а также данные и действия объекта.'
+      text: 'Ты умеешь создавать классы, объединять объекты и расширять поведение родительского класса через наследование.'
     }
   },
   {

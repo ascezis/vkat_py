@@ -1074,7 +1074,70 @@
     );
   }
 
+  function inheritedMethods() {
+    n = 0;
+    return svg(
+      rect(105, 16, 150, 38, "gm") +
+      tx(180, 40, "Pet", "gT", mid) +
+      path("M180 98 V58 M174 66 L180 58 L186 66", "gm") +
+      tx(250, 82, "наследуется от", "gt", mid) +
+      rect(105, 100, 150, 38, "gm") +
+      tx(180, 124, "Cat(Pet)", "gT", mid),
+      170
+    );
+  }
+
+  function superMethodCall() {
+    n = 0;
+    return svg(
+      rect(80, 16, 200, 48, "gm") +
+      tx(180, 38, "Pet", "gT", mid) +
+      tx(180, 56, "speak()", "gt", mid) +
+      rect(80, 122, 200, 52, "gm") +
+      tx(180, 144, "Cat.speak()", "gT", mid) +
+      tx(180, 164, "своё + super().speak()", "gt", mid) +
+      path("M180 122 V68 M174 76 L180 68 L186 76", "gm"),
+      190
+    );
+  }
+
+  function libraryClassRelations() {
+    n = 0;
+    return svg(
+      rect(20, 20, 150, 44, "gm") +
+      tx(95, 48, "Library", "gT", mid) +
+      path("M170 42 H200 M192 36 L200 42 L192 48", "gm") +
+      tx(185, 34, "хранит", "gt", mid) +
+      rect(200, 20, 140, 44, "gm") +
+      tx(270, 48, "Book", "gT", mid) +
+      path("M270 128 V68 M264 76 L270 68 L276 76", "gm") +
+      rect(200, 128, 140, 44, "gm") +
+      tx(270, 156, "EBook(Book)", "gT", mid) +
+      tx(115, 150, "список объектов", "gt", mid),
+      190
+    );
+  }
+
+  function classDesignQuestions() {
+    n = 0;
+    return svg(
+      rect(40, 14, 280, 34, "gm") +
+      tx(180, 36, "1. Какие сущности", "gT", mid) +
+      rect(40, 58, 280, 34, "gm") +
+      tx(180, 80, "2. Какие данные", "gT", mid) +
+      rect(40, 102, 280, 34, "gm") +
+      tx(180, 124, "3. Какие действия", "gT", mid) +
+      rect(40, 146, 280, 34, "gm") +
+      tx(180, 168, "4. Кто чей особый случай", "gT", mid),
+      190
+    );
+  }
+
   const REGISTRY = {
+    oop_summary: { draw: libraryClassRelations, cap: "Book хранится в Library, EBook наследует от Book" },
+    oop_sum_t1: { draw: classDesignQuestions, cap: "Четыре вопроса перед первой строкой кода" },
+    oop_inheritance: { draw: inheritedMethods, cap: "Cat получает методы Pet и может переопределить speak()" },
+    oop_inh_t2: { draw: superMethodCall, cap: "super() передаёт часть работы методу родителя" },
     oop_together: { draw: objectCollection, cap: "Один объект хранит список других объектов" },
     oop_tog_t2: { draw: queryEachObject, cap: "Метод обходит объекты и спрашивает каждый о его данных" },
     oop_methods: { draw: methodStateChange, cap: "Метод меняет состояние объекта, у которого его вызвали" },

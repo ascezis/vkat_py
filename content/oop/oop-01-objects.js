@@ -117,7 +117,7 @@ window.COURSE_TOPICS.push({
       ],
       "code": "class Hero:\n    pass\n\nfirst = Hero()\nfirst.name = \"Лия\"\nsecond = first\nthird = Hero()\nthird.name = \"Лия\"\n\nsecond.name = \"Борис\"\nprint(first.name)\nprint(third.name)",
       "expectedOutput": "Борис\nЛия",
-      "explain": "Объектов два. <code>first</code> и <code>second</code> это имена одного объекта, поэтому переименование видно через оба. <code>third</code> создан отдельным вызовом, и одинаковое начальное имя его ни с кем не связывает."
+      "explain": "Объектов два. Переменные <code>first</code> и <code>second</code> указывают на одного персонажа. Если изменить его атрибут <code>name</code> через <code>second</code>, новое имя можно прочитать и через <code>first</code>. <code>third</code> создан отдельным вызовом, и одинаковое начальное имя его ни с кем не связывает."
     },
     {
       "id": "oop_obj_q1",
@@ -180,21 +180,11 @@ window.COURSE_TOPICS.push({
       ],
       "assignment": "Напиши функцию <code>take_damage(hero, damage)</code>, которая уменьшает <code>hero.health</code> на <code>damage</code>. Здоровье не должно стать меньше 0. Возвращать ничего не нужно. Класс <code>Hero</code> уже объявлен.",
       "starterCode": "class Hero:\n    pass\n\n# напиши функцию take_damage(hero, damage)\n",
-      "tests": [
-        {
-          "call": "(h := Hero(), object.__setattr__(h, 'health', 50), take_damage(h, 20), h.health)[-1]",
-          "returns": 30
-        },
-        {
-          "call": "(h := Hero(), object.__setattr__(h, 'health', 50), take_damage(h, 80), h.health)[-1]",
-          "returns": 0
-        },
-        {
-          "call": "(h := Hero(), object.__setattr__(h, 'health', 50), take_damage(h, 50), h.health)[-1]",
-          "returns": 0,
-          "hidden": true
-        }
-      ],
+      "testCode": `for damage, expected in [(20, 30), (80, 0), (50, 0)]:
+    hero = Hero()
+    hero.health = 50
+    take_damage(hero, damage)
+    assert hero.health == expected, "Проверь здоровье после получения урона."`,
       "hints": [
         "Сначала вычти урон из атрибута, потом проверь, не стало ли значение отрицательным.",
         {
@@ -254,21 +244,13 @@ window.COURSE_TOPICS.push({
       ],
       "assignment": "Напиши функцию <code>strongest(heroes)</code>. Она получает непустой список объектов и возвращает объект с наибольшим <code>health</code>. Если таких несколько, верни первый из них.",
       "starterCode": "class Hero:\n    pass\n\n# напиши функцию strongest(heroes)\n",
-      "tests": [
-        {
-          "call": "(a := Hero(), b := Hero(), object.__setattr__(a, 'health', 10), object.__setattr__(b, 'health', 70), strongest([a, b]) is b)[-1]",
-          "returns": true
-        },
-        {
-          "call": "(a := Hero(), b := Hero(), object.__setattr__(a, 'health', 70), object.__setattr__(b, 'health', 70), strongest([a, b]) is a)[-1]",
-          "returns": true
-        },
-        {
-          "call": "(a := Hero(), object.__setattr__(a, 'health', 0), strongest([a]) is a)[-1]",
-          "returns": true,
-          "hidden": true
-        }
-      ],
+      "testCode": `first, second = Hero(), Hero()
+first.health, second.health = 10, 70
+assert strongest([first, second]) is second, "Верни самого крепкого персонажа."
+first.health = 70
+assert strongest([first, second]) is first, "При равном здоровье верни первого."
+first.health = 0
+assert strongest([first]) is first, "Проверь список из одного персонажа."`,
       "hints": [
         "Запомни первый объект как лучший и заменяй его, только если у следующего здоровье строго больше.",
         {

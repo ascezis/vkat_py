@@ -788,7 +788,7 @@ body {
 }
 
 .btn-actions .btn-ghost,
-.btn-actions #btn-exec {
+.stdin-panel .btn-ghost {
   font-family: var(--font-mono);
   font-size: 13px;
   background: transparent;
@@ -801,13 +801,13 @@ body {
 }
 
 .btn-actions .btn-ghost:hover,
-.btn-actions #btn-exec:hover {
+.stdin-panel .btn-ghost:hover {
   background: var(--surface-secondary, rgba(255, 255, 255, 0.05));
   border-color: var(--text);
 }
 
 .btn-actions .btn-ghost:disabled,
-.btn-actions #btn-exec:disabled {
+.stdin-panel .btn-ghost:disabled {
   background: transparent;
   color: var(--text-muted);
   border-color: var(--border-strong);
@@ -2513,6 +2513,7 @@ body {
   font-size: 13px;
   color: var(--text-dim);
 }
+.result.console-only > :not(.console) { display: none; }
 .result.visible + .result-idle { display: none; }
 .result-idle-label { font-size: 12px; margin-bottom: 8px; }
 .result-idle .prompt { color: var(--text-muted); margin-right: 8px; }

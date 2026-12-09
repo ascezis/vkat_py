@@ -43,6 +43,8 @@ window.VKAT_MANIFEST = {
     'content/oop/oop-02-init.js',
     'content/oop/oop-03-methods.js',
     'content/oop/oop-04-together.js',
+    'content/oop/oop-05-inheritance.js',
+    'content/oop/oop-06-summary.js',
     'content/guided/matrices.js',
     'content/guided/oop-objects.js',
     'content/guided/oop-strategy.js',

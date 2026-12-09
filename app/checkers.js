@@ -176,11 +176,6 @@
 
       const result = await window.CodeChecker.runCode(code, 7000, customStdin);
 
-      // Скрываем плашки зачёта/ошибок проверки, показываем консоль вывода
-      dom.resultBox.classList.remove('visible');
-      dom.improveBox.classList.remove('visible');
-      dom.errorExplain.style.display = 'none';
-
       dom.consoleOut.style.display = 'block';
       if (result.error) {
         dom.consoleOut.className = 'console err';
@@ -195,6 +190,10 @@
       dom.consoleOut.textContent = String(err);
     } finally {
       state.isChecking = false;
+      dom.errorExplain.style.display = 'none';
+      dom.improveBox.classList.remove('visible');
+      dom.resultBox.classList.add('visible', 'console-only');
+      revealResult(dom.resultBox);
       if (dom.btnExec) {
         dom.btnExec.disabled = false;
         dom.btnExec.textContent = '▶ Запустить';
@@ -234,6 +233,7 @@
         });
       }
 
+      dom.resultBox.classList.remove('console-only');
       dom.resultBox.classList.add('visible');
       revealResult(dom.resultBox);
 
@@ -302,6 +302,7 @@
       }
     } catch (err) {
       console.error('Ошибка проверки:', err);
+      dom.resultBox.classList.remove('console-only');
       dom.resultBox.classList.add('visible');
       dom.resultMark.className = 'result-mark err';
       dom.resultMark.textContent = '×';

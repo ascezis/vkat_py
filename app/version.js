@@ -8,5 +8,5 @@
  */
 (function (window) {
   'use strict';
-  window.VKAT_VERSION = '3.10.0';
+  window.VKAT_VERSION = '3.10.1';
 })(typeof window !== 'undefined' ? window : global);

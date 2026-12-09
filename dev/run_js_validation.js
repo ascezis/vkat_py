@@ -1578,9 +1578,14 @@ async function runBridgeValidation() {
     s2.handleEnter(2300);
     const rTab = s2.handleTab(2400);
     const rLayout = s2.handleChar('н', 2500);
-    check('Typing: handleTab закрывает 4 пробела отступа, а кириллица ловит layoutMismatch',
+    const rSpam1 = s2.handleChar('н', 2600);
+    const rSpam2 = s2.handleChar(' ', 2700);
+    const m2 = s2.getMetrics(2800);
+    check('Typing: handleTab закрывает 4 пробела отступа, кириллица ловит layoutMismatch, а повторный спам не накручивает ошибки',
       rTab.correct === true && rTab.tabSpaces === 4 &&
-      rLayout.correct === false && rLayout.layoutMismatch === true);
+      rLayout.correct === false && rLayout.layoutMismatch === true &&
+      rSpam1.spamIgnored === true && rSpam2.spamIgnored !== true &&
+      m2.errorKeystrokes === 2);
   }
 
   check('Typing: index.html содержит #screen-typing и кнопки в топбарах',

@@ -1015,6 +1015,8 @@
     setupEvents();
     if (window.VkatLife) window.VkatLife.init();
     if (window.VkatPet) window.VkatPet.init();
+    if (window.VkatSandbox) window.VkatSandbox.init();
+    if (window.VkatTyping) window.VkatTyping.init();
 
     if (window.VkatGridWarp && dom.startGridCanvas) {
       state.gridWarp = window.VkatGridWarp.init(dom.startGridCanvas, dom.screenStart);
@@ -1036,9 +1038,6 @@
     } else {
       showScreen('profiles');
     }
-
-    if (window.VkatSandbox) window.VkatSandbox.init();
-    if (window.VkatTyping) window.VkatTyping.init();
 
     // Фоновая подготовка Pyodide
     if (dom.startStatus) dom.startStatus.textContent = 'Подготовка среды Python...';

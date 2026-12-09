@@ -45,6 +45,7 @@
   let typingIdleTimer = /** @type {any} */ (null);
   let escConfirmTimer = /** @type {any} */ (null);
   let escPendingConfirm = false;
+  let repeatBlocked = false;
   let activeCursorEl = /** @type {HTMLElement|null} */ (null);
 
   const appState = {
@@ -601,6 +602,11 @@
     if (!res || !appState.active) return;
     markTypingActivity();
 
+    if (res.spamIgnored) {
+      if (keyboard && appState.showKeyboard) keyboard.flashError(rawChar);
+      return;
+    }
+
     if (keyboard && appState.showKeyboard) {
       if (res.correct === false) keyboard.flashError(rawChar);
       else if (res.correct === true) keyboard.flashPress(rawChar);
@@ -647,6 +653,7 @@
 
       dom.hiddenInput.addEventListener('blur', () => {
         appState.focused = false;
+        repeatBlocked = false;
         if (dom.editorShell) dom.editorShell.classList.remove('is-focused');
         if (dom.focusBanner && appState.active && !appState.roundFinished) {
           dom.focusBanner.hidden = false;
@@ -657,8 +664,21 @@
         e.preventDefault();
       });
 
+      dom.hiddenInput.addEventListener('keyup', () => {
+        repeatBlocked = false;
+      });
+
       dom.hiddenInput.addEventListener('keydown', (e) => {
         if (!appState.active || appState.roundFinished || !session) return;
+
+        // Глушим автоповтор при зажатой клавише (пробел, буквы, Tab, Enter),
+        // оставляя удержание только для Backspace.
+        if (e.repeat && e.key !== 'Backspace') {
+          e.preventDefault();
+          repeatBlocked = true;
+          return;
+        }
+        repeatBlocked = false;
 
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -706,9 +726,8 @@
       dom.hiddenInput.addEventListener('input', () => {
         const val = dom.hiddenInput.value;
         dom.hiddenInput.value = '';
-        if (!val || !appState.active || appState.roundFinished || !session) return;
-        for (let i = 0; i < val.length; i++) {
-          const ch = val[i];
+        if (repeatBlocked || !val || !appState.active || appState.roundFinished || !session) return;
+        for (const ch of val) {
           if (ch === '\n' || ch === '\r') {
             applyResult(session.handleEnter(Date.now()), '\n');
           } else {
@@ -859,6 +878,7 @@
 
   function leave() {
     appState.active = false;
+    repeatBlocked = false;
     stopTimer();
     clearEscConfirm();
     clearIdleTimer();

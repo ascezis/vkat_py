@@ -119,6 +119,7 @@
       missedChars: /** @type {Record<string, number>} */ (Object.create(null)),
       seenChars: /** @type {Record<string, number>} */ (Object.create(null)),
       lastError: /** @type {any} */ (null),
+      lastMissPos: -1,
       typeOverQueue: /** @type {string[]} */ ([])
     };
 
@@ -136,6 +137,7 @@
       }
       state.pos = 0;
       state.lastError = null;
+      state.lastMissPos = -1;
       state.typeOverQueue = [];
     }
 
@@ -320,6 +322,25 @@
       const cellIdx = state.pos;
       const cell = state.chars[cellIdx];
       const expected = cell.expected;
+
+      // Анти-спам: если в строгом режиме ученик жмёт ту же ошибочную клавишу
+      // подряд на одной и той же позиции — не накручиваем счётчик ошибок.
+      if (
+        opts.strictMode &&
+        actualChar !== expected &&
+        state.lastMissPos === cellIdx &&
+        state.lastError &&
+        state.lastError.actual === actualChar
+      ) {
+        return {
+          accepted: false,
+          correct: false,
+          spamIgnored: true,
+          layoutMismatch: state.lastError.layoutMismatch,
+          snippetDone: false
+        };
+      }
+
       state.rawKeystrokes += 1;
       recordSeen(expected);
 
@@ -330,6 +351,7 @@
         state.pos += 1;
         skipAutoClosedAhead();
         state.lastError = null;
+        state.lastMissPos = -1;
         const done = isSnippetDone();
         if (done) state.completedSnippets += 1;
         return {
@@ -341,6 +363,7 @@
       }
 
       cell.hadError = true;
+      state.lastMissPos = cellIdx;
       const layoutMismatch = recordMiss(expected, actualChar);
       if (opts.strictMode) {
         cell.state = 'err';

@@ -1171,7 +1171,7 @@ async function runStorageValidation() {
   check('Projects: между главной и витриной есть экран следующих модулей',
     ['btn-modules-prev', 'btn-modules-next', 'btn-projects-back']
       .every(id => lifeIndexHtml.includes(`id="${id}"`)) &&
-    projectsAppJs.includes("next: ['advanced', 'Следующие модули']") &&
+    projectsAppJs.includes("next: ['advanced', 'Классы и ООП, Разборы']") &&
     projectsAppJs.includes("prev: ['start', 'Главная']"));
   check('Projects: hero-карточки life-start-card и pet-start-card живут на витрине между start и life',
     lifeIndexHtml.indexOf('id="screen-start"') < lifeIndexHtml.indexOf('id="pet-start-card"') &&

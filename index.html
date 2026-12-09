@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css?v=3.10.1">
+  <link rel="stylesheet" href="app/styles.css?v=3.10.2">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
@@ -230,13 +230,13 @@
       <div class="kicker">Платформа CONNECT</div>
       <h1 id="start-heading"><span class="heading-prompt">&gt;</span> <span id="start-typewriter">Пишешь код — сразу видишь результат</span></h1>
       <div class="modules-carousel">
-        <button type="button" id="btn-modules-prev" class="modules-nav-arrow" aria-label="Пет-проекты" title="Пет-проекты">
+        <button type="button" id="btn-modules-prev" class="modules-nav-arrow" disabled>
           <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M11 2.5L4 9L11 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="start-modules-grid">
           <div id="stage-cards" class="stage-cards"></div>
         </div>
-        <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Следующие модули" title="Следующие модули">
+        <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Классы и ООП, Разборы" title="Классы и ООП, Разборы">
           <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M4 2.5L11 9L4 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -723,7 +723,7 @@
   <div id="screen-projects" class="screen">
     <header class="life-header">
       <div class="life-header-left">
-        <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Следующие модули</button>
+        <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Классы и ООП, Разборы</button>
         <span class="life-header-title">Пет-проекты</span>
       </div>
     </header>
@@ -1771,7 +1771,7 @@ def _match_output_proxy(actual_str, expected_str):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=3.10.1"></script>
+  <script src="content/manifest.js?v=3.10.2"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1780,7 +1780,7 @@ def _match_output_proxy(actual_str, expected_str):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=3.10.1"><\/script>');
+        document.write('<script src="' + all[i] + '?v=3.10.2"><\/script>');
       }
     })();
   </script>

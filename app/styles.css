@@ -1294,6 +1294,7 @@ body {
 }
 
 .modules-nav-arrow svg { width: 15px; height: 18px; }
+.modules-nav-arrow:disabled { visibility: hidden; }
 .modules-nav-arrow:hover {
   border-color: var(--border-strong);
   color: var(--text);

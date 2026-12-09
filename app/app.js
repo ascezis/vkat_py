@@ -381,8 +381,8 @@
     start: {
       phrases: TYPEWRITER_PHRASES,
       caption: 'python · до классов',
-      prev: ['projects', 'Пет-проекты'],
-      next: ['advanced', 'Следующие модули']
+      prev: null,
+      next: ['advanced', 'Классы и ООП, Разборы']
     },
     advanced: {
       phrases: [
@@ -407,7 +407,9 @@
       dom.startTypewriter.textContent = page.phrases[0];
     }
     document.getElementById('catalog-caption').textContent = page.caption;
-    for (const [button, label] of [[dom.btnModulesPrev, page.prev[1]], [dom.btnModulesNext, page.next[1]]]) {
+    dom.btnModulesPrev.disabled = !page.prev;
+    for (const [button, destination] of [[dom.btnModulesPrev, page.prev], [dom.btnModulesNext, page.next]]) {
+      const label = destination?.[1] || '';
       button.title = label;
       button.setAttribute('aria-label', label);
     }
@@ -562,7 +564,6 @@
         if (window.VkatPet) window.VkatPet.renderCard();
         if (window.VkatLife) window.VkatLife.renderStartCard();
         if (wasAdvanced) animateScreenSlide(dom.screenProjects, 'screen-slide-right');
-        if (wasStart) animateScreenSlide(dom.screenProjects, 'screen-slide-left');
       } else if (screen === 'life') {
         dom.screenLife.classList.add('active');
         dom.topbar.style.display = 'none';
@@ -869,7 +870,9 @@
     if (dom.btnStartSandbox) dom.btnStartSandbox.addEventListener('click', () => showScreen('sandbox'));
     if (dom.btnTopbarTyping) dom.btnTopbarTyping.addEventListener('click', () => showScreen('typing'));
     if (dom.btnStartTyping) dom.btnStartTyping.addEventListener('click', () => showScreen('typing'));
-    dom.btnModulesPrev.addEventListener('click', () => showScreen(catalogPage.prev[0]));
+    dom.btnModulesPrev.addEventListener('click', () => {
+      if (catalogPage.prev) showScreen(catalogPage.prev[0]);
+    });
     dom.btnModulesNext.addEventListener('click', () => showScreen(catalogPage.next[0]));
     if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => showScreen('advanced'));
     if (dom.btnTreeClose) dom.btnTreeClose.addEventListener('click', closeTreeDrawer);

@@ -176,17 +176,17 @@
 
       const result = await window.CodeChecker.runCode(code, 7000, customStdin);
 
-      dom.consoleOut.style.display = 'block';
+      dom.consolePanel.style.display = 'block';
       if (result.error) {
-        dom.consoleOut.className = 'console err';
+        dom.consolePanel.classList.add('err');
         dom.consoleOut.textContent = result.stdout ? (result.stdout + '\n' + result.error) : result.error;
       } else {
-        dom.consoleOut.className = 'console';
+        dom.consolePanel.classList.remove('err');
         dom.consoleOut.textContent = result.stdout || '(программа ничего не вывела)';
       }
     } catch (err) {
-      dom.consoleOut.style.display = 'block';
-      dom.consoleOut.className = 'console err';
+      dom.consolePanel.style.display = 'block';
+      dom.consolePanel.classList.add('err');
       dom.consoleOut.textContent = String(err);
     } finally {
       state.isChecking = false;
@@ -254,11 +254,11 @@
 
         // Консоль
         if (result.stdout && result.stdout.trim().length > 0) {
-          dom.consoleOut.style.display = 'block';
-          dom.consoleOut.className = 'console';
+          dom.consolePanel.style.display = 'block';
+          dom.consolePanel.classList.remove('err');
           dom.consoleOut.textContent = result.stdout;
         } else {
-          dom.consoleOut.style.display = 'none';
+          dom.consolePanel.style.display = 'none';
         }
 
         // Блок "Как сделать лучше"
@@ -290,11 +290,11 @@
 
         // Консоль с трассировкой ошибки
         if (result.stdout && result.stdout.trim().length > 0) {
-          dom.consoleOut.style.display = 'block';
-          dom.consoleOut.className = 'console err';
+          dom.consolePanel.style.display = 'block';
+          dom.consolePanel.classList.add('err');
           dom.consoleOut.textContent = result.stdout;
         } else {
-          dom.consoleOut.style.display = 'none';
+          dom.consolePanel.style.display = 'none';
         }
 
         dom.improveBox.classList.remove('visible');
@@ -310,7 +310,7 @@
       dom.resultTitle.textContent = 'Ошибка среды выполнения Python';
       dom.resultSub.textContent = err.message || String(err);
       dom.errorExplain.style.display = 'none';
-      dom.consoleOut.style.display = 'none';
+      dom.consolePanel.style.display = 'none';
       dom.improveBox.classList.remove('visible');
       dom.btnNext.style.display = 'none';
     } finally {

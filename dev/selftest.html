@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — Самопроверка контента курса</title>
-  <link rel="stylesheet" href="../app/styles.css">
+  <base href="../">
+  <link rel="stylesheet" href="app/styles.css">
   <style>
     body {
       padding: 32px 40px;
@@ -125,69 +126,38 @@
     </tbody>
   </table>
 
-  <!-- Базовые бинарники для запуска без сервера через file:// (обход ограничений CORS) -->
+  <script src="assets/pyodide/pyodide.asm.js"></script>
+  <script src="assets/pyodide/pyodide.js"></script>
+  <script src="app/kernel.js"></script>
+  <script src="app/errors.js"></script>
+  <script src="app/checker.js"></script>
+
+  <!-- В проверке и уроках используется один список файлов контента. -->
+  <script src="content/manifest.js"></script>
   <script>
-    if (window.location.protocol === 'file:') {
-      document.write('<script src="../assets/pyodide/wasm_binary.js"><\/script>');
-      document.write('<script src="../assets/pyodide/stdlib_binary.js"><\/script>');
+    for (const path of window.VKAT_MANIFEST.content) {
+      document.write('<script src="' + path + '"><\/script>');
     }
   </script>
-  <script src="../assets/pyodide/pyodide.asm.js"></script>
-  <script src="../assets/pyodide/pyodide.js"></script>
-
-  <!-- kernel.js грузится раньше модулей: их экспорт завершается Vkat.define
-       (issue #12). Это осознанное ПОДМНОЖЕСТВО манифеста — страница
-       самопроверки не грузит app.js/UI-модули и темы practice. -->
-  <script src="../app/kernel.js"></script>
-  <script src="../app/errors.js"></script>
-  <script src="../app/checker.js"></script>
-
-  <!-- Этапы и темы -->
-  <script src="../content/stages.js"></script>
-  <script src="../content/start/01-variables.js"></script>
-  <script src="../content/start/02-conditions.js"></script>
-  <script src="../content/start/03-loops.js"></script>
-  <script src="../content/start/04-functions.js"></script>
-  <script src="../content/start/05-lists-dicts.js"></script>
-  <script src="../content/start/06-strings.js"></script>
-  <script src="../content/core/01-functions.js"></script>
-  <script src="../content/core/02-dicts.js"></script>
-  <script src="../content/core/03-lists.js"></script>
-  <script src="../content/core/04-tuples.js"></script>
-  <script src="../content/core/05-strings-adv.js"></script>
-  <script src="../content/core/06-loops-adv.js"></script>
-  <script src="../content/core/07-nested-structures.js"></script>
-  <script src="../content/oop/oop-00-intro.js"></script>
-  <script src="../content/oop/oop-01-objects.js"></script>
-  <script src="../content/oop/oop-02-init.js"></script>
-  <script src="../content/oop/oop-03-methods.js"></script>
-  <script src="../content/oop/oop-04-together.js"></script>
-  <script src="../content/oop/oop-05-inheritance.js"></script>
-  <script src="../content/oop/oop-06-summary.js"></script>
-  <script src="../content/guided/matrices.js"></script>
-  <script src="../content/guided/oop-objects.js"></script>
-  <script src="../content/guided/oop-strategy.js"></script>
-  <script src="../content/guided/oop-factory.js"></script>
-  <script src="../content/core/08-exceptions.js"></script>
-  <script src="../content/core/11-code-style.js"></script>
 
   <!-- Тестовые эталоны и неправильные решения -->
-  <script src="selftest/l1-functions.js"></script>
-  <script src="selftest/l1-dicts.js"></script>
-  <script src="selftest/l1-lists.js"></script>
-  <script src="selftest/l1-tuples.js"></script>
-  <script src="selftest/l1-strings.js"></script>
-  <script src="selftest/l1-loops.js"></script>
-  <script src="selftest/l1-nested.js"></script>
-  <script src="selftest/l1-matrices.js"></script>
-  <script src="selftest/oop-01-objects.js"></script>
-  <script src="selftest/oop-02-init.js"></script>
-  <script src="selftest/oop-03-methods.js"></script>
-  <script src="selftest/oop-04-together.js"></script>
-  <script src="selftest/oop-05-inheritance.js"></script>
-  <script src="selftest/oop-06-summary.js"></script>
-  <script src="selftest/l1-exceptions.js"></script>
-  <script src="selftest/l1-code-style.js"></script>
+  <script src="dev/selftest/l1-functions.js"></script>
+  <script src="dev/selftest/l1-dicts.js"></script>
+  <script src="dev/selftest/l1-lists.js"></script>
+  <script src="dev/selftest/l1-tuples.js"></script>
+  <script src="dev/selftest/l1-strings.js"></script>
+  <script src="dev/selftest/l1-loops.js"></script>
+  <script src="dev/selftest/l1-nested.js"></script>
+  <script src="dev/selftest/l1-matrices.js"></script>
+  <script src="dev/selftest/oop-01-objects.js"></script>
+  <script src="dev/selftest/oop-02-init.js"></script>
+  <script src="dev/selftest/oop-03-methods.js"></script>
+  <script src="dev/selftest/oop-04-together.js"></script>
+  <script src="dev/selftest/oop-05-inheritance.js"></script>
+  <script src="dev/selftest/oop-06-summary.js"></script>
+  <script src="dev/selftest/mod-01-modules.js"></script>
+  <script src="dev/selftest/l1-exceptions.js"></script>
+  <script src="dev/selftest/l1-code-style.js"></script>
 
   <script>
     (async function () {
@@ -273,12 +243,14 @@
               if (!item.explain) structureErrors.push(`У predict "${item.id}" нет explain.`);
             } else if (type === 'code') {
               if (!item.assignment) structureErrors.push(`У code-задания "${item.id}" нет assignment.`);
-              if (item.id.startsWith('l1_') && (!Array.isArray(item.hints) || item.hints.length === 0)) {
-                structureErrors.push(`У задания этапа 2 "${item.id}" нет hints[].`);
+              if (item.id.startsWith('l1_') && !item.shortHint?.text && !item.hints?.length) {
+                structureErrors.push(`У задания этапа 2 "${item.id}" нет подсказки.`);
               }
               if (Array.isArray(item.tests)) {
                 item.tests.forEach((t, i) => {
-                  if (!t.call) structureErrors.push(`В задании "${item.id}" у теста #${i + 1} отсутствует call.`);
+                  if (!t.call && t.stdin === undefined && t.stdout === undefined) {
+                    structureErrors.push(`В задании "${item.id}" у теста #${i + 1} отсутствуют call, stdin и stdout.`);
+                  }
                 });
               }
             }
@@ -345,13 +317,32 @@
           }
         }
 
+        // Код из банка решений проходит те же тесты, что и ответ ученика.
+        for (const solution of window.COURSE_SOLUTIONS || []) {
+          const task = itemsMap.get(solution.taskId);
+          const testName = 'Банк решений';
+          try {
+            if (!task) throw new Error('В курсе нет задания с этим ID.');
+            const result = await window.CodeChecker.checkSolution(solution.code, task);
+            if (!result.passed) throw new Error(`${result.title}: ${result.sub || ''}`);
+            if (solution.output !== undefined && normalize(result.stdout) !== normalize(solution.output)) {
+              throw new Error(`Ожидался вывод ${JSON.stringify(solution.output)}, получен ${JSON.stringify(result.stdout)}.`);
+            }
+            passedCount++;
+            addRow(solution.taskId, testName, true, 'Код прошёл проверку задания.');
+          } catch (error) {
+            failedCount++;
+            addRow(solution.taskId, testName, false, error.message || String(error));
+          }
+        }
+
         // 3. Прогон заданий типа predict
         for (const topic of topics) {
           const items = topic.items || topic.tasks || [];
           for (const item of items) {
             if (item.type === 'predict') {
               try {
-                const runRes = await window.CodeChecker.runCode(item.code);
+                const runRes = await window.CodeChecker.runCode(item.code, 7000, item.stdin ?? null);
                 const actual = normalize(runRes.stdout);
                 const expected = normalize(item.expectedOutput);
                 if (actual === expected && !runRes.error) {
@@ -389,6 +380,15 @@
       // Инициализация при открытии
       try {
         statusLine.textContent = 'Инициализация Python (Pyodide)...';
+        if (window.location.protocol === 'file:') {
+          throw new Error('Откройте dev/selftest.html через локальный HTTP-сервер.');
+        }
+        const response = await fetch('index.html');
+        if (!response.ok) throw new Error('Не удалось загрузить index.html.');
+        const entry = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const bootstrap = entry.getElementById('vkat-checker-python');
+        if (!bootstrap?.textContent.trim()) throw new Error('В index.html отсутствует Python-бутстрап.');
+        document.body.appendChild(bootstrap);
         await window.CodeChecker.initPyodide();
         statusLine.textContent = 'Python готов. Нажмите «Запустить самопроверку» для старта тестов.';
         btnStart.disabled = false;

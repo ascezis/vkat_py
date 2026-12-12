@@ -31,28 +31,146 @@
   }
 
   /**
+   * Ищет парную закрывающую '}' для интерполяции f-строки и начало формат-спеки (!r / :.2f)
+   */
+  function findFStringExprEnd(inner, openIdx) {
+    let braceDepth = 1;
+    let parenDepth = 0;
+    let bracketDepth = 0;
+    let inQuote = null;
+    let specIdx = null;
+
+    for (let j = openIdx + 1; j < inner.length; j++) {
+      const ch = inner[j];
+      if (inQuote) {
+        if (ch === '\\') {
+          j++;
+          continue;
+        }
+        if (ch === inQuote) {
+          inQuote = null;
+        }
+        continue;
+      }
+
+      if (ch === '"' || ch === "'") {
+        inQuote = ch;
+        continue;
+      }
+      if (ch === '(') {
+        parenDepth++;
+      } else if (ch === ')' && parenDepth > 0) {
+        parenDepth--;
+      } else if (ch === '[') {
+        bracketDepth++;
+      } else if (ch === ']' && bracketDepth > 0) {
+        bracketDepth--;
+      } else if (ch === '{') {
+        braceDepth++;
+      } else if (ch === '}') {
+        braceDepth--;
+        if (braceDepth === 0) {
+          return { closeIdx: j, specIdx };
+        }
+      } else if (braceDepth === 1 && parenDepth === 0 && bracketDepth === 0 && specIdx === null) {
+        if (ch === '!' && /^![rsa](?:[:}])/.test(inner.slice(j))) {
+          specIdx = j;
+        } else if (ch === ':' && inner[j + 1] !== '=') {
+          specIdx = j;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * Подсветка f-строки с разбором выражений внутри { ... } и экранированных {{ / }}
+   */
+  function highlightFString(prefix, quote, inner) {
+    const isRaw = /r/i.test(prefix);
+    let out = `<span class="hl-fstring-prefix">${escapeHtml(prefix)}</span>` +
+              `<span class="hl-string">${escapeHtml(quote)}</span>`;
+    let literalBuf = '';
+
+    function flushLiteral() {
+      if (literalBuf) {
+        out += `<span class="hl-string">${escapeHtml(literalBuf)}</span>`;
+        literalBuf = '';
+      }
+    }
+
+    for (let i = 0; i < inner.length; i++) {
+      const ch = inner[i];
+      if (!isRaw && ch === '\\' && i + 1 < inner.length) {
+        literalBuf += ch + inner[i + 1];
+        i++;
+        continue;
+      }
+      if (ch === '{' && inner[i + 1] === '{') {
+        literalBuf += '{{';
+        i++;
+        continue;
+      }
+      if (ch === '}' && inner[i + 1] === '}') {
+        literalBuf += '}}';
+        i++;
+        continue;
+      }
+      if (ch === '{') {
+        const exprEnd = findFStringExprEnd(inner, i);
+        if (exprEnd) {
+          flushLiteral();
+          const splitAt = exprEnd.specIdx !== null ? exprEnd.specIdx : exprEnd.closeIdx;
+          const exprCode = inner.slice(i + 1, splitAt);
+          const specText = exprEnd.specIdx !== null ? inner.slice(exprEnd.specIdx, exprEnd.closeIdx) : '';
+
+          out += '<span class="hl-fstring-brace">{</span>';
+          if (exprCode) {
+            out += highlightPython(exprCode, true);
+          }
+          if (specText) {
+            out += `<span class="hl-fstring-spec">${escapeHtml(specText)}</span>`;
+          }
+          out += '<span class="hl-fstring-brace">}</span>';
+          i = exprEnd.closeIdx;
+          continue;
+        }
+      }
+      literalBuf += ch;
+    }
+
+    flushLiteral();
+    out += `<span class="hl-string">${escapeHtml(quote)}</span>`;
+    return out;
+  }
+
+  /**
    * Токенизатор Python с точными регулярными выражениями
    */
-  function highlightPython(code) {
+  function highlightPython(code, isEmbedded) {
     if (!code) return '';
 
     // Регулярное выражение токенов Python:
     // 1: Комментарии: #...
-    // 2: Тройные строки: """...""" или '''...'''
-    // 3: Обычные строки: "..." или '...' (с поддержкой f-строк)
+    // 2: Тройные строки: """...""" или '''...''' (с опциональным префиксом f/r/b/u)
+    // 3: Обычные строки: "..." или '...' (с опциональным префиксом f/r/b/u)
     // 4: Числа: 123, 3.14
     // 5: Идентификаторы: слова
     // 6: Операторы и пунктуация
-    const tokenRegex = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?''')|(f?"(?:\\.|[^"\\])*"|f?'(?:\\.|[^'\\])*')|(\b\d+(?:\.\d+)?\b)|(\b[a-zA-Z_]\w*\b)|([^\s\w#"'`]+)/gm;
+    const tokenRegex = /(#.*$)|((?:[fF][rR]?|[rR][fF]|[rR][bB]|[bB][rR]|[rRuUbB])?(?:"""[\s\S]*?"""|'''[\s\S]*?'''))|((?:[fF][rR]?|[rR][fF]|[rR][bB]|[bB][rR]|[rRuUbB])?(?:"(?:\\.|[^"\n\\])*"|'(?:\\.|[^'\n\\])*'))|(\b\d+(?:\.\d+)?\b)|(\b[a-zA-Z_]\w*\b)|([^\s\w#"'`]+)/gm;
 
     let html = '';
     let lastIndex = 0;
     let match;
+    let importPart = '';
 
     while ((match = tokenRegex.exec(code)) !== null) {
       // Текст между токенами (пробелы, переносы строк)
       if (match.index > lastIndex) {
-        html += escapeHtml(code.substring(lastIndex, match.index));
+        const gap = code.substring(lastIndex, match.index);
+        if (gap.includes('\n')) importPart = '';
+        html += escapeHtml(gap);
       }
 
       const [full, comment, tripleStr, singleStr, num, ident, punct] = match;
@@ -61,8 +179,11 @@
         html += `<span class="hl-comment">${escapeHtml(comment)}</span>`;
       } else if (tripleStr || singleStr) {
         const strVal = tripleStr || singleStr;
-        if (strVal.startsWith('f"') || strVal.startsWith("f'")) {
-          html += `<span class="hl-fstring-prefix">f</span><span class="hl-string">${escapeHtml(strVal.slice(1))}</span>`;
+        const strMatch = strVal.match(/^([fFrRuUbB]{0,2})("""|'''|"|')([\s\S]*)(\2)$/);
+        if (strMatch && /f/i.test(strMatch[1])) {
+          html += highlightFString(strMatch[1], strMatch[2], strMatch[3]);
+        } else if (strMatch && strMatch[1]) {
+          html += `<span class="hl-fstring-prefix">${escapeHtml(strMatch[1])}</span><span class="hl-string">${escapeHtml(strVal.slice(strMatch[1].length))}</span>`;
         } else {
           html += `<span class="hl-string">${escapeHtml(strVal)}</span>`;
         }
@@ -73,6 +194,11 @@
           html += `<span class="hl-keyword-control">${escapeHtml(ident)}</span>`;
         } else if (OTHER_KEYWORDS.has(ident)) {
           html += `<span class="hl-keyword">${escapeHtml(ident)}</span>`;
+          if (ident === 'from' && /(?:^|[\n;])[ \t]*$/.test(code.slice(0, match.index))) importPart = 'source';
+          if (ident === 'import') importPart = importPart === 'source' ? 'member' : 'module';
+        } else if (importPart) {
+          const cls = importPart === 'member' ? 'hl-import-member' : 'hl-module';
+          html += `<span class="${cls}">${escapeHtml(ident)}</span>`;
         } else if (CONSTANTS.has(ident)) {
           html += `<span class="hl-constant">${escapeHtml(ident)}</span>`;
         } else if (BUILTIN_FUNCS.has(ident)) {
@@ -87,6 +213,7 @@
           }
         }
       } else if (punct) {
+        if (punct.includes(';')) importPart = '';
         html += `<span class="hl-punct">${escapeHtml(punct)}</span>`;
       }
 
@@ -98,7 +225,7 @@
     }
 
     // Если код заканчивается на перевод строки, добавляем невидимый символ для совпадения высоты
-    if (code.endsWith('\n')) {
+    if (!isEmbedded && code.endsWith('\n')) {
       html += '<br>';
     }
 

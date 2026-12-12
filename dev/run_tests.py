@@ -910,7 +910,7 @@ tasks_data = {
         "tests": [
             {'stdin': "ping", 'stdout': ">>> ping"},
             {'stdin': "status ok", 'stdout': ">>> status ok"},
-            {'stdin': "\n", 'stdout': ">>> "}
+            {'stdin': "42", 'stdout': ">>> 42"}
         ],
         "ref": 'line = input()\nprint(f">>> {line}")',
         "wrong": [

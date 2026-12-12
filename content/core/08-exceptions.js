@@ -156,11 +156,10 @@ window.COURSE_TOPICS.push({
         { call: 'to_number("")', returns: 0, hidden: true },
         { call: 'to_number("-7")', returns: -7, hidden: true }
       ],
-      hints: [
-        "Попробуй выполнить int(\"abc\") и посмотри, какой тип ошибки назван в последней строке трейсбека. Именно этот тип должен стоять после except.",
-        { code: 'def to_number(text):\n    try:\n        return int(text)\n    except ___:\n        return 0' },
-        { code: 'def to_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(to_number("abc"))' }
-      ],
+      shortHint: {
+        text: "Запусти мысленно int на строке «abc». В except укажи тип ошибки, которую даёт именно такое преобразование.",
+        code: "try:\n    return int(text)\nexcept ___:"
+      },
       successMessage: "Ошибка исправлена: тип в except совпадает с тем, что реально возникает."
     },
     {
@@ -187,11 +186,10 @@ window.COURSE_TOPICS.push({
         { call: 'safe_int(" 7 ")', returns: 7, hidden: true },
         { call: 'safe_int("-5")', returns: -5, hidden: true }
       ],
-      hints: [
-        "Внутри try выполни int(text) и верни результат. В блоке except ValueError верни значение default.",
-        { code: 'def safe_int(text, default=0):\n    try:\n        return int(text)\n    except ___:\n        return default' },
-        { code: 'def safe_int(text, default=0):\n    try:\n        return int(text)\n    except ValueError:\n        return default\n\nprint(safe_int("42"), safe_int("abc"))' }
-      ],
+      shortHint: {
+        text: "Попробуй преобразование прямо в try. При ValueError верни параметр, в котором хранится запасное значение.",
+        code: "except ValueError:\n    return ___"
+      },
       improveTip: "Проверка text.isdigit() не подошла бы: она считает строку «-5» не числом. Перехват ошибки проще и надёжнее.",
       successMessage: "Функция safe_int безопасно превращает строку в число."
     },
@@ -217,11 +215,10 @@ window.COURSE_TOPICS.push({
         { call: 'safe_divide(-9, 3)', returns: -3, hidden: true },
         { call: 'str(safe_divide(0, 0))', returns: "None", hidden: true }
       ],
-      hints: [
-        "В try верни результат деления a на b. В блоке except ZeroDivisionError верни None.",
-        { code: 'def safe_divide(a, b):\n    try:\n        return a / b\n    except ___:\n        return None' },
-        { code: 'def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n\nprint(safe_divide(10, 4), safe_divide(1, 0))' }
-      ],
+      shortHint: {
+        text: "Поставь само деление в try. Перехвати только исключение от нулевого делителя.",
+        code: "try:\n    return a / b\nexcept ___:"
+      },
       successMessage: "Деление на ноль перехвачено, функция возвращает None."
     },
     {
@@ -246,11 +243,10 @@ window.COURSE_TOPICS.push({
         { call: 'read_value({"a": []}, "a", 0)', returns: "нет элемента", hidden: true },
         { call: 'read_value({}, "x", 0)', returns: "нет ключа", hidden: true }
       ],
-      hints: [
-        "В try верни data[key][index]. Отсутствующий ключ вызывает KeyError, индекс за границами списка вызывает IndexError: для каждого типа сделай свой блок except со своим сообщением.",
-        { code: 'def read_value(data, key, index):\n    try:\n        return data[key][index]\n    except KeyError:\n        return "нет ключа"\n    except ___:\n        return "нет элемента"' },
-        { code: 'def read_value(data, key, index):\n    try:\n        return data[key][index]\n    except KeyError:\n        return "нет ключа"\n    except IndexError:\n        return "нет элемента"\n\nprint(read_value({"a": [1, 2]}, "a", 1))' }
-      ],
+      shortHint: {
+        text: "Одно обращение состоит из двух шагов: доступ к словарю и доступ к списку. У них разные исключения.",
+        code: "try:\n    return data[key][index]\nexcept KeyError:\n    return ___"
+      },
       successMessage: "Обе ошибки перехвачены отдельно, каждая со своим сообщением."
     },
 
@@ -343,11 +339,10 @@ window.COURSE_TOPICS.push({
         { call: 'sum_valid(["10", "-3", "3.5", ""])', returns: 7, hidden: true },
         { call: 'sum_valid(["5"])', returns: 5, hidden: true }
       ],
-      hints: [
-        "Заведи переменную total со значением 0. Для каждой строки в цикле выполни в try прибавление int(item) к total. Если возникает ValueError, перейди к следующей строке оператором continue. В конце верни total.",
-        { code: 'def sum_valid(items):\n    total = 0\n    for item in items:\n        try:\n            total += int(item)\n        except ___:\n            continue\n    return total' },
-        { code: 'def sum_valid(items):\n    total = 0\n    for item in items:\n        try:\n            total += int(item)\n        except ValueError:\n            continue\n    return total\n\nprint(sum_valid(["1", "2", "x", "4"]))' }
-      ],
+      shortHint: {
+        text: "Пробуй int отдельно для каждого элемента. Когда преобразование падает, переходи к следующему элементу.",
+        code: "for item in items:\n    try:\n        total += int(item)\n    except ValueError:\n        ___"
+      },
       improveTip: "Строки вроде «3.5» и пустая строка тоже вызывают ValueError и пропускаются, поэтому отдельная проверка не нужна.",
       successMessage: "Ошибки в отдельных элементах не мешают обработать остальные."
     },
@@ -411,11 +406,10 @@ window.COURSE_TOPICS.push({
         { call: 'is_valid_age(150)', returns: true, hidden: true },
         { call: 'is_valid_age(151)', returns: false, hidden: true }
       ],
-      hints: [
-        "В validate_age проверь выход за границы условием и выбрось ValueError через raise, иначе верни age. В is_valid_age вызови validate_age внутри try: если ошибки нет, верни True, а в блоке except ValueError верни False.",
-        { code: 'def validate_age(age):\n    if age < 0 or age > 150:\n        raise ___("Недопустимый возраст")\n    return age\n\ndef is_valid_age(age):\n    try:\n        validate_age(age)\n    except ValueError:\n        return False\n    return True' },
-        { code: 'def validate_age(age):\n    if age < 0 or age > 150:\n        raise ValueError("Недопустимый возраст")\n    return age\n\ndef is_valid_age(age):\n    try:\n        validate_age(age)\n    except ValueError:\n        return False\n    return True\n\nprint(is_valid_age(30), is_valid_age(-1))' }
-      ],
+      shortHint: {
+        text: "Одна функция сообщает об ошибке через raise. Другая вызывает её в try и переводит результат в True или False.",
+        code: "if age < 0 or age > 150:\n    raise ___(\"Недопустимый возраст\")"
+      },
       improveTip: "В сообщение удобно добавить само значение, например f\"Недопустимый возраст: {age}\": так по трейсбеку сразу видно, что пришло в функцию.",
       successMessage: "Функция проверяет данные через raise, а вызывающий код превращает ошибку в простой ответ."
     },
@@ -437,11 +431,10 @@ window.COURSE_TOPICS.push({
         { call: 'describe({}, 5)', returns: "нет ключа", hidden: true },
         { call: 'describe(7, "x")', returns: "ошибка", hidden: true }
       ],
-      hints: [
-        "Python проверяет блоки except сверху вниз и выполняет первый подходящий. KeyError — частный случай Exception, поэтому первый блок перехватывает и его. Конкретный тип нужно поставить раньше общего.",
-        { code: 'def describe(data, key):\n    try:\n        return data[key]\n    except ___:\n        return "нет ключа"\n    except Exception:\n        return "ошибка"' },
-        { code: 'def describe(data, key):\n    try:\n        return data[key]\n    except KeyError:\n        return "нет ключа"\n    except Exception:\n        return "ошибка"\n\nprint(describe({"a": 1}, "b"))' }
-      ],
+      shortHint: {
+        text: "Python выбирает первый подходящий except. Поставь обработчик для отсутствующего ключа раньше общего.",
+        code: "except KeyError:\n    return ___\n# Затем общий обработчик"
+      },
       successMessage: "Ошибка исправлена: конкретный тип стоит раньше общего Exception."
     },
 
@@ -516,11 +509,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(parse_log(""))', returns: "['start', 'error', 'done']", hidden: true },
         { call: 'str(parse_log("-3"))', returns: "['start', 'ok', 'done']", hidden: true }
       ],
-      hints: [
-        "Заведи список steps со значением [\"start\"]. В try выполни int(text). В except ValueError добавь \"error\", в else добавь \"ok\", в finally добавь \"done\". После всей конструкции верни steps.",
-        { code: 'def parse_log(text):\n    steps = ["start"]\n    try:\n        int(text)\n    except ValueError:\n        steps.append("error")\n    else:\n        steps.append("ok")\n    finally:\n        steps.append(___)\n    return steps' },
-        { code: 'def parse_log(text):\n    steps = ["start"]\n    try:\n        int(text)\n    except ValueError:\n        steps.append("error")\n    else:\n        steps.append("ok")\n    finally:\n        steps.append("done")\n    return steps\n\nprint(parse_log("5"))' }
-      ],
+      shortHint: {
+        text: "Разнеси три события: сбой преобразования, успех преобразования и завершение любой ветки.",
+        code: "else:\n    steps.append(\"ok\")\nfinally:\n    steps.append(___)"
+      },
       successMessage: "Все четыре блока работают в нужном порядке."
     },
     {
@@ -549,11 +541,10 @@ window.COURSE_TOPICS.push({
         { call: 'average_of_valid("10")', returns: 10, hidden: true },
         { call: 'average_of_valid("1,2,x,y,3")', returns: 2, hidden: true }
       ],
-      hints: [
-        "Раздели строку по запятым методом split. Для каждой части в try добавь int(part.strip()) в список, а при ValueError переходи к следующей. После цикла в отдельном try раздели сумму списка на его длину, а при ZeroDivisionError верни None.",
-        { code: 'def average_of_valid(text):\n    numbers = []\n    for part in text.split(","):\n        try:\n            numbers.append(int(part.strip()))\n        except ValueError:\n            continue\n    try:\n        return sum(numbers) / len(numbers)\n    except ___:\n        return None' },
-        { code: 'def average_of_valid(text):\n    numbers = []\n    for part in text.split(","):\n        try:\n            numbers.append(int(part.strip()))\n        except ValueError:\n            continue\n    try:\n        return sum(numbers) / len(numbers)\n    except ZeroDivisionError:\n        return None\n\nprint(average_of_valid("4, x, 6"))' }
-      ],
+      shortHint: {
+        text: "Сначала собери только успешно преобразованные части. Затем проверь, что есть числа для среднего.",
+        code: "try:\n    numbers.append(int(part.strip()))\nexcept ValueError:\n    ___"
+      },
       successMessage: "Оба вида ошибок перехвачены: неверные части пропущены, пустой набор не вызывает падения."
     }
   ]

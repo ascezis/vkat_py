@@ -162,11 +162,10 @@ window.COURSE_TOPICS.push({
         { call: 'total([])', returns: 0, hidden: true },
         { call: 'total([-5, 5, 10])', returns: 10, hidden: true }
       ],
-      hints: [
-        "Имя sum в начале файла стало переменной и перекрыло встроенную функцию. Дай переменной другое имя, которое описывает, что в ней хранится, и замени его в двух местах: при создании и при увеличении.",
-        { code: '___ = 0\nfor price in [10, 20, 30]:\n    ___ += price\n\ndef total(prices):\n    return sum(prices)' },
-        { code: 'total_price = 0\nfor price in [10, 20, 30]:\n    total_price += price\n\ndef total(prices):\n    return sum(prices)' }
-      ],
+      shortHint: {
+        text: "Посмотри, какое значение связано с именем sum перед вызовом. Для накопителя выбери другое имя.",
+        code: "total_sum = 0\n# То же имя используй в строке накопления"
+      },
       successMessage: "Ошибка исправлена: переменная названа иначе, и встроенная sum снова работает."
     },
 
@@ -254,11 +253,10 @@ window.COURSE_TOPICS.push({
         { call: 'ticket_price(65)', returns: 150, hidden: true },
         { call: 'ticket_price(0)', returns: 0, hidden: true }
       ],
-      hints: [
-        "Проверяй условия по порядку и сразу возвращай ответ: отрицательный возраст, затем границы 7, 18 и 65. Раз каждая проверка заканчивается return, ветки else не нужны. Последняя строка вернёт цену по умолчанию.",
-        { code: 'def ticket_price(age):\n    if age < 0:\n        return None\n    if age < 7:\n        return 0\n    if age < ___:\n        return 200\n    if age >= 65:\n        return 150\n    return 400' },
-        { code: 'def ticket_price(age):\n    if age < 0:\n        return None\n    if age < 7:\n        return 0\n    if age < 18:\n        return 200\n    if age >= 65:\n        return 150\n    return 400\n\nprint(ticket_price(30))' }
-      ],
+      shortHint: {
+        text: "Проверяй диапазоны по очереди. Если предыдущая ветка уже сделала return, её диапазон больше не нужно проверять.",
+        code: "if age < 7:\n    return ___\nif age < 18:\n    return ___"
+      },
       improveTip: "Цены и границы возраста можно вынести в константы, например CHILD_AGE = 7 и SENIOR_AGE = 65: тогда правила менять проще, чем искать числа по коду.",
       successMessage: "Рефакторинг выполнен: функция плоская, имя понятное, поведение сохранено."
     },
@@ -284,11 +282,10 @@ window.COURSE_TOPICS.push({
         { call: 'line_total("Хлеб", 40, 2)', returns: "Хлеб: 80 руб." },
         { call: 'line_total("Чай", 0, 5)', returns: "Чай: 0 руб.", hidden: true }
       ],
-      hints: [
-        "Функция line_total собирает строку из названия, двоеточия, стоимости (price * quantity, приведённой к строке через str) и слова «руб.». Позиции храни в списке кортежей (название, цена, количество) и перебирай циклом for, распаковывая кортеж на три переменные.",
-        { code: 'def line_total(name, price, quantity):\n    return name + ": " + str(price * ___) + " руб."\n\nitems = [("Яблоко", 50, 3), ("Хлеб", 40, 2), ("Молоко", 90, 1)]\nfor name, price, quantity in items:\n    print(line_total(name, price, quantity))' },
-        { code: 'def line_total(name, price, quantity):\n    return name + ": " + str(price * quantity) + " руб."\n\nitems = [("Яблоко", 50, 3), ("Хлеб", 40, 2), ("Молоко", 90, 1)]\nfor name, price, quantity in items:\n    print(line_total(name, price, quantity))' }
-      ],
+      shortHint: {
+        text: "Вынеси формат одной позиции в функцию. Цикл должен передать ей название, цену и количество.",
+        code: "for name, price, qty in items:\n    print(line_total(name, price, ___))"
+      },
       improveTip: "Теперь добавить четвёртый товар можно одной строкой в список items, а формат всех строк меняется в одном месте.",
       successMessage: "Повторы убраны: логика в одной функции, данные в списке."
     },
@@ -387,11 +384,10 @@ window.COURSE_TOPICS.push({
         { call: 'is_leap_year(4)', returns: true, hidden: true },
         { call: 'is_leap_year(1)', returns: false, hidden: true }
       ],
-      hints: [
-        "Проверяй правила от самого сильного исключения к общему: если год делится на 400, он високосный; иначе, если делится на 100, нет; иначе он високосный тогда, когда делится на 4.",
-        { code: 'def is_leap_year(year):\n    if year % 400 == 0:\n        return True\n    if year % 100 == 0:\n        return ___\n    return year % 4 == 0' },
-        { code: 'def is_leap_year(year):\n    if year % 400 == 0:\n        return True\n    if year % 100 == 0:\n        return False\n    return year % 4 == 0\n\nprint(is_leap_year(2024), is_leap_year(1900))' }
-      ],
+      shortHint: {
+        text: "Начни с делимости на 400, затем разберись с остальными годами, кратными 100.",
+        code: "if year % 400 == 0:\n    return ___\nif year % 100 == 0:\n    return ___"
+      },
       improveTip: "Запусти исходную функцию l(2024): она вернёт не True, а число 24. Короткая запись незаметно изменила тип результата, и именно такие сюрпризы отличают ниндзя-код от читаемого.",
       successMessage: "Правило записано читаемо и возвращает честные True и False."
     },
@@ -412,11 +408,10 @@ window.COURSE_TOPICS.push({
         { call: 'to_int("-3")', returns: -3, hidden: true },
         { call: 'to_int("")', returns: 0, hidden: true }
       ],
-      hints: [
-        "Внутри функции используется имя txt, а параметр называется text. Из-за этого возникает NameError, и голый except его молча перехватывает. Исправь имя и ограничь except типом ошибки, которую ты действительно ждёшь от int().",
-        { code: 'def to_int(text):\n    try:\n        return int(___)\n    except ValueError:\n        return 0' },
-        { code: 'def to_int(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(to_int("42"), to_int("abc"))' }
-      ],
+      shortHint: {
+        text: "Сверь имя параметра с именем внутри int. Для неверного текста перехватывай только ValueError.",
+        code: "try:\n    return int(___)\nexcept ValueError:\n    return 0"
+      },
       successMessage: "Опечатка найдена, а except теперь ловит только ожидаемую ошибку."
     },
 
@@ -515,11 +510,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(add_bonus([]))', returns: "[]", hidden: true },
         { call: 'str((s := [5], add_bonus(s), s)[1])', returns: "[15]", hidden: true }
       ],
-      hints: [
-        "Создай новый пустой список и добавляй в него по одному значению score + 10 для каждого балла из исходного списка. Исходный список только читай, не изменяй. В конце верни новый список.",
-        { code: 'def add_bonus(scores):\n    result = []\n    for score in scores:\n        result.append(score + ___)\n    return result' },
-        { code: 'def add_bonus(scores):\n    result = []\n    for score in scores:\n        result.append(score + 10)\n    return result\n\nprint(add_bonus([50, 70]))' }
-      ],
+      shortHint: {
+        text: "Создай новый список по исходным баллам. Прибавляй бонус в выражении, без записи по индексу входного списка.",
+        code: "return [s + ___ for s in scores]"
+      },
       improveTip: "То же решение записывается одной строкой: [score + 10 for score in scores]. Здесь она читается легко, и это пример того, что краткость и ясность могут совпадать.",
       successMessage: "Функция вернула новый список и не тронула исходный."
     }

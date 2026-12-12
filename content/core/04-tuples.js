@@ -157,11 +157,10 @@ window.COURSE_TOPICS.push({
         { call: "str(move((0, 0), -1, -1))", returns: "(-1, -1)" },
         { call: "str(move((5, 5), 0, 0))", returns: "(5, 5)", hidden: true }
       ],
-      hints: [
-        "Кортеж изменить нельзя. Достань x и y из point и верни новый кортеж из изменённых значений.",
-        { code: "def move(point, dx, dy):\n    x, y = point\n    return (x + dx, ___)" },
-        { code: "def move(point, dx, dy):\n    x, y = point\n    return (x + dx, y + dy)\n\nprint(move((1, 2), 3, 4))" }
-      ],
+      shortHint: {
+        text: "Распакуй координаты в две переменные. Прибавь к ним смещения и собери результат заново.",
+        code: "x, y = point\nreturn (x + dx, ___)"
+      },
       improveTip: "Функция, которая не меняет входные данные и возвращает новый результат, проще проверять и безопаснее использовать.",
       successMessage: "Ошибка исправлена: функция возвращает новый кортеж."
     },
@@ -268,11 +267,10 @@ window.COURSE_TOPICS.push({
         { call: "str(min_max([5]))", returns: "(5, 5)" },
         { call: "str(min_max([-2, -9, 0]))", returns: "(-9, 0)", hidden: true }
       ],
-      hints: [
-        "Верни через запятую два значения: минимум и максимум списка. Python сам упакует их в кортеж.",
-        { code: "def min_max(nums):\n    return ___(nums), max(nums)" },
-        { code: "def min_max(nums):\n    return min(nums), max(nums)\n\nprint(min_max([3, 1, 4]))" }
-      ],
+      shortHint: {
+        text: "Найди нижнюю и верхнюю границы отдельно. Запятая в return объединяет значения в кортеж.",
+        code: "return min(nums), ___(nums)"
+      },
       successMessage: "Функция min_max возвращает два значения в одном кортеже."
     },
     {
@@ -294,11 +292,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(swap_pair(("a", "b")))', returns: "('b', 'a')" },
         { call: "str(swap_pair((5, 5)))", returns: "(5, 5)", hidden: true }
       ],
-      hints: [
-        "Распакуй pair в две переменные a и b, затем верни их в обратном порядке.",
-        { code: "def swap_pair(pair):\n    a, b = pair\n    return ___, ___" },
-        { code: "def swap_pair(pair):\n    a, b = pair\n    return b, a\n\nprint(swap_pair((1, 2)))" }
-      ],
+      shortHint: {
+        text: "Распакуй пару в две переменные. Порядок при упаковке результата должен стать обратным.",
+        code: "a, b = pair\nreturn b, ___"
+      },
       successMessage: "Функция swap_pair меняет элементы пары местами."
     },
     {
@@ -320,11 +317,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(split_pairs([("Вера", 4)]))', returns: "(['Вера'], [4])" },
         { call: "str(split_pairs([]))", returns: "([], [])", hidden: true }
       ],
-      hints: [
-        "Создай два пустых списка names и scores. В цикле с распаковкой for name, score in pairs добавляй значения в соответствующие списки. В конце верни оба списка.",
-        { code: "def split_pairs(pairs):\n    names = []\n    scores = []\n    for name, score in pairs:\n        names.append(name)\n        scores.append(___)\n    return names, scores" },
-        { code: "def split_pairs(pairs):\n    names = []\n    scores = []\n    for name, score in pairs:\n        names.append(name)\n        scores.append(score)\n    return names, scores\n\nprint(split_pairs([(\"Аня\", 5), (\"Борис\", 3)]))" }
-      ],
+      shortHint: {
+        text: "Распаковывай имя и очки прямо в цикле. Для каждого значения нужен свой накопитель.",
+        code: "for name, score in pairs:\n    names.append(___)"
+      },
       successMessage: "Функция split_pairs раскладывает пары по двум спискам."
     },
     {
@@ -347,11 +343,10 @@ window.COURSE_TOPICS.push({
         { call: 'best_player([("Вера", 1)])', returns: "Вера", hidden: true },
         { call: 'best_player([("a", -3), ("b", -1), ("c", -2)])', returns: "b", hidden: true }
       ],
-      hints: [
-        "Возьми первую запись как лучшую. Переберай все записи с распаковкой и, если очки больше лучших, запоминай новое имя и новые очки.",
-        { code: "def best_player(records):\n    best_name, best_score = records[0]\n    for name, score in records:\n        if score > ___:\n            best_name = name\n            best_score = score\n    return best_name" },
-        { code: "def best_player(records):\n    best_name, best_score = records[0]\n    for name, score in records:\n        if score > best_score:\n            best_name = name\n            best_score = score\n    return best_name\n\nprint(best_player([(\"Аня\", 5), (\"Борис\", 7), (\"Вера\", 6)]))" }
-      ],
+      shortHint: {
+        text: "Храни вместе имя текущего лидера и его очки. Меняй оба при улучшении результата.",
+        code: "best_name, best_score = records[0]\nif score > ___:"
+      },
       successMessage: "Функция best_player находит лучшего игрока в списке кортежей."
     },
     {
@@ -420,11 +415,10 @@ window.COURSE_TOPICS.push({
         { call: "len(count_pairs([]))", returns: 0, hidden: true },
         { call: "count_pairs([(0, 0)] * 3)[(0, 0)]", returns: 3, hidden: true }
       ],
-      hints: [
-        "Создай пустой словарь result. Для каждого кортежа p из списка увеличь счётчик: прочитай текущее значение методом get со значением по умолчанию 0 и прибавь 1.",
-        { code: "def count_pairs(pairs):\n    result = {}\n    for p in pairs:\n        result[p] = result.get(p, ___) + 1\n    return result" },
-        { code: "def count_pairs(pairs):\n    result = {}\n    for p in pairs:\n        result[p] = result.get(p, 0) + 1\n    return result\n\nprint(count_pairs([(1, 2), (1, 2), (2, 1)]))" }
-      ],
+      shortHint: {
+        text: "Пара целых чисел годится в ключи словаря. Считай повторы по целой паре.",
+        code: "result[p] = result.get(p, ___) + 1"
+      },
       successMessage: "Кортежи успешно использованы как ключи словаря."
     },
     {
@@ -448,11 +442,10 @@ window.COURSE_TOPICS.push({
         { call: "str(closest_to_origin([(-2, 0), (0, 1)]))", returns: "(0, 1)", hidden: true },
         { call: "str(closest_to_origin([(1, 0), (0, 1)]))", returns: "(1, 0)", hidden: true }
       ],
-      hints: [
-        "Возьми первую точку как лучшую и посчитай её квадрат расстояния. Переберай точки с распаковкой for x, y in points и обновляй лучшую точку только тогда, когда новое расстояние строго меньше.",
-        { code: "def closest_to_origin(points):\n    best = points[0]\n    best_d = best[0] ** 2 + best[1] ** 2\n    for x, y in points:\n        d = x * x + y * y\n        if d < ___:\n            best = (x, y)\n            best_d = d\n    return best" },
-        { code: "def closest_to_origin(points):\n    best = points[0]\n    best_d = best[0] ** 2 + best[1] ** 2\n    for x, y in points:\n        d = x * x + y * y\n        if d < best_d:\n            best = (x, y)\n            best_d = d\n    return best\n\nprint(closest_to_origin([(3, 4), (1, 1), (5, 0)]))" }
-      ],
+      shortHint: {
+        text: "Для сравнения расстояний корень вычислять необязательно. Сравнивай суммы квадратов координат.",
+        code: "d = x * x + ___"
+      },
       successMessage: "Ближайшая к началу координат точка найдена."
     },
     {

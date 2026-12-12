@@ -168,8 +168,9 @@ check('window-алиасы сервисов сохранены (контракт
    'PetArt', 'PetDictionaryLab', 'VkatPet', 'VkatSandbox', 'TypingEngine', 'TypingKeyboard', 'VkatTyping', 'VkatApp'].every(n => Boolean(context.window[n])));
 
 console.log('\n=== Валидация этапов и тем ===');
-check('Модуль ООП доступен после практикума и перед «Разборами»',
-  Array.isArray(stages) && stages.map(stage => stage.id).join(',') === 'start,core,practice,oop,guided');
+check('«Модули» идут отдельным этапом сразу после ООП',
+  Array.isArray(stages) && stages.map(stage => stage.id).join(',') === 'start,core,practice,oop,modules,guided' &&
+  stages.filter(stage => stage.topics.includes('modules_import')).map(stage => stage.id).join(',') === 'modules');
 check('Матрицы входят только в «Разборы»',
   stages.filter(stage => stage.topics.includes('l1_matrices')).map(stage => stage.id).join(',') === 'guided');
 check('Этап start содержит 6 тем', stages[0].id === 'start' && stages[0].topics.length === 6);
@@ -177,6 +178,48 @@ check('Этап core содержит l1_functions и l1_dicts', stages[1].id ==
 check('Этап practice содержит l2_algorithms', stages[2].id === 'practice' && stages[2].topics.includes('l2_algorithms'));
 
 const topicMap = new Map(topics.map(t => [t.id, t]));
+const courseTasks = stages.flatMap(stage => stage.topics.flatMap(id => {
+  const topic = topicMap.get(id);
+  return topic?.items || topic?.tasks || [];
+}));
+const courseTasksById = new Map(courseTasks.map(task => [task.id, task]));
+const solutions = context.window.COURSE_SOLUTIONS;
+const solutionIds = new Set();
+const solutionErrors = [];
+const hasText = value => typeof value === 'string' && value.trim().length > 0;
+check('Банк решений загружается как список записей', Array.isArray(solutions));
+for (const solution of Array.isArray(solutions) ? solutions : []) {
+  const id = solution?.taskId;
+  const task = courseTasksById.get(id);
+  if (!task || (task.type || 'code') !== 'code') solutionErrors.push(`${id}: нужна существующая задача на код`);
+  if (solutionIds.has(id)) solutionErrors.push(`${id}: повторный разбор`);
+  solutionIds.add(id);
+  if (![solution?.title, solution?.intro, solution?.code].every(hasText) ||
+      !Array.isArray(solution?.steps) || !solution.steps.length ||
+      !solution.steps.every(step => hasText(step?.title) && hasText(step?.text)) ||
+      (solution?.output !== undefined && !hasText(solution.output))) {
+    solutionErrors.push(`${id}: неполный или некорректный разбор`);
+  }
+  if (!hasText(task?.shortHint?.text) || !hasText(task?.shortHint?.code) || task?.hint || task?.hints) {
+    solutionErrors.push(`${id}: нужна одна shortHint с пояснением и фрагментом кода`);
+  }
+}
+for (const task of courseTasks) {
+  if (task.shortHint && !solutionIds.has(task.id)) solutionErrors.push(`${task.id}: нет записи в банке`);
+}
+check('Записи банка и короткие подсказки соответствуют контракту', solutionErrors.length === 0, solutionErrors.join(', '));
+const missingCoreSolutions = [];
+for (const id of stages.find(stage => stage.id === 'core').topics) {
+  const topic = topicMap.get(id);
+  if (!topic) continue;
+  const codeTasks = topic.items.filter(task => task.type === 'code');
+  const missing = codeTasks.filter(task => !solutionIds.has(task.id));
+  missingCoreSolutions.push(...missing.map(task => task.id));
+  console.log(`  Банк решений · ${topic.title}: ${codeTasks.length - missing.length}/${codeTasks.length}`);
+}
+check('В банке есть разбор каждой задачи Основного курса',
+  missingCoreSolutions.length === 0, missingCoreSolutions.join(', '));
+
 stages.forEach(st => {
   st.topics.forEach(topId => {
     check(`Тема ${topId} из этапа ${st.id} существует`, topicMap.has(topId));
@@ -984,6 +1027,28 @@ async function runStorageValidation() {
     const enterDispatchesInput = /e\.key === 'Enter'[\s\S]*?dispatchEvent\(new Event\('input'/.test(appFile);
     check('Issue #14: перенос строки (Enter) генерирует событие input и обновляет подсветку', enterDispatchesInput);
 
+    // 18.1 Подсветка f-строк (интерполяции {expr}, экранированные {{}}, спецификаторы :.2f)
+    const hl = context.window.PythonHighlighter;
+    check('PythonHighlighter.highlightCode экспортирован', Boolean(hl && typeof hl.highlightCode === 'function'));
+    if (hl && typeof hl.highlightCode === 'function') {
+      const fBasic = hl.highlightCode('print(f">>> {x}")');
+      const imports = hl.highlightCode('from math import gcd; result = gcd(6, 8)\nyield from items');
+      check('Подсветка различает модуль, импортированное имя и обычный вызов',
+        imports.includes('class="hl-module">math</span>') &&
+        imports.includes('class="hl-import-member">gcd</span>') &&
+        imports.includes('class="hl-func-call">gcd</span>') &&
+        imports.includes('class="hl-variable">items</span>'));
+      check('f-строка подсвечивает скобки { } и переменную внутри отдельно от строки',
+        fBasic.includes('class="hl-fstring-prefix">f</span>') &&
+        fBasic.includes('class="hl-fstring-brace">{</span>') &&
+        fBasic.includes('class="hl-variable">x</span>') &&
+        fBasic.includes('class="hl-fstring-brace">}</span>'));
+      const fSpec = hl.highlightCode('f"{a / b:.2f} {{raw}}"');
+      check('f-строка подсвечивает формат-спеку :.2f и не ломает экранированные {{raw}}',
+        fSpec.includes('class="hl-fstring-spec">:.2f</span>') &&
+        fSpec.includes('class="hl-string"> {{raw}}</span>'));
+    }
+
     // 19. Валидация Web Worker Sandbox ("Антифриз", Issue #2)
     // workerFile и pySrc объявлены в секции 14 (единый бутстрап)
     check('Issue #2 Web Worker: файл app/checker-worker.js существует', workerFile.length > 0);
@@ -1171,7 +1236,7 @@ async function runStorageValidation() {
   check('Projects: между главной и витриной есть экран следующих модулей',
     ['btn-modules-prev', 'btn-modules-next', 'btn-projects-back']
       .every(id => lifeIndexHtml.includes(`id="${id}"`)) &&
-    projectsAppJs.includes("next: ['advanced', 'Классы и ООП, Разборы']") &&
+    projectsAppJs.includes("next: ['advanced', 'Классы и ООП, Модули, Разборы']") &&
     projectsAppJs.includes("prev: ['start', 'Главная']"));
   check('Projects: hero-карточки life-start-card и pet-start-card живут на витрине между start и life',
     lifeIndexHtml.indexOf('id="screen-start"') < lifeIndexHtml.indexOf('id="pet-start-card"') &&

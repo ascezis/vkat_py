@@ -78,16 +78,16 @@ window.COURSE_TOPICS.push({
       glyph: "l2_io_c1",
       title: "Эхо-логгер",
       explanation: [
-        "Считай одну строку из входного потока с помощью `input()` и выведи её с префиксом `>>> `.",
-        "Если введена пустая строка, должен выводиться префикс `>>> ` без текста."
+        "Считай одну строку из входного потока с помощью <code>input()</code> и выведи её с префиксом <code>&gt;&gt;&gt;<span class=\"ws-space\" title=\"пробел\"> </span></code> (оранжевый знак обозначает пробел).",
+        "Например: при вводе <code>ping</code> программа должна вывести <code>&gt;&gt;&gt;<span class=\"ws-space\" title=\"пробел\"> </span>ping</code>."
       ],
-      assignment: "Считай строку из stdin с помощью input() и выведи её на экран с префиксом «>>> ».",
+      assignment: "Считай строку из stdin с помощью <code>input()</code> и выведи её на экран с префиксом <code>&gt;&gt;&gt;<span class=\"ws-space\" title=\"пробел\"> </span></code> (три символа &gt; и пробел).",
       starterCode: "# Считай строку и выведи её с префиксом '>>> '\n",
       stdin: "ping",
       tests: [
         { stdin: "ping", stdout: ">>> ping" },
         { stdin: "status ok", stdout: ">>> status ok" },
-        { stdin: "\n", stdout: ">>> " }
+        { stdin: "42", stdout: ">>> 42" }
       ],
       astRequirements: {},
       improveTip: "Используй f-строку: print(f\">>> {line}\").",

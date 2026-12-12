@@ -359,11 +359,10 @@ window.COURSE_TOPICS.push({
         { call: "is_prime(1)", returns: false, hidden: true },
         { call: "is_prime(25)", returns: false, hidden: true }
       ],
-      hints: [
-        "Ответ True можно давать только после того, как проверены все делители. Значит, return True должен стоять не внутри цикла, а после него.",
-        { code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return ___" },
-        { code: "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, n):\n        if n % d == 0:\n            return False\n    return True\n\nprint(is_prime(7), is_prime(9))" }
-      ],
+      shortHint: {
+        text: "Посмотри, сколько делителей проверено в момент первого return True. Успехом должен закончиться весь перебор.",
+        code: "for d in range(2, n):\n    if n % d == 0:\n        return False\n# Где должен стоять return True?"
+      },
       successMessage: "Ошибка исправлена: ответ True возвращается только после проверки всех делителей."
     },
 
@@ -390,11 +389,10 @@ window.COURSE_TOPICS.push({
         { call: "digit_sum(0)", returns: 0, hidden: true },
         { call: "digit_sum(100000)", returns: 1, hidden: true }
       ],
-      hints: [
-        "Заведи переменную total со значением 0. Пока n больше нуля, прибавляй к total последнюю цифру n % 10 и отбрасывай её через n //= 10. В конце верни total.",
-        { code: "def digit_sum(n):\n    total = 0\n    while n > 0:\n        total += n % ___\n        n //= ___\n    return total" },
-        { code: "def digit_sum(n):\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total\n\nprint(digit_sum(1234))" }
-      ],
+      shortHint: {
+        text: "Остаток от деления на 10 отдаёт последнюю цифру, а целочисленное деление убирает её.",
+        code: "total += n % 10\nn //= ___"
+      },
       improveTip: "Реши задачу вторым способом: через строку и генератор, sum(int(ch) for ch in str(n)). Сравни, какой вариант читается лучше.",
       successMessage: "Функция digit_sum считает сумму цифр без преобразования в строку."
     },
@@ -420,11 +418,10 @@ window.COURSE_TOPICS.push({
         { call: "collatz_steps(2)", returns: 1, hidden: true },
         { call: "collatz_steps(27)", returns: 111, hidden: true }
       ],
-      hints: [
-        "Заведи счётчик steps. В цикле while n != 1 проверь чётность через n % 2, измени n по правилу и увеличь steps на 1. После цикла верни steps.",
-        { code: "def collatz_steps(n):\n    steps = 0\n    while n != 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = ___ * n + 1\n        steps += 1\n    return steps" },
-        { code: "def collatz_steps(n):\n    steps = 0\n    while n != 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        steps += 1\n    return steps\n\nprint(collatz_steps(6))" }
-      ],
+      shortHint: {
+        text: "За одну итерацию меняется число и увеличивается счётчик. Условие цикла проверяет, достигнута ли единица.",
+        code: "while n != 1:\n    if n % 2 == 0:\n        n //= ___"
+      },
       successMessage: "Функция collatz_steps считает шаги в цикле с неизвестным числом итераций."
     },
     {
@@ -450,11 +447,10 @@ window.COURSE_TOPICS.push({
         { call: "str(pair_sum([1, 4, 5, 6], 10))", returns: "(1, 3)", hidden: true },
         { call: "str(pair_sum([], 3))", returns: "None", hidden: true }
       ],
-      hints: [
-        "Внешний цикл перебирает индекс i, внутренний перебирает j начиная с i + 1, чтобы не сравнивать элемент с самим собой и не считать пару дважды. Если сумма равна target, сразу верни (i, j). Если циклы закончились, верни None.",
-        { code: "def pair_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == ___:\n                return i, j\n    return None" },
-        { code: "def pair_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return i, j\n    return None\n\nprint(pair_sum([2, 7, 11, 15], 9))" }
-      ],
+      shortHint: {
+        text: "Для каждого i начинай второй индекс строго правее. Так один элемент не сможет образовать пару с самим собой.",
+        code: "for j in range(i + ___, len(nums)):"
+      },
       improveTip: "Подумай, как ускорить поиск: для каждого числа достаточно проверить, встречалось ли ранее число target - x. Для этого понадобится множество или словарь.",
       successMessage: "Функция pair_sum находит пару через вложенные циклы и выходит по return."
     },
@@ -480,11 +476,10 @@ window.COURSE_TOPICS.push({
         { call: "str(primes_up_to(1))", returns: "[]", hidden: true },
         { call: "str(primes_up_to(30))", returns: "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]", hidden: true }
       ],
-      hints: [
-        "Внешний цикл перебирает кандидатов от 2 до n. Внутренний цикл ищет делитель от 2 до кандидата - 1 и прерывается через break, если делитель найден. Кандидата добавляй в результат в ветке else внутреннего цикла.",
-        { code: "def primes_up_to(n):\n    result = []\n    for k in range(2, n + 1):\n        for d in range(2, k):\n            if k % d == 0:\n                break\n        else:\n            result.___(k)\n    return result" },
-        { code: "def primes_up_to(n):\n    result = []\n    for k in range(2, n + 1):\n        for d in range(2, k):\n            if k % d == 0:\n                break\n        else:\n            result.append(k)\n    return result\n\nprint(primes_up_to(20))" }
-      ],
+      shortHint: {
+        text: "Для каждого кандидата ищи делитель. Код после else у цикла сработает, только если не встретилось break.",
+        code: "for d in range(2, k):\n    if k % d == 0:\n        ___"
+      },
       improveTip: "Делители достаточно проверять до квадратного корня из k: range(2, int(k ** 0.5) + 1). Подумай, почему этого хватает.",
       successMessage: "Простые числа найдены через вложенные циклы и else у цикла."
     },
@@ -502,11 +497,10 @@ window.COURSE_TOPICS.push({
         require_for: true
       },
       expectedOutput: "1\n22\n333\n4444\n55555",
-      hints: [
-        "Внешний цикл перебирает номер строки i от 1 до 5. Внутренний цикл выводит число i нужное количество раз с параметром end=\"\". После внутреннего цикла нужен пустой print().",
-        { code: "for i in range(1, 6):\n    for _ in range(___):\n        print(i, end=\"\")\n    print()" },
-        { code: "for i in range(1, 6):\n    for _ in range(i):\n        print(i, end=\"\")\n    print()" }
-      ],
+      shortHint: {
+        text: "Внутренний цикл печатает цифру несколько раз. Управляй концом вывода через end.",
+        code: "for _ in range(i):\n    print(i, end=___)"
+      },
       improveTip: "Реши ту же задачу одним циклом: print(str(i) * i). Умножение строки на число повторяет её.",
       successMessage: "Лесенка выведена вложенными циклами."
     },
@@ -529,11 +523,10 @@ window.COURSE_TOPICS.push({
         { call: "count_until_zero([0])", returns: 0, hidden: true },
         { call: "count_until_zero([4, 0, 0])", returns: 1, hidden: true }
       ],
-      hints: [
-        "После первого нуля подсчёт должен прекратиться полностью. Один оператор завершает весь цикл, а другой пропускает только текущий шаг.",
-        { code: "def count_until_zero(nums):\n    count = 0\n    for x in nums:\n        if x == 0:\n            ___\n        count += 1\n    return count" },
-        { code: "def count_until_zero(nums):\n    count = 0\n    for x in nums:\n        if x == 0:\n            break\n        count += 1\n    return count\n\nprint(count_until_zero([3, 5, 0, 7, 8]))" }
-      ],
+      shortHint: {
+        text: "Цикл должен закончиться при нуле. Выбери команду, которая завершает весь цикл.",
+        code: "if x == 0:\n    ___"
+      },
       successMessage: "Ошибка исправлена: break останавливает цикл на первом нуле."
     },
 
@@ -560,11 +553,10 @@ window.COURSE_TOPICS.push({
         { call: "longest_streak([5])", returns: 1, hidden: true },
         { call: "longest_streak([7, 7, 7, 7])", returns: 4, hidden: true }
       ],
-      hints: [
-        "Заведи переменные best и current, равные 0. Для каждого элемента: если он равен предыдущему, увеличь current на 1, иначе начни серию заново, current = 1. После каждого шага обновляй best через max.",
-        { code: "def longest_streak(nums):\n    best = 0\n    current = 0\n    for i in range(len(nums)):\n        if i > 0 and nums[i] == nums[i - 1]:\n            current += 1\n        else:\n            current = ___\n        best = max(best, current)\n    return best" },
-        { code: "def longest_streak(nums):\n    best = 0\n    current = 0\n    for i in range(len(nums)):\n        if i > 0 and nums[i] == nums[i - 1]:\n            current += 1\n        else:\n            current = 1\n        best = max(best, current)\n    return best\n\nprint(longest_streak([1, 1, 2, 2, 2, 3]))" }
-      ],
+      shortHint: {
+        text: "Веди две длины. Текущая серия сбрасывается при смене значения, лучшая сохраняет максимум.",
+        code: "if i > 0 and nums[i] == nums[i - 1]:\n    current += ___"
+      },
       successMessage: "Самая длинная серия найдена за один проход по списку."
     },
     {
@@ -590,11 +582,10 @@ window.COURSE_TOPICS.push({
         { call: "to_binary(0)", returns: "0", hidden: true },
         { call: "to_binary(255)", returns: "11111111", hidden: true }
       ],
-      hints: [
-        "Для нуля сразу верни \"0\". Иначе заведи пустую строку result и пока n больше нуля добавляй остаток n % 2 слева от уже накопленной строки, а затем делай n //= 2.",
-        { code: "def to_binary(n):\n    if n == 0:\n        return \"0\"\n    result = \"\"\n    while n > 0:\n        result = str(n % ___) + result\n        n //= 2\n    return result" },
-        { code: "def to_binary(n):\n    if n == 0:\n        return \"0\"\n    result = \"\"\n    while n > 0:\n        result = str(n % 2) + result\n        n //= 2\n    return result\n\nprint(to_binary(10))" }
-      ],
+      shortHint: {
+        text: "Остатки от деления на 2 идут от младшего бита к старшему. Добавляй каждый новый бит слева.",
+        code: "result = str(n % 2) + ___\nn //= 2"
+      },
       successMessage: "Двоичная запись числа построена делением на 2."
     }
   ]

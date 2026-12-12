@@ -25,6 +25,8 @@
   const state = {
     stages: [],
     topics: [],
+    /** @type {Map<string, CourseSolution>} */
+    solutionsByTask: new Map(),
     currentTopicIndex: 0,
     currentTaskIndex: 0,
     completedTasks: new Set(),
@@ -39,10 +41,12 @@
   // ─── Кэш DOM-элементов ───────────────────────────────────────────────────────
 
   const dom = {};
+  let solutionBankReturnScreen = 'start';
 
   function initDom() {
     dom.screenStart = document.getElementById('screen-start');
     dom.screenLesson = document.getElementById('screen-lesson');
+    dom.screenSolutionBank = document.getElementById('screen-solution-bank');
     dom.screenFinish = document.getElementById('screen-finish');
     dom.screenProjects = document.getElementById('screen-projects');
     dom.screenLife = document.getElementById('screen-life');
@@ -90,6 +94,15 @@
     dom.lineNumbers = document.getElementById('line-numbers');
     dom.hintToggle = document.getElementById('hint-toggle');
     dom.hintContent = document.getElementById('hint-content');
+    dom.lessonSolutionLink = document.getElementById('lesson-solution-link');
+    dom.btnSolutionHome = document.getElementById('btn-solution-home');
+    dom.btnSolutionBack = document.getElementById('btn-solution-back');
+    dom.btnStartSolutionBank = document.getElementById('btn-start-solution-bank');
+    dom.solutionBankList = document.getElementById('solution-bank-list');
+    dom.solutionBankPath = document.getElementById('solution-bank-path');
+    dom.solutionBankTitle = document.getElementById('solution-bank-title');
+    dom.solutionBankCount = document.getElementById('solution-bank-count');
+    dom.solutionBankArticle = document.getElementById('solution-bank-article');
     dom.btnSkip = document.getElementById('btn-skip');
     dom.btnExec = document.getElementById('btn-exec');
     dom.btnRun = document.getElementById('btn-run');
@@ -104,6 +117,7 @@
     dom.resultSub = document.getElementById('result-sub');
     dom.errorExplain = document.getElementById('error-explain');
     dom.errorExplainText = document.getElementById('error-explain-text');
+    dom.consolePanel = document.getElementById('console-panel');
     dom.consoleOut = document.getElementById('console-out');
     dom.improveBox = document.getElementById('improve-box');
     dom.improveContent = document.getElementById('improve-content');
@@ -239,6 +253,7 @@
     });
 
     state.topics = flatTopics;
+    state.solutionsByTask = new Map((window.COURSE_SOLUTIONS || []).map(solution => [solution.taskId, solution]));
   }
 
   // ─── Хранилище ───────────────────────────────────────────────────────────────
@@ -382,7 +397,7 @@
       phrases: TYPEWRITER_PHRASES,
       caption: 'python · до классов',
       prev: null,
-      next: ['advanced', 'Классы и ООП, Разборы']
+      next: ['advanced', 'Классы и ООП, Модули, Разборы']
     },
     advanced: {
       phrases: [
@@ -528,6 +543,7 @@
     if (dom.screenProfiles) dom.screenProfiles.classList.remove('active');
     dom.screenStart.classList.remove('active');
     dom.screenLesson.classList.remove('active');
+    dom.screenSolutionBank.classList.remove('active');
     dom.screenFinish.classList.remove('active');
     if (dom.screenProjects) dom.screenProjects.classList.remove('active');
     if (dom.screenLife) dom.screenLife.classList.remove('active');
@@ -557,6 +573,9 @@
       } else if (screen === 'lesson') {
         dom.screenLesson.classList.add('active');
         dom.topbar.style.display = 'flex';
+      } else if (screen === 'solution-bank') {
+        dom.screenSolutionBank.classList.add('active');
+        dom.topbar.style.display = 'none';
       } else if (screen === 'projects') {
         // Витрина пет-проектов: карточки рендерятся заново ради свежего прогресса
         if (dom.screenProjects) dom.screenProjects.classList.add('active');
@@ -859,9 +878,37 @@
 
   // ─── Глобальные события ──────────────────────────────────────────────────────
 
+  function openSolutionBank(returnScreen, taskId = null) {
+    solutionBankReturnScreen = returnScreen;
+    dom.btnSolutionBack.hidden = returnScreen === 'start';
+    dom.btnSolutionBack.textContent = returnScreen === 'lesson' ? '← К заданию' : '← К модулям';
+    showScreen('solution-bank');
+    window.VkatRenderers.renderSolutionBank(taskId);
+  }
+
   function setupEvents() {
+    dom.btnStartSolutionBank.addEventListener('click', () => {
+      openSolutionBank(catalogPage === catalogPages.advanced ? 'advanced' : 'start');
+    });
+    dom.lessonSolutionLink.addEventListener('click', event => {
+      event.preventDefault();
+      const taskId = getCurrentTask()?.id;
+      if (!state.solutionsByTask.has(taskId)) return;
+      openSolutionBank('lesson', taskId);
+    });
+    dom.btnSolutionHome.addEventListener('click', () => {
+      showScreen('start');
+      dom.btnStartSolutionBank.focus();
+    });
+    dom.btnSolutionBack.addEventListener('click', () => {
+      showScreen(solutionBankReturnScreen);
+      const source = solutionBankReturnScreen === 'lesson' ? dom.lessonSolutionLink : dom.btnStartSolutionBank;
+      source.focus();
+    });
+
     dom.mark.addEventListener('click', () => {
       showScreen('start');
+      dom.btnTreeStart.focus();
     });
 
     if (dom.btnTreeToggle) dom.btnTreeToggle.addEventListener('click', openTreeDrawer);

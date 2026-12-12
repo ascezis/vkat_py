@@ -182,11 +182,10 @@ window.COURSE_TOPICS.push({
         { call: 'get_price({}, "чай")', returns: 0, hidden: true },
         { call: 'get_price({"чай": 0}, "чай")', returns: 0, hidden: true }
       ],
-      hints: [
-        "Вызови у словаря метод get и передай вторым аргументом значение по умолчанию 0. Результат верни через return.",
-        { code: "def get_price(prices, name):\n    return prices.get(name, ___)\n\nmenu = {\"чай\": 100, \"кофе\": 150}\nprint(get_price(menu, \"чай\"))\nprint(get_price(menu, \"сок\"))" },
-        { code: "def get_price(prices, name):\n    return prices.get(name, 0)\n\nmenu = {\"чай\": 100, \"кофе\": 150}\nprint(get_price(menu, \"чай\"))\nprint(get_price(menu, \"сок\"))" }
-      ],
+      shortHint: {
+        text: "Вспомни метод словаря, которому можно передать значение на случай отсутствия ключа.",
+        code: "prices.get(name, ___)"
+      },
       improveTip: "Метод get заменяет связку из проверки in и if/else одной строкой.",
       successMessage: "Функция get_price безопасно читает значения из словаря."
     },
@@ -275,11 +274,10 @@ window.COURSE_TOPICS.push({
         { call: 'add_item({}, "b", 4)', returns: 4 },
         { call: 'add_item({"x": 0}, "y", 1)', returns: 1, hidden: true }
       ],
-      hints: [
-        "Для нового ключа текущего значения нет. Прочитай его через get с значением по умолчанию 0 и запиши сумму обратно в словарь.",
-        { code: "def add_item(stock, name, count):\n    stock[name] = stock.get(name, ___) + count\n    return stock[name]" },
-        { code: "def add_item(stock, name, count):\n    stock[name] = stock.get(name, 0) + count\n    return stock[name]\n\nstock = {\"яблоки\": 5}\nprint(add_item(stock, \"яблоки\", 2))\nprint(add_item(stock, \"груши\", 3))" }
-      ],
+      shortHint: {
+        text: "Сначала получи прежний остаток. Для товара, которого ещё нет, начни с нуля.",
+        code: "previous = stock.get(name, ___)"
+      },
       improveTip: "Запись d[k] = d.get(k, 0) + 1 — стандартный приём для счётчиков.",
       successMessage: "Ошибка исправлена: функция работает и с новыми, и с существующими ключами."
     },
@@ -368,11 +366,10 @@ window.COURSE_TOPICS.push({
         { call: 'len(count_chars(""))', returns: 0, hidden: true },
         { call: 'count_chars("aaa")["a"]', returns: 3, hidden: true }
       ],
-      hints: [
-        "Создай пустой словарь result, пройди циклом по символам строки и для каждого символа запиши result[ch] = result.get(ch, 0) + 1. В конце верни словарь.",
-        { code: "def count_chars(text):\n    result = {}\n    for ch in text:\n        result[ch] = result.get(ch, ___) + 1\n    return result" },
-        { code: "def count_chars(text):\n    result = {}\n    for ch in text:\n        result[ch] = result.get(ch, 0) + 1\n    return result\n\nprint(count_chars(\"abca\"))" }
-      ],
+      shortHint: {
+        text: "Для каждого символа найди прежний счётчик. Если символ встретился впервые, прежнее значение равно нулю.",
+        code: "previous = result.get(ch, ___)"
+      },
       improveTip: "Такой же приём подходит для подсчёта слов в предложении: достаточно перебирать text.split() вместо text.",
       successMessage: "Функция count_chars правильно считает символы через словарь."
     },
@@ -396,11 +393,10 @@ window.COURSE_TOPICS.push({
         { call: 'total_price({"чай": 100, "кофе": 150}, {"кофе": 3})', returns: 450 },
         { call: 'total_price({"a": 1, "b": 2}, {"a": 5, "b": 5})', returns: 15, hidden: true }
       ],
-      hints: [
-        "Заведи переменную total = 0. Переберай cart через for name, qty in cart.items() и прибавляй prices[name] * qty. В конце верни total.",
-        { code: "def total_price(prices, cart):\n    total = 0\n    for name, qty in cart.___():\n        total += prices[name] * qty\n    return total" },
-        { code: "def total_price(prices, cart):\n    total = 0\n    for name, qty in cart.items():\n        total += prices[name] * qty\n    return total\n\nprint(total_price({\"чай\": 100, \"кофе\": 150}, {\"чай\": 2, \"кофе\": 1}))" }
-      ],
+      shortHint: {
+        text: "Обходи корзину парами «название и количество». Цена для каждого названия лежит в другом словаре.",
+        code: "for name, qty in cart.items():\n    total += ___ * qty"
+      },
       improveTip: "Цена берётся из одного словаря, количество из другого. Связывает их общий ключ.",
       successMessage: "Функция total_price объединяет данные из двух словарей."
     },
@@ -426,11 +422,10 @@ window.COURSE_TOPICS.push({
         { call: "len(group_by_length([]))", returns: 0, hidden: true },
         { call: 'group_by_length(["abc", "xyz", "q"])[3][1]', returns: "xyz", hidden: true }
       ],
-      hints: [
-        "Для каждого слова вычисли n = len(word). Если n ещё нет среди ключей, запиши result[n] = []. Затем добавь слово в список методом append.",
-        { code: "def group_by_length(words):\n    result = {}\n    for word in words:\n        n = len(word)\n        if n not in ___:\n            result[n] = []\n        result[n].append(word)\n    return result" },
-        { code: "def group_by_length(words):\n    result = {}\n    for word in words:\n        n = len(word)\n        if n not in result:\n            result[n] = []\n        result[n].append(word)\n    return result\n\nprint(group_by_length([\"a\", \"bb\", \"c\"]))" }
-      ],
+      shortHint: {
+        text: "Ключом будет длина. Подготовь список для этой длины при первом появлении, затем добавляй слова в него.",
+        code: "n = len(word)\nif n not in result:\n    result[n] = ___"
+      },
       successMessage: "Словарь со списками в качестве значений построен."
     },
     {

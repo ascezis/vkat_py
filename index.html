@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css?v=3.10.3">
+  <link rel="stylesheet" href="app/styles.css?v=3.11.0">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
@@ -15,13 +15,13 @@
   <!-- ТОПБАР (общий для экранов урока и финала) -->
   <div id="app-topbar" class="topbar" style="display: none;">
     <div class="topbar-brand">
-      <div id="app-mark" class="mark" title="На стартовый экран">
+      <button id="app-mark" class="mark btn-tree-toggle" type="button">
         <svg viewBox="0 0 28 18" fill="none" class="brand-sign-mini" aria-hidden="true">
           <path d="M4 2.5L11 9L4 15.5" stroke="#FF6A00" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>
           <rect x="14" y="13.5" width="10" height="2.75" rx="1.375" fill="#FFFFFF"/>
         </svg>
-        <span>connect</span>
-      </div>
+        <span>Главное меню</span>
+      </button>
       <button id="btn-tree-toggle" class="btn-tree-toggle" title="Оглавление курса">дерево тем</button>
       <button type="button" id="btn-topbar-sandbox" class="btn-tree-toggle" style="margin-left: 8px;" title="Свободная песочница Python">песочница</button>
       <button type="button" id="btn-topbar-typing" class="btn-tree-toggle btn-typing-nav" title="Отдельный модуль: 15-минутная разминка печати">разминка · печать</button>
@@ -219,6 +219,7 @@
           <span>connect</span>
         </div>
         <button id="btn-tree-start" class="btn-tree-toggle" title="Оглавление курса">дерево тем</button>
+        <button type="button" id="btn-start-solution-bank" class="btn-tree-toggle">Банк решений</button>
         <button type="button" id="btn-start-typing" class="btn-tree-toggle btn-typing-nav" title="Отдельный модуль: 15-минутная разминка печати">разминка · печать</button>
       </div>
       <div id="start-user-badge" class="topbar-user" title="Активный профиль">
@@ -236,7 +237,7 @@
         <div class="start-modules-grid">
           <div id="stage-cards" class="stage-cards"></div>
         </div>
-        <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Классы и ООП, Разборы" title="Классы и ООП, Разборы">
+        <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Классы и ООП, Модули, Разборы" title="Классы и ООП, Модули, Разборы">
           <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M4 2.5L11 9L4 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -317,7 +318,10 @@
 
         <div class="editor-footer">
           <div class="hint-container">
-            <button id="hint-toggle" class="hint-toggle">показать подсказку</button>
+            <div class="hint-actions">
+              <button id="hint-toggle" class="hint-toggle" type="button" aria-controls="hint-content" aria-expanded="false">показать подсказку</button>
+              <a id="lesson-solution-link" href="#screen-solution-bank" hidden>Полный разбор →</a>
+            </div>
             <div id="hint-content" class="hint-content"></div>
           </div>
           <div class="btn-actions">
@@ -352,7 +356,10 @@
             <div id="error-explain-text" class="error-explain-text"></div>
           </div>
 
-          <div id="console-out" class="console" style="display: none;"></div>
+          <div id="console-panel" class="console example-output" style="display: none;">
+            <div class="example-output-label">Вывод</div>
+            <pre id="console-out" class="out"></pre>
+          </div>
 
           <div id="improve-box" class="improve">
             <div class="improve-label">как сделать лучше</div>
@@ -719,11 +726,29 @@
     </div>
   </div>
 
+  <div id="screen-solution-bank" class="screen">
+    <header class="solution-bank-header">
+      <div class="solution-bank-actions">
+        <button id="btn-solution-home" class="btn-ghost-sm" type="button">← В главное меню</button>
+        <button id="btn-solution-back" class="btn-ghost-sm" type="button" hidden>← К заданию</button>
+      </div>
+      <nav id="solution-bank-path" aria-label="Навигация по банку"></nav>
+    </header>
+    <main class="solution-bank-layout">
+      <div class="solution-bank-heading">
+        <h1 id="solution-bank-title" tabindex="-1">Банк решений</h1>
+        <span id="solution-bank-count"></span>
+      </div>
+      <nav id="solution-bank-list" class="solution-bank-list" aria-labelledby="solution-bank-title"></nav>
+      <article id="solution-bank-article" class="solution-bank-article"></article>
+    </main>
+  </div>
+
   <!-- ЭКРАН 4: ВИТРИНА ПЕТ-ПРОЕКТОВ -->
   <div id="screen-projects" class="screen">
     <header class="life-header">
       <div class="life-header-left">
-        <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Классы и ООП, Разборы</button>
+        <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Классы и ООП, Модули, Разборы</button>
         <span class="life-header-title">Пет-проекты</span>
       </div>
     </header>
@@ -1771,7 +1796,7 @@ def _match_output_proxy(actual_str, expected_str):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=3.10.3"></script>
+  <script src="content/manifest.js?v=3.11.0"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1780,7 +1805,7 @@ def _match_output_proxy(actual_str, expected_str):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=3.10.3"><\/script>');
+        document.write('<script src="' + all[i] + '?v=3.11.0"><\/script>');
       }
     })();
   </script>

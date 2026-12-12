@@ -220,11 +220,10 @@ window.COURSE_TOPICS.push({
         { call: 'clean_name("ВЕРА")', returns: "Вера", hidden: true },
         { call: 'clean_name("")', returns: "", hidden: true }
       ],
-      hints: [
-        "Сначала убери пробелы по краям методом strip, затем примени к результату метод capitalize.",
-        { code: "def clean_name(text):\n    return text.strip().___()" },
-        { code: "def clean_name(text):\n    return text.strip().capitalize()\n\nprint(clean_name(\"  аНЯ  \"))" }
-      ],
+      shortHint: {
+        text: "Сначала убери пробелы по краям. Потом примени метод, который делает заглавным первый символ и понижает регистр остальных.",
+        code: "clean = text.strip()\nreturn clean.___()"
+      },
       successMessage: "Функция clean_name приводит имя к аккуратному виду."
     },
     {
@@ -247,11 +246,10 @@ window.COURSE_TOPICS.push({
         { call: 'is_palindrome("")', returns: true, hidden: true },
         { call: 'is_palindrome("Aa")', returns: true, hidden: true }
       ],
-      hints: [
-        "Приведи строку к нижнему регистру и сравни её с самой собой, развёрнутой срезом с шагом -1.",
-        { code: "def is_palindrome(text):\n    t = text.lower()\n    return t == t[::___]" },
-        { code: "def is_palindrome(text):\n    t = text.lower()\n    return t == t[::-1]\n\nprint(is_palindrome(\"Level\"))\nprint(is_palindrome(\"abc\"))" }
-      ],
+      shortHint: {
+        text: "Приведи буквы к одному регистру. Затем сравни нормализованную строку с её обратным срезом.",
+        code: "t = text.lower()\nreturn t == t[::___]"
+      },
       successMessage: "Функция is_palindrome сравнивает строку с её отражением."
     },
     {
@@ -273,11 +271,10 @@ window.COURSE_TOPICS.push({
         { call: 'mask_card("1111")', returns: "****1111" },
         { call: 'mask_card("40001234")', returns: "****1234", hidden: true }
       ],
-      hints: [
-        "Возьми последние четыре символа срезом с отрицательным индексом и приклей их к строке из четырёх звёздочек.",
-        { code: "def mask_card(number):\n    return \"****\" + number[___:]" },
-        { code: "def mask_card(number):\n    return \"****\" + number[-4:]\n\nprint(mask_card(\"1234567890123456\"))" }
-      ],
+      shortHint: {
+        text: "Отрицательный индекс отсчитывается от конца. Выдели хвост номера и поставь перед ним маску.",
+        code: "tail = number[___:]"
+      },
       successMessage: "Функция mask_card скрывает номер карты и оставляет последние цифры."
     },
 
@@ -366,11 +363,10 @@ window.COURSE_TOPICS.push({
         { call: 'normalize_spaces("a    b    c")', returns: "a b c", hidden: true },
         { call: 'normalize_spaces("")', returns: "", hidden: true }
       ],
-      hints: [
-        "Раздели строку на слова методом split() без аргументов, затем склей слова через один пробел методом join.",
-        { code: "def normalize_spaces(text):\n    return \" \".___(text.split())" },
-        { code: "def normalize_spaces(text):\n    return \" \".join(text.split())\n\nprint(normalize_spaces(\"  привет   мир \"))" }
-      ],
+      shortHint: {
+        text: "Вызови split без явного разделителя. Затем соедини полученные слова строкой-разделителем.",
+        code: "words = text.split()\nreturn \" \".join(___)"
+      },
       successMessage: "Функция normalize_spaces убирает лишние пробелы."
     },
     {
@@ -393,11 +389,10 @@ window.COURSE_TOPICS.push({
         { call: 'initials("иван петрович сидоров")', returns: "И.П.С.", hidden: true },
         { call: 'initials("  Иван   Петров ")', returns: "И.П.", hidden: true }
       ],
-      hints: [
-        "Создай пустую строку result. Раздели full_name методом split(), в цикле добавляй к result первую букву слова в верхнем регистре и точку. В конце верни result.",
-        { code: "def initials(full_name):\n    result = \"\"\n    for word in full_name.split():\n        result += word[___].upper() + \".\"\n    return result" },
-        { code: "def initials(full_name):\n    result = \"\"\n    for word in full_name.split():\n        result += word[0].upper() + \".\"\n    return result\n\nprint(initials(\"Иван Петров\"))" }
-      ],
+      shortHint: {
+        text: "Обходи слова после split. Из каждого бери первый символ и добавляй точку после заглавной буквы.",
+        code: "for word in full_name.split():\n    result += word[___].upper() + \".\""
+      },
       successMessage: "Функция initials собирает инициалы из слов."
     },
 
@@ -481,11 +476,10 @@ window.COURSE_TOPICS.push({
         { call: 'format_price("Кофе", 150)', returns: "Кофе: 150.00 руб." },
         { call: 'format_price("Сок", 99.999)', returns: "Сок: 100.00 руб.", hidden: true }
       ],
-      hints: [
-        "Верни f-строку, в которой название подставлено как есть, а цена записана с форматом .2f.",
-        { code: "def format_price(name, price):\n    return f\"{name}: {price:.___f} руб.\"" },
-        { code: "def format_price(name, price):\n    return f\"{name}: {price:.2f} руб.\"\n\nprint(format_price(\"Чай\", 100.5))" }
-      ],
+      shortHint: {
+        text: "В f-строке после двоеточия внутри фигурных скобок можно задать формат числа.",
+        code: "f\"{name}: {price:___} руб.\""
+      },
       successMessage: "Функция format_price форматирует цену с двумя знаками."
     },
     {
@@ -509,11 +503,10 @@ window.COURSE_TOPICS.push({
         { call: 'describe("Борис", 5)', returns: "Борис - 5 лет" },
         { call: 'describe("", 0)', returns: " - 0 лет", hidden: true }
       ],
-      hints: [
-        "Строку нельзя складывать с числом. Используй f-строку: переменные name и age подставляются в фигурных скобках.",
-        { code: "def describe(name, age):\n    return f\"{name} - {___} лет\"" },
-        { code: "def describe(name, age):\n    return f\"{name} - {age} лет\"\n\nprint(describe(\"Аня\", 17))" }
-      ],
+      shortHint: {
+        text: "Проверь тип age. Вставь число в шаблон f-строки, чтобы собрать текст.",
+        code: "f\"{name} - {___} лет\""
+      },
       improveTip: "Можно было также превратить число в строку: name + \" - \" + str(age) + \" лет\". Запись через f-строку короче и читается легче.",
       successMessage: "Ошибка исправлена: число подставлено в строку через f-строку."
     },
@@ -541,11 +534,10 @@ window.COURSE_TOPICS.push({
         { call: 'compress("zzzz")', returns: "z4", hidden: true },
         { call: 'compress("aabaa")', returns: "a2b1a2", hidden: true }
       ],
-      hints: [
-        "Запомни текущий символ и счётчик повторов. Когда следующий символ другой, добавь в результат текущий символ и счётчик (через str) и начни считать заново. Не забудь добавить последнюю группу после цикла.",
-        { code: "def compress(text):\n    if text == \"\":\n        return \"\"\n    result = \"\"\n    current = text[0]\n    count = 1\n    for ch in text[1:]:\n        if ch == current:\n            count += 1\n        else:\n            result += current + str(___)\n            current = ch\n            count = 1\n    result += current + str(count)\n    return result" },
-        { code: "def compress(text):\n    if text == \"\":\n        return \"\"\n    result = \"\"\n    current = text[0]\n    count = 1\n    for ch in text[1:]:\n        if ch == current:\n            count += 1\n        else:\n            result += current + str(count)\n            current = ch\n            count = 1\n    result += current + str(count)\n    return result\n\nprint(compress(\"aaabbc\"))" }
-      ],
+      shortHint: {
+        text: "Храни символ текущей серии и её длину. При смене символа запиши готовую серию.",
+        code: "if ch == current:\n    count += ___"
+      },
       successMessage: "Строка сжата по группам одинаковых символов."
     },
     {
@@ -569,11 +561,10 @@ window.COURSE_TOPICS.push({
         { call: 'is_anagram("кот", "кит")', returns: false },
         { call: 'is_anagram("а", "аа")', returns: false, hidden: true }
       ],
-      hints: [
-        "Приведи обе строки к нижнему регистру, отсортируй буквы каждой функцией sorted и сравни полученные списки.",
-        { code: "def is_anagram(a, b):\n    return sorted(a.lower()) == sorted(___.lower())" },
-        { code: "def is_anagram(a, b):\n    return sorted(a.lower()) == sorted(b.lower())\n\nprint(is_anagram(\"Лес\", \"сел\"))" }
-      ],
+      shortHint: {
+        text: "Приведи оба слова к нижнему регистру и расположи буквы каждого по одному правилу.",
+        code: "return sorted(a.lower()) == sorted(___)"
+      },
       successMessage: "Анаграммы распознаются через сортировку букв."
     },
 

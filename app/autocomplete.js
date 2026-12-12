@@ -8,6 +8,17 @@
 (function (window) {
   'use strict';
 
+  const MODULE_MEMBERS = {
+    math: { sqrt: 'квадратный корень', pi: 'число π', floor: 'округление вниз', ceil: 'округление вверх',
+      gcd: 'наибольший общий делитель', isclose: 'сравнение чисел с допуском', hypot: 'длина гипотенузы' },
+    random: { choice: 'случайный элемент', randint: 'случайное целое', random: 'случайное число от 0 до 1',
+      shuffle: 'перемешивание списка', sample: 'выборка без повторений', seed: 'начальное состояние генератора' }
+  };
+  const MODULE_SUGGESTIONS = [
+    { text: 'math', desc: 'математические функции и константы' },
+    { text: 'random', desc: 'случайные числа и выборки' }
+  ];
+
   const BUILTIN_SUGGESTIONS = [
     { text: "print", insert: "print()", cursorOffset: -1, desc: "вывод в консоль", type: "fn" },
     { text: "range", insert: "range()", cursorOffset: -1, desc: "диапазон чисел", type: "fn" },
@@ -20,6 +31,9 @@
     { text: "lower", insert: "lower()", cursorOffset: 0, desc: "в нижний регистр", type: "fn" },
     { text: "replace", insert: "replace()", cursorOffset: -1, desc: "замена в строке", type: "fn" },
     { text: "def", insert: "def", cursorOffset: 0, desc: "объявление функции", type: "kw" },
+    { text: "import", insert: "import ", cursorOffset: 0, desc: "подключить модуль", type: "kw" },
+    { text: "from", insert: "from ", cursorOffset: 0, desc: "подключить имена из модуля", type: "kw" },
+    { text: "as", insert: "as ", cursorOffset: 0, desc: "задать псевдоним при импорте", type: "kw" },
     { text: "return", insert: "return", cursorOffset: 0, desc: "возврат значения", type: "kw" },
     { text: "for", insert: "for", cursorOffset: 0, desc: "цикл со счётчиком", type: "kw" },
     { text: "while", insert: "while", cursorOffset: 0, desc: "цикл по условию", type: "kw" },
@@ -114,7 +128,7 @@
           this.renderPopup();
           return;
         }
-        if (e.key === 'Enter' || e.key === 'Tab') {
+        if ((e.key === 'Enter' || e.key === 'Tab') && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           e.stopImmediatePropagation();
           this.acceptSuggestion(this.currentSuggestions[this.selectedIndex]);
@@ -212,6 +226,14 @@
       this.currentWord = word;
       this.wordStartPos = start;
 
+      const line = val.slice(val.lastIndexOf('\n', pos - 1) + 1, pos);
+      const context = this.importSuggestions(line, val.slice(0, pos - line.length));
+      if (context) {
+        this.showSuggestions(context.items.filter(item => item.text.startsWith(context.prefix) &&
+          (item.text !== context.prefix || item.insert.endsWith(' import '))));
+        return;
+      }
+
       // Подсказываем, если введено хотя бы 2 буквы (или 1 буква для частых 'p', 'f', 'd', 'r', 'i')
       if (word.length >= 2 || (word.length === 1 && /^[pfdrwi]/.test(word))) {
         this.searchSuggestions(word);
@@ -220,18 +242,61 @@
       }
     }
 
+    importSuggestions(line, code) {
+      const source = line.match(/^\s*(import|from)(?:[ \t]+([a-zA-Z_]\w*)?)?$/);
+      if (source) {
+        const space = line.trimStart() === source[1] ? ' ' : '';
+        if (space) this.wordStartPos = this.textarea.selectionStart;
+        return {
+          prefix: source[2] || '',
+          items: MODULE_SUGGESTIONS.map(item => ({
+            ...item, insert: space + item.text + (source[1] === 'from' ? ' import ' : ''), type: 'mod'
+          }))
+        };
+      }
+
+      const from = line.match(/^\s*from[ \t]+(\w+)[ \t]+import(?:[ \t]+(?:\w+[ \t]*,[ \t]*)*(\w*)?)?$/);
+      const access = /^(?:[^#'"]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')*$/.test(line)
+        ? line.match(/\b([a-zA-Z_]\w*)\.(\w*)$/) : null;
+      if (!from && !access) return null;
+
+      let moduleName = from ? from[1] : access[1];
+      if (!from) {
+        for (const statement of code.matchAll(/^\s*import[ \t]+([^\n#;]+)/gm)) {
+          for (const binding of statement[1].split(',')) {
+            const alias = binding.trim().match(/^(\w+)\s+as\s+(\w+)$/);
+            if (alias && alias[2] === access[1]) moduleName = alias[1];
+          }
+        }
+      }
+      if (!Object.hasOwn(MODULE_MEMBERS, moduleName)) return null;
+
+      const space = from && line.endsWith('import') ? ' ' : '';
+      if (space) this.wordStartPos = this.textarea.selectionStart;
+      return {
+        prefix: (from || access)[2] || '',
+        items: Object.entries(MODULE_MEMBERS[moduleName]).map(([text, desc]) => {
+          const call = !from && text !== 'pi';
+          return { text, desc, insert: space + text + (call ? '()' : ''), cursorOffset: call ? -1 : 0,
+            type: text === 'pi' ? 'val' : 'fn' };
+        })
+      };
+    }
+
     searchSuggestions(prefix) {
       const p = prefix.toLowerCase();
       const userVars = this.extractUserIdentifiers();
       const all = [...BUILTIN_SUGGESTIONS, ...userVars];
 
-      const matches = all.filter(item => item.text.toLowerCase().startsWith(p) && item.text.toLowerCase() !== p);
+      this.showSuggestions(all.filter(item => item.text.toLowerCase().startsWith(p) && item.text.toLowerCase() !== p));
+    }
 
+    showSuggestions(matches) {
       if (matches.length > 0) {
         this.currentSuggestions = matches.slice(0, 6);
         this.selectedIndex = 0;
-        this.positionPopup();
         this.renderPopup();
+        this.positionPopup();
         this.isOpen = true;
       } else {
         this.close();
@@ -266,7 +331,8 @@
 
       // 14px шрифт + 1.75 line-height = ~24.5px на строку + 20px padding
       const top = Math.min(220, 20 + (lineIndex + 1) * 24.5);
-      const left = Math.min(300, 22 + colIndex * 8.4);
+      const containerWidth = this.popup.offsetParent?.clientWidth || this.textarea.clientWidth;
+      const left = Math.max(0, Math.min(300, 22 + colIndex * 8.4, containerWidth - this.popup.offsetWidth));
 
       this.popup.style.top = top + 'px';
       this.popup.style.left = left + 'px';

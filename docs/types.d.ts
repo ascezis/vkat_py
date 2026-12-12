@@ -137,7 +137,18 @@ interface TaskItem {
   improveTip?: string;
   successMessage?: string;
   /** Прогрессивные подсказки: текст, затем {code} с заготовкой. */
-  hints?: Array<string | { code: string }>;
+  hints?: Array<string | { code?: string; text?: string }>;
+  /** Короткая подсказка к задаче, для которой в банке есть разбор. */
+  shortHint?: { text: string; code: string };
+}
+
+interface CourseSolution {
+  taskId: string;
+  title: string;
+  intro: string;
+  steps: Array<{ title: string; text: string }>;
+  code: string;
+  output?: string;
 }
 
 /** Тема курса (content/core/*.js: window.COURSE_TOPICS.push({...})). */
@@ -343,6 +354,7 @@ interface Window {
   VkatTyping?: Record<string, any>;
   COURSE_STAGES?: CourseStage[];
   COURSE_TOPICS?: CourseTopic[];
+  COURSE_SOLUTIONS?: CourseSolution[];
   COURSE_SELFTEST?: Record<string, SelftestEntry>;
   CHEATSHEET_SECTIONS?: Array<Record<string, unknown>>;
   LIFE_MODULE?: LifeModule;

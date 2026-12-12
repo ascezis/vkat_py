@@ -35,6 +35,92 @@
       .replace(/>/g, '&gt;');
   }
 
+  function renderCodeExample({ code, output }) {
+    const highlighted = window.PythonHighlighter
+      ? window.PythonHighlighter.highlightCode(code)
+      : escapeHtml(code);
+    const outputPanel = output !== undefined && output !== ''
+      ? `<div class="example-output"><div class="example-output-label">Вывод</div><pre class="out">${escapeHtml(String(output))}</pre></div>`
+      : '';
+    return `<div class="example-code">${highlighted}</div>${outputPanel}`;
+  }
+
+  function bankButton(label, open) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', open);
+    return button;
+  }
+
+  function renderSolutionBank(taskId, topicId) {
+    const { dom, state } = window.VkatApp;
+    const solution = state.solutionsByTask.get(taskId);
+    const topics = state.topics.map(topic => ({
+      topic, tasks: topic.items.filter(task => state.solutionsByTask.has(task.id))
+    })).filter(group => group.tasks.length);
+    const current = topics.find(({ topic, tasks }) =>
+      solution ? tasks.some(task => task.id === taskId) : topic.id === topicId);
+    const countLabel = n => n + ' ' + pluralize(n, 'разбор', 'разбора', 'разборов');
+
+    dom.solutionBankPath.replaceChildren();
+    dom.solutionBankPath.hidden = !current;
+    if (current) {
+      dom.solutionBankPath.append(bankButton('Банк решений', () => renderSolutionBank()), ' / ');
+      if (solution) {
+        dom.solutionBankPath.append(bankButton(current.topic.title,
+          () => renderSolutionBank(null, current.topic.id)));
+      } else {
+        dom.solutionBankPath.append(current.topic.title);
+      }
+    }
+
+    dom.solutionBankTitle.textContent = solution?.title || current?.topic.title || 'Банк решений';
+    dom.solutionBankCount.textContent = solution ? '' : current ? countLabel(current.tasks.length)
+      : topics.length + ' ' + pluralize(topics.length, 'тема', 'темы', 'тем') + ' · ' + countLabel(state.solutionsByTask.size);
+    dom.solutionBankList.replaceChildren();
+    dom.solutionBankList.hidden = Boolean(solution);
+    dom.solutionBankArticle.hidden = !solution;
+    dom.solutionBankArticle.replaceChildren();
+    dom.screenSolutionBank.scrollTop = 0;
+    window.scrollTo(0, 0);
+    dom.solutionBankTitle.focus({ preventScroll: true });
+
+    if (!current) {
+      dom.solutionBankList.classList.remove('solution-task-list');
+      for (const { topic, tasks } of topics) {
+        const card = bankButton('', () => renderSolutionBank(null, topic.id));
+        card.className = 'solution-topic-card';
+        card.innerHTML = `<span class="solution-topic-diagram" aria-hidden="true">${window.Glyphs.draw(topic.id)}</span>
+          <span class="solution-topic-body"><strong>${escapeHtml(topic.title)}</strong>
+          <span class="solution-topic-meta">${countLabel(tasks.length)}<span aria-hidden="true">→</span></span></span>`;
+        dom.solutionBankList.append(card);
+      }
+      return;
+    }
+
+    if (!solution) {
+      dom.solutionBankList.classList.add('solution-task-list');
+      for (const task of current.tasks) {
+        const button = bankButton(task.title, () => renderSolutionBank(task.id));
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        button.append(arrow);
+        dom.solutionBankList.append(button);
+      }
+      return;
+    }
+
+    dom.solutionBankArticle.innerHTML = `
+      <p class="solution-intro">${escapeHtml(solution.intro)}</p>
+      <ol class="solution-steps">
+        ${solution.steps.map(step => `<li><h2>${escapeHtml(step.title)}</h2><p>${escapeHtml(step.text)}</p></li>`).join('')}
+      </ol>
+      <h2>Решение целиком</h2>
+      <div class="example">${renderCodeExample(solution)}</div>`;
+  }
+
   function pluralize(n, one, two, five) {
     n = Math.abs(n) % 100;
     const n1 = n % 10;
@@ -72,8 +158,7 @@
       if (block.type === 'p') {
         html += `<p class="theory-block-p">${block.html}</p>`;
       } else if (block.type === 'code') {
-        const highlighted = window.PythonHighlighter ? window.PythonHighlighter.highlightCode(block.code) : escapeHtml(block.code);
-        html += `<div class="theory-block-code">${highlighted}${block.output !== undefined ? `<span class="out">${escapeHtml(block.output)}</span>` : ''}</div>`;
+        html += `<div class="theory-block-code">${renderCodeExample(block)}</div>`;
       } else if (block.type === 'list') {
         html += `<ul class="theory-block-list">${(block.items || []).map(li => `<li>${li}</li>`).join('')}</ul>`;
       } else if (block.type === 'table') {
@@ -268,10 +353,7 @@
 
     if (task.example) {
       dom.exampleBox.style.display = 'block';
-      const highlightedCode = window.PythonHighlighter
-        ? window.PythonHighlighter.highlightCode(task.example.code)
-        : escapeHtml(task.example.code);
-      dom.exampleBox.innerHTML = `${highlightedCode}<span class="out">${escapeHtml(task.example.output)}</span>`;
+      dom.exampleBox.innerHTML = renderCodeExample(task.example);
     } else {
       dom.exampleBox.style.display = 'none';
     }
@@ -330,12 +412,16 @@
   function setupHints(task) {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
-    const rawHints = task.hints || (task.hint ? [{ code: task.hint }] : []);
+    const rawHints = task.shortHint ? [task.shortHint] : task.hints || (task.hint ? [{ code: task.hint }] : []);
     const hints = rawHints.map(h => typeof h === 'string' ? { text: h } : h);
+    const hasSolution = state.solutionsByTask.has(task.id);
+    dom.lessonSolutionLink.hidden = !hasSolution;
+    dom.hintContent.classList.toggle('hint-content-with-solution', hasSolution);
 
     state.revealedHintsCount = 0;
     dom.hintContent.innerHTML = '';
     dom.hintContent.classList.remove('visible');
+    dom.hintToggle.setAttribute('aria-expanded', 'false');
 
     if (hints.length === 0) {
       dom.hintToggle.style.display = 'none';
@@ -343,12 +429,13 @@
     }
 
     dom.hintToggle.style.display = 'inline-block';
-    dom.hintToggle.textContent = `показать подсказку (1 из ${hints.length})`;
+    const showLabel = hasSolution ? 'Показать подсказку' : `показать подсказку (1 из ${hints.length})`;
+    dom.hintToggle.textContent = showLabel;
 
     dom.hintToggle.onclick = () => {
       if (state.revealedHintsCount < hints.length) {
         state.revealedHintsCount++;
-        renderHintsList(hints, state.revealedHintsCount);
+        renderHintsList(hints, state.revealedHintsCount, !hasSolution);
         dom.hintContent.classList.add('visible');
 
         if (state.revealedHintsCount < hints.length) {
@@ -358,18 +445,21 @@
         }
       } else {
         const isVis = dom.hintContent.classList.toggle('visible');
-        dom.hintToggle.textContent = isVis ? 'скрыть подсказки' : 'показать подсказки';
+        dom.hintToggle.textContent = isVis ? 'скрыть подсказки' : hasSolution ? showLabel : 'показать подсказки';
       }
+      dom.hintToggle.setAttribute('aria-expanded', String(dom.hintContent.classList.contains('visible')));
     };
   }
 
-  function renderHintsList(hints, count) {
+  function renderHintsList(hints, count, showIndex) {
     const dom = window.VkatApp.dom;
     let html = '';
     for (let i = 0; i < count; i++) {
       const h = hints[i];
       html += `<div style="margin-bottom: 12px; font-size: 13px; line-height: 1.6;">`;
-      html += `<div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 4px;">подсказка ${i + 1} из ${hints.length}</div>`;
+      if (showIndex) {
+        html += `<div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 4px;">подсказка ${i + 1} из ${hints.length}</div>`;
+      }
       if (h.text) {
         html += `<div>${h.text}</div>`;
       }
@@ -742,6 +832,7 @@
 
   window.VkatRenderers = {
     renderTheoryView,
+    renderSolutionBank,
     renderCodeView,
     renderPredictView,
     renderQuizView,

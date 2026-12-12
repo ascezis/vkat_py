@@ -1133,7 +1133,40 @@
     );
   }
 
+  function importModule() {
+    n = 0;
+    return svg(
+      rect(20, 50, 120, 60, "gm") +
+      tx(80, 86, "программа", "gT", mid) +
+      path("M144 80 H214 M204 74 L214 80 L204 86", "gm") +
+      tx(180, 68, "import", "gt", mid) +
+      rect(220, 20, 120, 130, "gm") +
+      tx(280, 44, "math", "gT", mid) +
+      tx(280, 78, "sqrt()", "gt", mid) +
+      tx(280, 102, "floor()", "gt", mid) +
+      tx(280, 126, "pi", "gt", mid),
+      170
+    );
+  }
+
+  function moduleNameShadowing() {
+    n = 0;
+    return svg(
+      tx(90, 28, "import random", "gT", mid) +
+      path("M90 40 V72 M84 64 L90 72 L96 64", "gm") +
+      rect(30, 74, 120, 40, "gm") +
+      tx(90, 99, "твой random.py", "gT", mid) +
+      rect(210, 74, 120, 40, "gm") +
+      tx(270, 99, "стандартный random", "gt", mid) +
+      path("M210 94 H154", "gl dash") +
+      tx(180, 140, "найден первым", "gt", mid),
+      170
+    );
+  }
+
   const REGISTRY = {
+    modules_import: { draw: importModule, cap: "import подключает готовый файл с кодом, а имена берутся через точку" },
+    modules_t3: { draw: moduleNameShadowing, cap: "Файл random.py рядом с программой закрывает стандартный модуль" },
     oop_summary: { draw: libraryClassRelations, cap: "Book хранится в Library, EBook наследует от Book" },
     oop_sum_t1: { draw: classDesignQuestions, cap: "Четыре вопроса перед первой строкой кода" },
     oop_inheritance: { draw: inheritedMethods, cap: "Cat получает методы Pet и может переопределить speak()" },
@@ -1231,14 +1264,15 @@
   function ioStream() {
     n = 0;
     return svg(
-      rect(20, 40, 90, 48, 'gm') + tx(65, 62, 'stdin (ввод)', 'gT small', mid) + tx(65, 78, '"строка\\n"', 'gt small', mid) +
-      path('M110 64 H145 M139 58 L145 64 L139 70', 'gm') +
-      rect(145, 34, 100, 60, 'gf') + tx(195, 60, 'input()', 'gi small', mid) + tx(195, 76, '-> str', 'gi small', mid) +
-      path('M245 64 H280 M274 58 L280 64 L274 70', 'gm') +
-      rect(280, 40, 90, 48, 'gm') + tx(325, 62, 'stdout (вывод)', 'gT small', mid) + tx(325, 78, 'print(...)', 'gt small', mid) +
-      tx(195, 125, 'поток stdin передаёт строки программе', 'gT', mid) +
-      tx(195, 145, 'каждый вызов input() читает ровно одну строку до перевода строки', 'gt small', mid)
-    , 165);
+      rect(14, 34, 96, 52, 'gm') + tx(62, 55, 'stdin', 'gT', mid) + tx(62, 73, '"строка\\n"', 'gt small', mid) +
+      path('M110 60 H134 M128 55 L134 60 L128 65', 'gm') +
+      rect(134, 28, 92, 64, 'gf') + tx(180, 56, 'input()', 'gi small', mid) + tx(180, 74, '-> str', 'gi small', mid) +
+      path('M226 60 H250 M244 55 L250 60 L244 65', 'gm') +
+      rect(250, 34, 96, 52, 'gm') + tx(298, 55, 'stdout', 'gT', mid) + tx(298, 73, 'print(...)', 'gt small', mid) +
+      tx(180, 122, 'поток stdin передаёт строки программе', 'gT', mid) +
+      tx(180, 143, 'каждый вызов input() читает одну строку', 'gt small', mid) +
+      tx(180, 159, 'до символа перевода строки \\n', 'gt small', mid)
+    , 175);
   }
 
   // try/except: ошибка перехватывается, программа не падает

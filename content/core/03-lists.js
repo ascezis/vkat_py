@@ -365,11 +365,10 @@ window.COURSE_TOPICS.push({
       assignment: "Дан список grades = [4, 5, 3, 5, 4, 2, 5]. Выведи одной строкой через пробел четыре значения в таком порядке: количество оценок, среднее арифметическое, максимальную оценку, сколько раз встречается оценка 5.",
       starterCode: "grades = [4, 5, 3, 5, 4, 2, 5]\n\n# Выведи: количество, среднее, максимум, число пятёрок\n",
       expectedOutput: "7 4.0 5 3",
-      hints: [
-        "Передай в один print четыре значения через запятую: длину списка, сумму, делённую на длину, максимум и количество пятёрок через метод count.",
-        { code: "grades = [4, 5, 3, 5, 4, 2, 5]\n\nprint(len(grades), sum(grades) / len(grades), ___(grades), grades.count(___))" },
-        { code: "grades = [4, 5, 3, 5, 4, 2, 5]\n\nprint(len(grades), sum(grades) / len(grades), max(grades), grades.count(5))" }
-      ],
+      shortHint: {
+        text: "Среднее считается из суммы и количества. Для пятёрок нужен метод, считающий вхождения значения.",
+        code: "average = sum(grades) / ___"
+      },
       successMessage: "Статистика по списку оценок посчитана."
     },
     {
@@ -393,11 +392,10 @@ window.COURSE_TOPICS.push({
         { call: "str(reverse_list([5]))", returns: "[5]", hidden: true },
         { call: 'str(reverse_list(["a", "b", "c"]))', returns: "['c', 'b', 'a']", hidden: true }
       ],
-      hints: [
-        "Самый короткий способ — срез с шагом -1: он возвращает новый список в обратном порядке.",
-        { code: "def reverse_list(a):\n    return a[::___]\n\nprint(reverse_list([1, 2, 3, 4]))" },
-        { code: "def reverse_list(a):\n    return a[::-1]\n\nprint(reverse_list([1, 2, 3, 4]))" }
-      ],
+      shortHint: {
+        text: "У среза третья часть — шаг. Подумай, с каким шагом список читается от конца к началу.",
+        code: "return a[::___]"
+      },
       improveTip: "Попробуй решить задачу ещё двумя способами: через list(reversed(a)) и через цикл с a.insert(0, x).",
       successMessage: "Функция reverse_list возвращает список в обратном порядке."
     },
@@ -421,11 +419,10 @@ window.COURSE_TOPICS.push({
         { call: "str(even_odd([]))", returns: "([], [])", hidden: true },
         { call: "str(even_odd([7]))", returns: "([], [7])", hidden: true }
       ],
-      hints: [
-        "Создай два пустых списка, пройди по nums циклом и добавь число в нужный список в зависимости от остатка от деления на 2. В конце верни оба списка.",
-        { code: "def even_odd(nums):\n    evens = []\n    odds = []\n    for x in nums:\n        if x % 2 == ___:\n            evens.append(x)\n        else:\n            odds.append(x)\n    return evens, odds" },
-        { code: "def even_odd(nums):\n    evens = []\n    odds = []\n    for x in nums:\n        if x % 2 == 0:\n            evens.append(x)\n        else:\n            odds.append(x)\n    return evens, odds\n\nprint(even_odd(list(range(1, 21))))" }
-      ],
+      shortHint: {
+        text: "Веди два накопителя. Остаток от деления на 2 подскажет, куда добавить очередное число.",
+        code: "if x % 2 == ___:\n    evens.append(x)"
+      },
       improveTip: "Реши задачу вторым способом: каждый из двух списков можно построить через генератор списка с условием.",
       successMessage: "Функция even_odd разделяет числа на чётные и нечётные."
     },
@@ -448,11 +445,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(desc_and_sum("10"))', returns: "([10], 10)" },
         { call: 'str(desc_and_sum("5 5 -1"))', returns: "([5, 5, -1], 9)", hidden: true }
       ],
-      hints: [
-        "Разбей строку методом split(), преврати каждый элемент в int с помощью генератора списка, затем верни sorted(nums, reverse=True) и sum(nums).",
-        { code: "def desc_and_sum(line):\n    nums = [int(x) for x in line.___()]\n    return sorted(nums, reverse=True), sum(nums)" },
-        { code: "def desc_and_sum(line):\n    nums = [int(x) for x in line.split()]\n    return sorted(nums, reverse=True), sum(nums)\n\nprint(desc_and_sum(\"3 1 2\"))" }
-      ],
+      shortHint: {
+        text: "После split части всё ещё строки. Преобразуй каждую часть до сортировки и подсчёта суммы.",
+        code: "nums = [___(x) for x in line.split()]"
+      },
       successMessage: "Функция desc_and_sum превращает строку в список и считает сумму."
     },
     {
@@ -474,11 +470,10 @@ window.COURSE_TOPICS.push({
         { call: "str(unique_ordered([]))", returns: "[]" },
         { call: "str(unique_ordered([3, 1, 3, 2]))", returns: "[3, 1, 2]", hidden: true }
       ],
-      hints: [
-        "Создай пустой список result. Пройди циклом по items и добавляй элемент в result, только если его там ещё нет. В конце верни result.",
-        { code: "def unique_ordered(items):\n    result = []\n    for x in items:\n        if x ___ result:\n            result.append(x)\n    return result" },
-        { code: "def unique_ordered(items):\n    result = []\n    for x in items:\n        if x not in result:\n            result.append(x)\n    return result\n\nprint(unique_ordered([1, 2, 2, 3, 1, 4, 3]))" }
-      ],
+      shortHint: {
+        text: "Перед добавлением проверь, встречалось ли значение в списке результата.",
+        code: "if x not in ___:\n    result.append(x)"
+      },
       successMessage: "Дубликаты удалены, порядок элементов сохранён."
     },
 
@@ -505,11 +500,10 @@ window.COURSE_TOPICS.push({
         { call: "second_max([5, 5, 3])", returns: 3, hidden: true },
         { call: "second_max([-1, -5, -3])", returns: -3, hidden: true }
       ],
-      hints: [
-        "Получи уникальные значения через list(set(nums)), найди максимум, удали его из списка методом remove и снова найди максимум.",
-        { code: "def second_max(nums):\n    unique = list(set(nums))\n    first = max(unique)\n    unique.remove(___)\n    return max(unique)" },
-        { code: "def second_max(nums):\n    unique = list(set(nums))\n    first = max(unique)\n    unique.remove(first)\n    return max(unique)\n\nprint(second_max([4, 9, 1, 9, 7]))" }
-      ],
+      shortHint: {
+        text: "Сначала убери дубликаты. Что станет максимумом, если самое большое значение убрать?",
+        code: "unique = list(set(nums))\nfirst = ___(unique)"
+      },
       successMessage: "Второй максимум найден без сортировки."
     },
     {
@@ -532,11 +526,10 @@ window.COURSE_TOPICS.push({
         { call: "str(shift_right([1, 2, 3, 4, 5], 0))", returns: "[1, 2, 3, 4, 5]", hidden: true },
         { call: "str(shift_right([1, 2, 3, 4, 5], 7))", returns: "[4, 5, 1, 2, 3]", hidden: true }
       ],
-      hints: [
-        "Сначала приведи k к диапазону длины списка: k = k % len(a). Затем сложи срез из последних k элементов со срезом всего, что до них.",
-        { code: "def shift_right(a, k):\n    k = k % len(a)\n    return a[-k:] + a[:___]" },
-        { code: "def shift_right(a, k):\n    k = k % len(a)\n    return a[-k:] + a[:-k]\n\nprint(shift_right([1, 2, 3, 4, 5], 2))" }
-      ],
+      shortHint: {
+        text: "Полный оборот возвращает список на место. Сначала сведи k к длине оставшегося сдвига.",
+        code: "k = k % ___"
+      },
       successMessage: "Циклический сдвиг списка реализован через срезы."
     },
     {
@@ -558,11 +551,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(long_words_upper("a bb ccc dddd"))', returns: "['DDDD']", hidden: true },
         { call: 'str(long_words_upper(""))', returns: "[]", hidden: true }
       ],
-      hints: [
-        "Раздели text методом split() и построй генератор списка: для каждого слова w с условием len(w) > 3 бери w.upper().",
-        { code: "def long_words_upper(text):\n    return [w.___() for w in text.split() if len(w) > 3]" },
-        { code: "def long_words_upper(text):\n    return [w.upper() for w in text.split() if len(w) > 3]\n\nprint(long_words_upper(\"Python это очень удобный язык для новичков\"))" }
-      ],
+      shortHint: {
+        text: "Сначала раздели текст на слова. Условие проверяй для исходного слова, преобразование применяй к прошедшему отбор.",
+        code: "[w.upper() for w in text.split() if len(w) > ___]"
+      },
       successMessage: "Функция long_words_upper фильтрует и преобразует слова в одной строке."
     },
     {
@@ -576,11 +568,10 @@ window.COURSE_TOPICS.push({
       assignment: "Создай таблицу умножения 5×5 как вложенный список: в строке с номером i (от 1 до 5) на позиции j (от 1 до 5) стоит число i * j. Выведи таблицу построчно: каждая строка выводится как список отдельным вызовом print.",
       starterCode: "# Создай таблицу умножения 5x5 и выведи её построчно\n",
       expectedOutput: "[1, 2, 3, 4, 5]\n[2, 4, 6, 8, 10]\n[3, 6, 9, 12, 15]\n[4, 8, 12, 16, 20]\n[5, 10, 15, 20, 25]",
-      hints: [
-        "Внешний генератор перебирает i от 1 до 5, внутренний перебирает j от 1 до 5 и даёт i * j. Затем выведи каждую строку циклом for.",
-        { code: "table = [[i * j for j in range(1, 6)] for i in range(1, ___)]\nfor row in table:\n    print(row)" },
-        { code: "table = [[i * j for j in range(1, 6)] for i in range(1, 6)]\nfor row in table:\n    print(row)" }
-      ],
+      shortHint: {
+        text: "Собери одну строку для фиксированного i. Меняться внутри строки должен множитель j.",
+        code: "[i * j for j in range(1, ___)]"
+      },
       successMessage: "Таблица умножения построена как вложенный список."
     },
     {
@@ -595,11 +586,10 @@ window.COURSE_TOPICS.push({
       assignment: "Программа ставит X сразу в каждую строку поля. Исправь создание board так, чтобы X оказался только в центре: во второй строке на второй позиции. Программа должна вывести: [['.', '.', '.'], ['.', 'X', '.'], ['.', '.', '.']]",
       starterCode: 'board = [["."] * 3] * 3\nboard[1][1] = "X"\nprint(board)\n',
       expectedOutput: "[['.', '.', '.'], ['.', 'X', '.'], ['.', '.', '.']]",
-      hints: [
-        "Все три строки — один и тот же список. Создай каждую строку отдельно с помощью генератора списка и for _ in range(3).",
-        { code: "board = [[\".\"] * 3 for _ in ___(3)]\nboard[1][1] = \"X\"\nprint(board)" },
-        { code: "board = [[\".\"] * 3 for _ in range(3)]\nboard[1][1] = \"X\"\nprint(board)" }
-      ],
+      shortHint: {
+        text: "В исходном выражении проверь, сколько раз действительно создаётся внутренний список. Создавай строку при каждом проходе.",
+        code: "[[\".\"] * 3 for _ in range(___)]"
+      },
       successMessage: "Ошибка исправлена: каждая строка поля теперь отдельный список."
     },
 
@@ -624,11 +614,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(longest_words(["аб", "вг", "д"]))', returns: "['аб', 'вг']" },
         { call: 'str(longest_words(["кот", "пёс", "лев"]))', returns: "['кот', 'пёс', 'лев']", hidden: true }
       ],
-      hints: [
-        "Найди максимальную длину циклом по словам, затем верни генератор списка со словами, длина которых равна максимальной.",
-        { code: "def longest_words(words):\n    max_len = 0\n    for w in words:\n        if len(w) > max_len:\n            max_len = ___\n    return [w for w in words if len(w) == max_len]" },
-        { code: "def longest_words(words):\n    max_len = 0\n    for w in words:\n        if len(w) > max_len:\n            max_len = len(w)\n    return [w for w in words if len(w) == max_len]\n\nprint(longest_words([\"кот\", \"собака\", \"лиса\"]))" }
-      ],
+      shortHint: {
+        text: "Первым проходом найди максимальную длину. Вторым отбирай слова с точно такой длиной.",
+        code: "if len(w) > max_len:\n    max_len = ___"
+      },
       successMessage: "Все самые длинные слова найдены."
     },
     {
@@ -650,11 +639,10 @@ window.COURSE_TOPICS.push({
         { call: "str(transpose([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))", returns: "[[1, 4, 7], [2, 5, 8], [3, 6, 9]]" },
         { call: "str(transpose([[1, 2, 3], [1, 2, 3], [1, 2, 3]]))", returns: "[[1, 1, 1], [2, 2, 2], [3, 3, 3]]", hidden: true }
       ],
-      hints: [
-        "Создай новую матрицу 3×3 из нулей через генератор списка, затем двумя вложенными циклами запиши result[j][i] = m[i][j].",
-        { code: "def transpose(m):\n    result = [[0] * 3 for _ in range(3)]\n    for i in range(3):\n        for j in range(3):\n            result[___][___] = m[i][j]\n    return result" },
-        { code: "def transpose(m):\n    result = [[0] * 3 for _ in range(3)]\n    for i in range(3):\n        for j in range(3):\n            result[j][i] = m[i][j]\n    return result\n\nprint(transpose([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))" }
-      ],
+      shortHint: {
+        text: "Если элемент стоял в строке i и столбце j, поменяй эти роли в новой матрице.",
+        code: "result[j][___] = m[i][j]"
+      },
       successMessage: "Матрица транспонирована."
     }
   ]

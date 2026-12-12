@@ -159,11 +159,10 @@ window.COURSE_TOPICS.push({
         { call: "double(-2)", returns: -4 },
         { call: "double(2.5)", returns: 5.0, hidden: true }
       ],
-      hints: [
-        "Объяви функцию def double(x): и верни x * 2 с помощью return.",
-        { code: "def double(x):\n    return x * ___\n\nprint(double(7))\nprint(double(double(3)))" },
-        { code: "def double(x):\n    return x * 2\n\nprint(double(7))\nprint(double(double(3)))" }
-      ],
+      shortHint: {
+        text: "Чтобы вложить один вызов в другой, значение должно выходить из функции через <code>return</code>.",
+        code: "return x * ___"
+      },
       improveTip: "Результат работы функции с return можно сразу передавать аргументом в другой вызов этой же функции.",
       successMessage: "Функция double успешно возвращает результат через return!"
     },
@@ -188,11 +187,10 @@ window.COURSE_TOPICS.push({
         { call: "triple(0)", returns: 0 },
         { call: "triple(-1)", returns: -3, hidden: true }
       ],
-      hints: [
-        "Замени print внутри функции triple на return, чтобы функция отдавала число наружу.",
-        { code: "def triple(x):\n    return x * ___\n\nprint(triple(5) + triple(2))" },
-        { code: "def triple(x):\n    return x * 3\n\nprint(triple(5) + triple(2))" }
-      ],
+      shortHint: {
+        text: "Сложению нужны числа. Чтобы результат вычисления стал значением вызова <code>triple(...)</code>, передай его наружу через <code>return</code>.",
+        code: "return ___  # сюда поставь выражение из print"
+      },
       improveTip: "Если убрать print внутри triple, на экране останется только итоговая сумма.",
       successMessage: "Ошибка исправлена: теперь значения складываются через return!"
     },
@@ -215,11 +213,10 @@ window.COURSE_TOPICS.push({
         { call: "draw_line(12)", stdout: "************", hidden: true },
         { call: "draw_line(0)", stdout: "", hidden: true }
       ],
-      hints: [
-        "Функция должна печатать символы через print, умножая звёздочку на переданное число n.",
-        { code: "def draw_line(n):\n    print(\"*\" * ___)\n\ndraw_line(5)\ndraw_line(12)" },
-        { code: "def draw_line(n):\n    print(\"*\" * n)\n\ndraw_line(5)\ndraw_line(12)" }
-      ],
+      shortHint: {
+        text: "Подставь длину из параметра <code>n</code> в выражение, которое повторяет строку. Затем выведи результат.",
+        code: "\"*\" * ___"
+      },
       successMessage: "Функция draw_line печатает линии заданной длины!"
     },
     {
@@ -242,11 +239,10 @@ window.COURSE_TOPICS.push({
         { call: "is_even(0)", returns: true },
         { call: "is_even(-3)", returns: false, hidden: true }
       ],
-      hints: [
-        "Используй проверку n % 2 == 0. Можно вернуть само логическое выражение без if/else.",
-        { code: "def is_even(n):\n    return n % 2 == ___\n\nprint(is_even(4))\nprint(is_even(7))\nprint(is_even(0))" },
-        { code: "def is_even(n):\n    return n % 2 == 0\n\nprint(is_even(4))\nprint(is_even(7))\nprint(is_even(0))" }
-      ],
+      shortHint: {
+        text: "Сначала получи остаток от деления на 2. Сравнение остатка с нужным числом даст <code>True</code> или <code>False</code>.",
+        code: "n % 2 == ___"
+      },
       improveTip: "Выражение n % 2 == 0 само по себе даёт True или False, поэтому конструкция if/else здесь не обязательна.",
       successMessage: "Функция is_even возвращает логическое значение!"
     },
@@ -272,11 +268,10 @@ window.COURSE_TOPICS.push({
         { call: "max_of_two(4, 4)", returns: 4 },
         { call: "max_of_two(-1, -5)", returns: -1, hidden: true }
       ],
-      hints: [
-        "Сравни a > b: если условие истинно, верни a, иначе верни b.",
-        { code: "def max_of_two(a, b):\n    if a > b:\n        return ___\n    return ___" },
-        { code: "def max_of_two(a, b):\n    if a > b:\n        return a\n    return b\n\nprint(max_of_two(3, 5))" }
-      ],
+      shortHint: {
+        text: "Проверь, больше ли первое число. Если ветка выполнит <code>return</code>, до следующей строки функция уже не дойдёт.",
+        code: "if a > b:\n    return ___"
+      },
       successMessage: "Поиск максимума через условия работает без встроенных функций!"
     },
     {
@@ -337,11 +332,10 @@ window.COURSE_TOPICS.push({
         { call: "rectangle(1, 1)", stdout: "#" },
         { call: 'rectangle(3, 1, "*")', stdout: "***", hidden: true }
       ],
-      hints: [
-        "Используй цикл for _ in range(h) и внутри печатай symbol * w.",
-        { code: "def rectangle(w, h, symbol=\"#\"):\n    for _ in range(h):\n        print(___ * w)\n\nrectangle(5, 3)\nrectangle(4, 2, \"@\")" },
-        { code: "def rectangle(w, h, symbol=\"#\"):\n    for _ in range(h):\n        print(symbol * w)\n\nrectangle(5, 3)\nrectangle(4, 2, \"@\")" }
-      ],
+      shortHint: {
+        text: "Ширина определяет длину одной строки. Высота определяет, сколько раз нужно её напечатать.",
+        code: "for _ in range(h):\n    print(symbol * ___)"
+      },
       successMessage: "Функция rectangle успешно использует значение по умолчанию!"
     },
     {
@@ -365,11 +359,10 @@ window.COURSE_TOPICS.push({
         { call: 'count_vowels("ЁЛКА")', returns: 2, hidden: true },
         { call: 'count_vowels("ПРОГРАММА")', returns: 3, hidden: true }
       ],
-      hints: [
-        "Создай счётчик count = 0, пройди циклом for ch in text.lower() и проверяй if ch in \"аеёиоуыэюя\": count += 1.",
-        { code: "def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in \"аеёиоуыэюя\":\n            count += ___\n    return count" },
-        { code: "def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in \"аеёиоуыэюя\":\n            count += 1\n    return count\n\nprint(count_vowels(\"программирование\"))" }
-      ],
+      shortHint: {
+        text: "Перебирай символы строки в нижнем регистре. Увеличивай счётчик только при совпадении с одной из гласных.",
+        code: "for ch in text.lower():\n    if ch in ___:\n        count += 1"
+      },
       improveTip: "Не забудь про букву «ё» — в русском языке она тоже гласная.",
       successMessage: "Функция count_vowels точно подсчитывает гласные любого регистра!"
     },
@@ -408,11 +401,10 @@ window.COURSE_TOPICS.push({
         { call: "triangle(1)", stdout: "*" },
         { call: "triangle(3)", stdout: "*\n**\n***", hidden: true }
       ],
-      hints: [
-        "Запусти цикл for i in range(1, n + 1) и на каждом шаге вызывай draw_line(i).",
-        { code: "def triangle(n):\n    for i in range(1, n + 1):\n        draw_line(___)\n\ntriangle(4)" },
-        { code: "def draw_line(n):\n    print(\"*\" * n)\n\ndef triangle(n):\n    for i in range(1, n + 1):\n        draw_line(i)\n\ntriangle(4)" }
-      ],
+      shortHint: {
+        text: "Первой строке нужна длина 1, последней — <code>n</code>. Передай длину текущей строки готовой функции.",
+        code: "for i in range(1, ___):\n    draw_line(i)"
+      },
       successMessage: "Сложная фигура построена вызовом вспомогательной функции!"
     },
     {
@@ -438,11 +430,10 @@ window.COURSE_TOPICS.push({
         { call: 'calc(5, 0, "/")', returns: "Делить на ноль нельзя" },
         { call: 'calc(7, 2, "/")', returns: 3.5, hidden: true }
       ],
-      hints: [
-        'Используй последовательные проверки if op == "+": return a + b и т.д. Для деления проверь if b == 0: return "Делить на ноль нельзя".',
-        { code: 'def calc(a, b, op):\n    if op == "+":\n        return a + b\n    if op == "-":\n        return a - b\n    if op == "*":\n        return a * b\n    if op == "/":\n        if b == 0:\n            return "Делить на ноль нельзя"\n        return a / b' },
-        { code: 'def calc(a, b, op):\n    if op == "+":\n        return a + b\n    if op == "-":\n        return a - b\n    if op == "*":\n        return a * b\n    if op == "/":\n        if b == 0:\n            return "Делить на ноль нельзя"\n        return a / b' }
-      ],
+      shortHint: {
+        text: "Сначала выбери действие по <code>op</code>. В ветке деления проверь делитель до вычисления.",
+        code: "if op == \"/\":\n    if b == 0:\n        return ___"
+      },
       successMessage: "Калькулятор с защитой от деления на ноль готов!"
     },
     {

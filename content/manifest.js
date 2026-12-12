@@ -23,6 +23,15 @@ window.VKAT_MANIFEST = {
   // ─── Контент: этапы, темы, шпаргалка, пет-проекты ───────────────────────────
   content: [
     'content/stages.js',
+    'content/solutions/l1-functions.js',
+    'content/solutions/l1-dicts.js',
+    'content/solutions/l1-lists.js',
+    'content/solutions/l1-tuples.js',
+    'content/solutions/l1-strings.js',
+    'content/solutions/l1-loops-adv.js',
+    'content/solutions/l1-nested-structures.js',
+    'content/solutions/l1-exceptions.js',
+    'content/solutions/l1-code-style.js',
     // Раздел 1 «Начало» (start)
     'content/start/01-variables.js',
     'content/start/02-conditions.js',
@@ -54,6 +63,8 @@ window.VKAT_MANIFEST = {
     // Раздел 3 «Практикум» (practice)
     'content/practice/l2-algorithms.js',
     'content/practice/l2-io-input.js',
+    // Раздел «Модули» (modules)
+    'content/modules/mod-01-modules.js',
     // База конструкций и подсказки по коду в теории
     'content/cheatsheet.js',
     // Витрина пет-проектов (вне COURSE_TOPICS/COURSE_STAGES)

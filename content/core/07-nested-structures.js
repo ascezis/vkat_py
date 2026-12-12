@@ -335,11 +335,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(get_names([]))', returns: "[]", hidden: true },
         { call: 'str(get_names([{"name": "А", "score": 1}, {"name": "Б", "score": 2}, {"name": "В", "score": 3}]))', returns: "['А', 'Б', 'В']", hidden: true }
       ],
-      hints: [
-        "В цикле переменная user — это один словарь-запись. Ключ «name» нужно брать у неё, а не у всего списка users.",
-        { code: 'def get_names(users):\n    result = []\n    for user in users:\n        result.append(___["name"])\n    return result' },
-        { code: 'def get_names(users):\n    result = []\n    for user in users:\n        result.append(user["name"])\n    return result\n\nprint(get_names([{"name": "Анна", "score": 82}]))' }
-      ],
+      shortHint: {
+        text: "В цикле user — одна запись. Доставай имя у неё, а не у всего списка users.",
+        code: "for user in users:\n    result.append(___[\"name\"])"
+      },
       successMessage: "Ошибка исправлена: ключ берётся у записи, а не у всего списка."
     },
 
@@ -367,11 +366,10 @@ window.COURSE_TOPICS.push({
         { call: 'top_scorer([{"name": "Анна", "score": 90}, {"name": "Борис", "score": 90}])', returns: "Анна", hidden: true },
         { call: 'top_scorer([{"name": "А", "score": -5}, {"name": "Б", "score": -2}])', returns: "Б", hidden: true }
       ],
-      hints: [
-        "Для пустого списка сразу верни None. Иначе возьми в best первую запись, пройди по всем записям и заменяй best, если счёт текущей записи строго больше. В конце верни имя из best.",
-        { code: 'def top_scorer(users):\n    if not users:\n        return None\n    best = users[0]\n    for user in users:\n        if user["score"] > best[___]:\n            best = user\n    return best["name"]' },
-        { code: 'def top_scorer(users):\n    if not users:\n        return None\n    best = users[0]\n    for user in users:\n        if user["score"] > best["score"]:\n            best = user\n    return best["name"]\n\nprint(top_scorer([{"name": "Анна", "score": 82}, {"name": "Вера", "score": 91}]))' }
-      ],
+      shortHint: {
+        text: "Храни целую запись лидера. Сравнивай счёт и заменяй её только при строгом улучшении.",
+        code: "if user[\"score\"] > best[___]:\n    best = user"
+      },
       improveTip: "Можно начать с <code>best = 0</code>, но тогда решение сломается на отрицательных счетах. Начинать с первой записи надёжнее.",
       successMessage: "Запись с наибольшим счётом найдена без max и sorted."
     },
@@ -397,11 +395,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(filter_by_tag([{"title": "Пусто", "tags": []}], "python"))', returns: "[]", hidden: true },
         { call: 'str(filter_by_tag([], "python"))', returns: "[]", hidden: true }
       ],
-      hints: [
-        "Заведи пустой список titles. Для каждого поста проверь, входит ли tag в post[\"tags\"] оператором in. Если да, добавь post[\"title\"] в titles. В конце верни titles.",
-        { code: 'def filter_by_tag(posts, tag):\n    titles = []\n    for post in posts:\n        if tag in post[___]:\n            titles.append(post["title"])\n    return titles' },
-        { code: 'def filter_by_tag(posts, tag):\n    titles = []\n    for post in posts:\n        if tag in post["tags"]:\n            titles.append(post["title"])\n    return titles\n\nprint(filter_by_tag([{"title": "Гайд", "tags": ["python"]}], "python"))' }
-      ],
+      shortHint: {
+        text: "В каждом посте проверяй принадлежность тега списку tags. В ответ добавляй только заголовок.",
+        code: "if tag in post[___]:\n    titles.append(post[\"title\"])"
+      },
       improveTip: "То же решение можно записать в одну строку через генератор списка: <code>[post[\"title\"] for post in posts if tag in post[\"tags\"]]</code>.",
       successMessage: "Посты отфильтрованы по тегу внутри вложенного списка."
     },
@@ -428,11 +425,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(sort_names_by_score([]))', returns: "[]", hidden: true },
         { call: 'str(sort_names_by_score([{"name": "А", "score": -1}, {"name": "Б", "score": 0}]))', returns: "['Б', 'А']", hidden: true }
       ],
-      hints: [
-        "Опиши отдельную функцию get_score(user), которая возвращает user[\"score\"]. Затем отсортируй записи через sorted(users, key=get_score, reverse=True) и собери из результата список имён циклом.",
-        { code: 'def get_score(user):\n    return user["score"]\n\ndef sort_names_by_score(users):\n    ranking = sorted(users, key=___, reverse=True)\n    names = []\n    for user in ranking:\n        names.append(user["name"])\n    return names' },
-        { code: 'def get_score(user):\n    return user["score"]\n\ndef sort_names_by_score(users):\n    ranking = sorted(users, key=get_score, reverse=True)\n    names = []\n    for user in ranking:\n        names.append(user["name"])\n    return names\n\nprint(sort_names_by_score([{"name": "Анна", "score": 82}, {"name": "Вера", "score": 91}]))' }
-      ],
+      shortHint: {
+        text: "Передай sorted функцию, которая извлекает числовое поле score из записи.",
+        code: "ranking = sorted(users, key=get_score, reverse=___)"
+      },
       improveTip: "Метод <code>users.sort()</code> сортирует список на месте и меняет исходные данные, поэтому здесь он запрещён. <code>sorted</code> всегда возвращает новый список.",
       successMessage: "Записи отсортированы по полю через sorted и key."
     },
@@ -458,11 +454,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(group_names_by_city([{"name": "А", "city": "Н"}, {"name": "Б", "city": "Н"}, {"name": "В", "city": "Н"}]))', returns: "{'Н': ['А', 'Б', 'В']}", hidden: true },
         { call: 'str(group_names_by_city([{"name": "А", "city": "Н"}, {"name": "Б", "city": "К"}, {"name": "В", "city": "Н"}, {"name": "Г", "city": "К"}]))', returns: "{'Н': ['А', 'В'], 'К': ['Б', 'Г']}", hidden: true }
       ],
-      hints: [
-        "Заведи пустой словарь groups. Для каждого человека возьми список его города: если города ещё нет среди ключей, создай под ним пустой список (подойдёт setdefault). Затем добавь имя в этот список.",
-        { code: 'def group_names_by_city(people):\n    groups = {}\n    for person in people:\n        groups.setdefault(person["city"], ___).append(person["name"])\n    return groups' },
-        { code: 'def group_names_by_city(people):\n    groups = {}\n    for person in people:\n        groups.setdefault(person["city"], []).append(person["name"])\n    return groups\n\nprint(group_names_by_city([{"name": "Анна", "city": "Омск"}]))' }
-      ],
+      shortHint: {
+        text: "Город — ключ, имя — новый элемент списка. Подготовь список при первом появлении города.",
+        code: "groups.setdefault(person[\"city\"], ___)"
+      },
       improveTip: "Без <code>setdefault</code> та же логика пишется через проверку <code>if city not in groups: groups[city] = []</code>. Сравни, какая запись читается лучше.",
       successMessage: "Словарь списков собран: имена сгруппированы по городам."
     },
@@ -489,11 +484,10 @@ window.COURSE_TOPICS.push({
         { call: 'get_in({"a": {"b": {"c": 7}}}, ["a", "b", "c"], 0)', returns: 7, hidden: true },
         { call: 'get_in({"a": {"b": {"c": 7}}}, ["a", "x", "c"], -1)', returns: -1, hidden: true }
       ],
-      hints: [
-        "Начни с current = data. Для каждого ключа из path: если ключа нет в current, сразу верни default, иначе перейди глубже: current = current[key]. После цикла верни current.",
-        { code: 'def get_in(data, path, default):\n    current = data\n    for key in path:\n        if key not in ___:\n            return default\n        current = current[key]\n    return current' },
-        { code: 'def get_in(data, path, default):\n    current = data\n    for key in path:\n        if key not in current:\n            return default\n        current = current[key]\n    return current\n\nprint(get_in({"db": {"port": 5432}}, ["db", "port"], 0))' }
-      ],
+      shortHint: {
+        text: "Храни текущий словарь или значение. Перед каждым переходом по ключу проверь, что он существует.",
+        code: "if key not in current:\n    return ___"
+      },
       improveTip: "Путь в виде списка ключей работает для любой глубины вложенности: одна и та же функция читает и два, и десять уровней.",
       successMessage: "Значение по цепочке ключей читается безопасно и на любой глубине."
     },
@@ -516,11 +510,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(collect_by_length([]))', returns: "{}", hidden: true },
         { call: 'str(collect_by_length(["дом", "рак", "лес", "ёж"]))', returns: "{3: ['дом', 'рак', 'лес'], 2: ['ёж']}", hidden: true }
       ],
-      hints: [
-        "Все ключи словаря, созданного через dict.fromkeys(..., []), ссылаются на один и тот же список. Каждой группе нужен свой собственный список: создавай его отдельно для каждого ключа.",
-        { code: 'def collect_by_length(words):\n    groups = {}\n    for w in words:\n        groups.___(len(w), []).append(w)\n    return groups' },
-        { code: 'def collect_by_length(words):\n    groups = {}\n    for w in words:\n        groups.setdefault(len(w), []).append(w)\n    return groups\n\nprint(collect_by_length(["кот", "сом", "лиса"]))' }
-      ],
+      shortHint: {
+        text: "Проверь, создаётся ли новый список для каждой длины или все ключи получают одну и ту же ссылку.",
+        code: "groups.setdefault(len(w), ___).append(w)"
+      },
       successMessage: "Ошибка исправлена: у каждой группы теперь собственный список."
     },
 
@@ -547,11 +540,10 @@ window.COURSE_TOPICS.push({
         { call: 'merge_settings({"app": {"name": "test"}}, {"app": {"version": 2}})["app"]["name"]', returns: "test", hidden: true },
         { call: 'merge_settings({"app": {"name": "test"}}, {"app": {"version": 2}})["app"]["version"]', returns: 2, hidden: true }
       ],
-      hints: [
-        "Начни с глубокой копии defaults: copy.deepcopy(defaults). Затем для каждого раздела из overrides создай его в результате, если там его ещё нет, и перенеси в него ключи и значения из overrides. Используй копию, а не исходные словари.",
-        { code: 'import copy\n\ndef merge_settings(defaults, overrides):\n    result = copy.deepcopy(___)\n    for section, options in overrides.items():\n        if section not in result:\n            result[section] = {}\n        for key, value in options.items():\n            result[section][key] = copy.deepcopy(value)\n    return result' },
-        { code: 'import copy\n\ndef merge_settings(defaults, overrides):\n    result = copy.deepcopy(defaults)\n    for section, options in overrides.items():\n        if section not in result:\n            result[section] = {}\n        for key, value in options.items():\n            result[section][key] = copy.deepcopy(value)\n    return result\n\nprint(merge_settings({"db": {"port": 5432}}, {"db": {"port": 6543}}))' }
-      ],
+      shortHint: {
+        text: "Одной копии внешнего словаря мало: внутри есть словари разделов. Подумай, как копировать и их.",
+        code: "result = copy.___(defaults)"
+      },
       successMessage: "Настройки объединены, исходные словари остались нетронутыми."
     },
     {
@@ -577,11 +569,10 @@ window.COURSE_TOPICS.push({
         { call: 'str(columns([{"x": "q"}]))', returns: "{'x': ['q']}", hidden: true },
         { call: 'str(columns([{"a": 1}, {"b": 2}, {"a": 3, "b": 4}]))', returns: "{'a': [1, None, 3], 'b': [None, 2, 4]}", hidden: true }
       ],
-      hints: [
-        "Сначала пройди по всем записям и собери список ключей в порядке первого появления (без повторов). Затем для каждого ключа составь список значений: для каждой записи добавляй record.get(key), он вернёт None, если ключа нет.",
-        { code: 'def columns(records):\n    keys = []\n    for record in records:\n        for key in record:\n            if key not in keys:\n                keys.append(key)\n    result = {}\n    for key in keys:\n        result[key] = []\n        for record in records:\n            result[key].append(record.___(key))\n    return result' },
-        { code: 'def columns(records):\n    keys = []\n    for record in records:\n        for key in record:\n            if key not in keys:\n                keys.append(key)\n    result = {}\n    for key in keys:\n        result[key] = []\n        for record in records:\n            result[key].append(record.get(key))\n    return result\n\nprint(columns([{"a": 1}, {"a": 2, "b": 3}]))' }
-      ],
+      shortHint: {
+        text: "Сначала собери ключи по порядку появления. Потом для каждого ключа пройди по всем записям.",
+        code: "result[key].append(record.get(___))"
+      },
       successMessage: "Список записей превращён в словарь столбцов с учётом пропущенных ключей."
     }
   ]

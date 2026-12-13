@@ -1539,6 +1539,10 @@ async function runBridgeValidation() {
   const kernelSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'kernel.js'), 'utf8');
   vm.runInContext(kernelSrc, sandbox, { filename: 'app/kernel.js' });
 
+  // checker-match.js тоже нужен checker.js: общие lintCode / normalizeOutput / fuzzyMatchOutputJS
+  const checkerMatchSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'checker-match.js'), 'utf8');
+  vm.runInContext(checkerMatchSrc, sandbox, { filename: 'app/checker-match.js' });
+
   const checkerSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'checker.js'), 'utf8');
   vm.runInContext(checkerSrc, sandbox, { filename: 'app/checker.js' });
 

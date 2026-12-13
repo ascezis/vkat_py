@@ -739,12 +739,17 @@
 
   function restartStage(stageId) {
     const stageTopics = state.topics.filter(t => t.stageId === stageId);
+    const stageItemIds = [];
     stageTopics.forEach(topic => {
       topic.items.forEach(item => {
         state.completedTasks.delete(item.id);
         delete state.codeDrafts[item.id];
+        stageItemIds.push(item.id);
       });
     });
+
+    // save() сливает черновики с уже сохранёнными, поэтому удаляем их из хранилища явно
+    if (window.VkatStorage) window.VkatStorage.deleteDrafts(stageItemIds);
 
     const firstTopicIdx = state.topics.findIndex(t => t.stageId === stageId);
     state.currentTopicIndex = firstTopicIdx >= 0 ? firstTopicIdx : 0;
@@ -990,7 +995,13 @@
       if (!window.VkatStorage) return;
       const active = window.VkatStorage.getActiveProfileSync();
       if (active && e.key === (window.VkatStorage.KEYS.PROFILE_PREFIX + active.id)) {
+        // Позицию не перенимаем: вторая вкладка не должна уводить эту с текущего шага,
+        // иначе «Проверить» отправит видимый в редакторе код под id чужого задания.
+        const topicIdx = state.currentTopicIndex;
+        const taskIdx = state.currentTaskIndex;
         loadStorage().then(() => {
+          state.currentTopicIndex = topicIdx;
+          state.currentTaskIndex = taskIdx;
           updateCourseProgress();
           const cur = getCurrentTask();
           if (cur) window.VkatRenderers.renderStepDots(state.topics[state.currentTopicIndex]);
@@ -1076,6 +1087,8 @@
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || (window.location.hash ? window.location.hash.slice(1) : null);
       if (urlScreen && ['start', 'lesson', 'advanced', 'projects', 'pet', 'life', 'sandbox', 'typing', 'profiles', 'finish'].includes(urlScreen)) {
         showScreen(urlScreen);
+        // Экран урока сам не рисует задание: без этого прямая ссылка показывает пустой шаблон
+        if (urlScreen === 'lesson') renderTask();
       } else {
         showScreen('start');
       }

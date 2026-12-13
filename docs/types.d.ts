@@ -411,6 +411,7 @@ interface VkatStorageApi {
   save(patch: Partial<Pick<ProfileData, 'completed' | 'drafts' | 'position'>>): Promise<void>;
   saveDraftDebounced(taskId: string, code: string): void;
   flushSync(): void;
+  deleteDrafts(taskIds: string[]): void;
   checkLegacyData(): boolean;
   migrateLegacyToProfile(profileId: string, stages?: CourseStage[], topics?: CourseTopic[]): Promise<void>;
   exportProfile(id: string): Promise<ProfileExportBundle>;

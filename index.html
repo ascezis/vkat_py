@@ -1429,8 +1429,44 @@ def _analyze_ast(code_str, requirements_json):
 
 _checker_mod.analyze_ast = _analyze_ast
 
-def _match_output(actual, expected):
-    """Интеллектуальное сопоставление вывода программы с эталоном."""
+# True и False — не числа: True не равно 1.
+_NUMBER_TOKEN = _re.compile(r'[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?')
+
+
+def _number_token(token):
+    t = token.strip()
+    if not _NUMBER_TOKEN.fullmatch(t):
+        return None
+    if '.' in t or 'e' in t or 'E' in t:
+        return ('float', float(t))
+    return ('int', int(t))
+
+
+def _numbers_equal(a_tok, e_tok, strict):
+    """Целые равны только точно — арифметическая ошибка не прощается.
+    42.0 не равно 42 в строгом режиме; дробные сравниваются с допуском
+    на форматирование, а не на арифметику."""
+    a_kind = _number_token(a_tok)
+    e_kind = _number_token(e_tok)
+    if a_kind is None or e_kind is None:
+        return False
+    if a_kind[0] == 'int' and e_kind[0] == 'int':
+        return a_kind[1] == e_kind[1]
+    if a_kind[0] != e_kind[0]:
+        if strict:
+            return False
+        return float(a_kind[1]) == float(e_kind[1])
+    return _math.isclose(a_kind[1], e_kind[1], rel_tol=1e-9 if strict else 0.01, abs_tol=1e-9)
+
+
+def _match_output(actual, expected, strict=False):
+    """Сопоставление вывода программы с эталоном.
+
+    По умолчанию действуют обучательные смягчения (лишние пробелы, ё/е, знак
+    в конце строки, префикс «Ответ:», регистр, вид числа) — они возвращают
+    совет ученику. strict=True выключает их для заданий, где точность и есть
+    суть. Целые числа и True/False различаются в обоих режимах.
+    """
     if actual is None:
         actual = ""
     if expected is None:
@@ -1461,6 +1497,46 @@ def _match_output(actual, expected):
     def norm_yo(s):
         return s.replace('ё', 'е').replace('Ё', 'Е')
 
+    def same_text(a, e):
+        return a == e or (not strict and norm_yo(a) == norm_yo(e))
+
+    def literals_equal(a, e):
+        # Списки, словари и множества равны как значения: порядок ключей
+        # и вид кавычек в выводе не важен.
+        try:
+            a_val = _ast.literal_eval(a)
+            e_val = _ast.literal_eval(e)
+        except Exception:
+            return False
+        if isinstance(a_val, bool) or isinstance(e_val, bool):
+            return isinstance(a_val, bool) and isinstance(e_val, bool) and a_val == e_val
+        return a_val == e_val
+
+    def line_matches(a_l, e_l):
+        a_toks = a_l.split()
+        e_toks = e_l.split()
+        if not a_toks or len(a_toks) != len(e_toks):
+            return False
+        if strict:
+            # Текст и пробелы вокруг чисел должны совпасть дословно
+            if _NUMBER_TOKEN.sub('#', a_l) != _NUMBER_TOKEN.sub('#', e_l):
+                return False
+        elif literals_equal(a_l.strip(), e_l.strip()):
+            return True
+        if len(a_toks) == 1:
+            return _numbers_equal(a_toks[0], e_toks[0], strict)
+        return all(
+            same_text(at, et) or _numbers_equal(at, et, strict) or (not strict and literals_equal(at, et))
+            for at, et in zip(a_toks, e_toks)
+        )
+
+    if len(act_lines) == len(exp_lines):
+        if all(line_matches(a_l, e_l) for a_l, e_l in zip(act_lines, exp_lines)):
+            return [True, None]
+
+    if strict:
+        return [False, None]
+
     act_collapsed = '\n'.join([_re.sub(r'[ \t]+', ' ', l).strip() for l in act_lines])
     exp_collapsed = '\n'.join([_re.sub(r'[ \t]+', ' ', l).strip() for l in exp_lines])
     if act_collapsed == exp_collapsed or norm_yo(act_collapsed) == norm_yo(exp_collapsed):
@@ -1471,49 +1547,6 @@ def _match_output(actual, expected):
 
     if norm_yo(strip_punct(act_lines)) == norm_yo(strip_punct(exp_lines)):
         return [True, "Зачтено! Совет: точку в конце вывода ставить не обязательно."]
-
-    if len(act_lines) == len(exp_lines):
-        all_lines_match = True
-        for a_l, e_l in zip(act_lines, exp_lines):
-            a_clean = _re.sub(r'[ \t]+', ' ', a_l).strip()
-            e_clean = _re.sub(r'[ \t]+', ' ', e_l).strip()
-            if a_clean == e_clean or norm_yo(a_clean) == norm_yo(e_clean):
-                continue
-            try:
-                if _ast.literal_eval(a_clean) == _ast.literal_eval(e_clean):
-                    continue
-            except Exception:
-                pass
-            try:
-                if _math.isclose(float(a_clean), float(e_clean), rel_tol=0.01, abs_tol=0.01):
-                    continue
-            except Exception:
-                pass
-            a_toks = a_clean.split()
-            e_toks = e_clean.split()
-            if len(a_toks) == len(e_toks) and len(a_toks) > 1:
-                toks_ok = True
-                for at, et in zip(a_toks, e_toks):
-                    if at == et or norm_yo(at) == norm_yo(et):
-                        continue
-                    try:
-                        if _math.isclose(float(at), float(et), rel_tol=0.01, abs_tol=0.01):
-                            continue
-                    except Exception:
-                        pass
-                    try:
-                        if _ast.literal_eval(at) == _ast.literal_eval(et):
-                            continue
-                    except Exception:
-                        pass
-                    toks_ok = False
-                    break
-                if toks_ok:
-                    continue
-            all_lines_match = False
-            break
-        if all_lines_match:
-            return [True, None]
 
     if len(act_lines) == len(exp_lines) == 1:
         m = _re.match(r'^(?:[a-zA-Zа-яА-ЯёЁ_ ]+[:=]\s*)(.+)$', act_lines[0].strip())
@@ -1641,7 +1674,7 @@ def _exec_user_code(code_str, save_user_ns=False, max_iters=1000000, stdin=None)
 
 _checker_mod._exec_user_code = _exec_user_code
 
-def _run_task_tests(tests_json, user_code=None):
+def _run_task_tests(tests_json, user_code=None, strict=False):
     """Запускает тесты из JSON в namespace студента или перезапускает код на разных stdin."""
     import sys as _sys_
     import io as _io_
@@ -1746,7 +1779,7 @@ def _run_task_tests(tests_json, user_code=None):
                                         "actual": repr(ret_val), "hidden": is_hidden})
 
             if has_expected_stdout:
-                is_match, _ = _match_output(captured_stdout, expected_stdout)
+                is_match, _ = _match_output(captured_stdout, expected_stdout, strict)
                 if not is_match:
                     return _json.dumps({"passed": False, "type": "stdout_mismatch",
                                         "call": call_expr, "expected": expected_stdout,
@@ -1762,7 +1795,7 @@ def _run_task_tests(tests_json, user_code=None):
                     "stdin": test_stdin, "error": run_err, "hidden": is_hidden
                 })
             if has_expected_stdout:
-                is_match, _ = _match_output(captured_stdout, expected_stdout)
+                is_match, _ = _match_output(captured_stdout, expected_stdout, strict)
                 if not is_match:
                     return _json.dumps({
                         "passed": False, "type": "stdout_mismatch",
@@ -1784,11 +1817,11 @@ def _exec_user_code_proxy(code_str, save_user_ns=False, max_iters=1000000, stdin
     stdin_val = _json.loads(stdin_json) if stdin_json is not None else None
     _checker_mod._exec_user_code(code_str, save_user_ns, max_iters, stdin=stdin_val)
 
-def _run_task_tests_proxy(tests_json, user_code=None):
-    return _checker_mod._run_task_tests(tests_json, user_code=user_code)
+def _run_task_tests_proxy(tests_json, user_code=None, strict=False):
+    return _checker_mod._run_task_tests(tests_json, user_code=user_code, strict=bool(strict))
 
-def _match_output_proxy(actual_str, expected_str):
-    return _json.dumps(_checker_mod._match_output(actual_str, expected_str))
+def _match_output_proxy(actual_str, expected_str, strict=False):
+    return _json.dumps(_checker_mod._match_output(actual_str, expected_str, bool(strict)))
 </script>
 
 

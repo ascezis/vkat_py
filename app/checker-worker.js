@@ -162,7 +162,7 @@ function normalizeOutput(str) {
   /**
    * Резервное гибкое сопоставление вывода на JS (если рантайм Python недоступен)
    */
-  function fuzzyMatchOutputJS(actual, expected) {
+  function fuzzyMatchOutputJS(actual, expected, strict) {
     if (actual === expected) return { match: true, tip: null };
 
     const actStr = (actual || '').replace(/\r\n/g, '\n').trim();
@@ -174,6 +174,9 @@ function normalizeOutput(str) {
     const expLines = expStr.split('\n').map(l => l.trimEnd()).filter(Boolean);
 
     if (actLines.join('\n') === expLines.join('\n')) return { match: true, tip: null };
+
+    // strict — задание, где точность и есть суть: обучательные смягчения выключены
+    if (strict) return { match: false, tip: null };
 
     const normYo = s => s.replace(/ё/g, 'е').replace(/Ё/g, 'Е');
     const collapse = s => s.replace(/[ \t]+/g, ' ').trim();
@@ -195,7 +198,7 @@ function normalizeOutput(str) {
     if (actLines.length === expLines.length && actLines.length === 1) {
       const m = actLines[0].trim().match(/^(?:[a-zA-Zа-яА-ЯёЁ_ ]+[:=]\s*)(.+)$/);
       if (m) {
-        const subRes = fuzzyMatchOutputJS(m[1].trim(), expLines[0].trim());
+        const subRes = fuzzyMatchOutputJS(m[1].trim(), expLines[0].trim(), strict);
         if (subRes.match) {
           return {
             match: true,
@@ -336,13 +339,13 @@ async function checkSolution(userCode, task) {
       let isMatch = false;
       try {
         const matchResJson = await pyodide.runPythonAsync(
-          `_match_output_proxy(${JSON.stringify(stdout)}, ${JSON.stringify(task.expectedOutput)})`
+          `_match_output_proxy(${JSON.stringify(stdout)}, ${JSON.stringify(task.expectedOutput)}, strict=${task.strictOutput ? 'True' : 'False'})`
         );
         const [matched, tip] = JSON.parse(matchResJson);
         isMatch = matched;
         outputTip = tip;
       } catch (e) {
-        const jsRes = fuzzyMatchOutputJS(stdout, task.expectedOutput);
+        const jsRes = fuzzyMatchOutputJS(stdout, task.expectedOutput, !!task.strictOutput);
         isMatch = jsRes.match;
         outputTip = jsRes.tip;
       }
@@ -373,7 +376,7 @@ async function checkSolution(userCode, task) {
     if (Array.isArray(task.tests) && task.tests.length > 0) {
       const testsJson = JSON.stringify(task.tests);
       const testResultJson = await pyodide.runPythonAsync(
-        `_run_task_tests_proxy(${JSON.stringify(testsJson)}, user_code=${JSON.stringify(userCode)})`
+        `_run_task_tests_proxy(${JSON.stringify(testsJson)}, user_code=${JSON.stringify(userCode)}, strict=${task.strictOutput ? 'True' : 'False'})`
       );
       const testResult = JSON.parse(testResultJson);
 

@@ -23,6 +23,8 @@ window.COURSE_TOPICS.push({
       starterCode: '# Создай список heroes и выведи второй элемент\n',
       hint: 'heroes = ["Маг", "Воин", "Лучник"]\nprint(heroes[1])',
       expectedOutput: "Воин",
+      // Вывод сравнивается точно: регистр важен
+      strictOutput: true,
       astRequirements: {},
       improveTip: "Помни: первый элемент в Python всегда идёт под индексом [0], а не [1].",
       successMessage: "Список создан и доступ по индексу выполнен!"

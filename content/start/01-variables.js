@@ -83,6 +83,8 @@ window.COURSE_TOPICS.push({
       starterCode: 'price_str = "120"\n# Преврати price_str в число, прибавь 30 и выведи результат\n',
       hint: 'price = int(price_str) + 30, а затем print(price)',
       expectedOutput: "150",
+      // Вид числа важен: задание учит int(), сумма должна быть целой
+      strictOutput: true,
       astRequirements: {},
       improveTip: "Явное преобразование типов — отличный навык, оно спасает от частых ошибок при чтении данных от пользователя.",
       successMessage: "Типы данных успешно преобразованы!"
@@ -104,6 +106,8 @@ window.COURSE_TOPICS.push({
       starterCode: '# Считай имя через input() и выведи приветствие\n',
       hint: 'name = input()\nprint(f"Привет, {name}!")',
       stdin: "Алекс",
+      // Восклицательный знак — часть формата приветствия
+      strictOutput: true,
       tests: [
         { stdin: "Алекс", stdout: "Привет, Алекс!" },
         { stdin: "Мария", stdout: "Привет, Мария!" },

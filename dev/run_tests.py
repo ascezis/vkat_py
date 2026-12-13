@@ -85,7 +85,7 @@ def check_solution(user_code, task, stdin=None):
         return {"passed": False, "title": "RuntimeError", "sub": runtime_err}
 
     if "expectedOutput" in task:
-        matched, _tip = _match_output(out, task["expectedOutput"])
+        matched, _tip = _match_output(out, task["expectedOutput"], bool(task.get("strictOutput")))
         if not matched and task.get("lenientOutput") and out.strip():
             # Мягкий режим: любой непустой вывод зачитывается (зеркало checker).
             matched = True
@@ -95,7 +95,8 @@ def check_solution(user_code, task, stdin=None):
             return {"passed": False, "title": "OutputMismatch", "sub": f"Expected: {norm_exp}, got: {norm_out}"}
 
     if task.get("tests"):
-        test_res = json.loads(_run_task_tests(json.dumps(task["tests"]), user_code=user_code))
+        test_res = json.loads(_run_task_tests(json.dumps(task["tests"]), user_code=user_code,
+                                              strict=bool(task.get("strictOutput"))))
         if not test_res.get("passed"):
             return {"passed": False, "title": "TestFailed", "sub": str(test_res)}
 

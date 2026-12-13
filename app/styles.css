@@ -5174,11 +5174,18 @@ body {
   /* подпись «этап · тема» слева дублирует хлебные крошки сверху */
   #lesson-topic { display: none; }
 
+  /* правая группа шапки не должна раздвигать страницу: крошки сжимаются с «…» */
+  .topbar-right {
+    max-width: 100%;
+  }
+
   .breadcrumb {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 }
 

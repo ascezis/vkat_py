@@ -1114,9 +1114,10 @@
     S.dom.btnSubmit.textContent = 'Проверяем...';
 
     try {
-      // Композиция: принятый код предыдущих шагов + текущий черновик
+      // Код проверки — композиция: принятый код предыдущих шагов + текущий черновик
       const accepted = acceptedCodeBefore(S.currentStepIndex);
-      const code = accepted ? accepted + '\n\n' + S.dom.editor.value : S.dom.editor.value;
+      const ownCode = S.dom.editor.value;
+      const code = accepted ? accepted + '\n\n' + ownCode : ownCode;
       const result = await window.CodeChecker.checkSolution(code, buildCheckTask(step));
 
       if (window.VkatConnect) {
@@ -1135,7 +1136,9 @@
       }
 
       if (result.passed) {
-        onStepPassed(step, code, result);
+        // Принятым сохраняется только код этого шага. Склейка задваивала бы ранние шаги,
+        // и после их переделки поздние шаги продолжали бы работать со старой версией.
+        onStepPassed(step, ownCode, result);
       } else {
         S.dom.editorStatus.textContent = 'Есть ошибки';
         S.dom.editorStatus.className = 'editor-status err';
@@ -1153,6 +1156,8 @@
       S.isChecking = false;
       S.dom.btnSubmit.disabled = false;
       S.dom.btnSubmit.textContent = 'Проверить';
+      // Доступность «Испытать на поле» зависит от числа сданных шагов
+      updateLiveButton();
     }
   }
 
@@ -1254,6 +1259,7 @@
    * Принятый код шагов до stepIndex (сплит-композиция): функции шагов строятся
    * друг на друге, поэтому проверка шага N исполняет принятые шаги 1..N-1 +
    * текущий черновик. Тесты шага N вызывают только функцию шага N.
+   * В drafts каждый «<id>::accepted» хранит код только своего шага.
    */
   function acceptedCodeBefore(stepIndex) {
     const drafts = (window.VkatApp && window.VkatApp.state.codeDrafts) || {};

@@ -439,8 +439,10 @@
     S.dom.btnSubmit.textContent = 'Проверяем...';
 
     try {
+      // Код проверки — композиция: принятый код предыдущих шагов + текущий черновик
       const accepted = acceptedCodeBefore(S.currentStepIndex);
-      const code = accepted ? accepted + '\n\n' + S.dom.editor.value : S.dom.editor.value;
+      const ownCode = S.dom.editor.value;
+      const code = accepted ? accepted + '\n\n' + ownCode : ownCode;
       const result = await window.CodeChecker.checkSolution(code, buildCheckTask(step));
 
       if (window.VkatConnect) {
@@ -459,7 +461,9 @@
       }
 
       if (result.passed) {
-        onStepPassed(step, code, result);
+        // Принятым сохраняется только код этого шага. Склейка задваивала бы ранние шаги,
+        // и после их переделки поздние шаги продолжали бы работать со старой версией.
+        onStepPassed(step, ownCode, result);
       } else {
         S.dom.editorStatus.textContent = 'Есть ошибки';
         S.dom.editorStatus.className = 'editor-status err';

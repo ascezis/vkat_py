@@ -218,7 +218,8 @@ window.COURSE_TOPICS.push({
         { call: 'clean_name("  аНЯ  ")', returns: "Аня" },
         { call: 'clean_name("борис")', returns: "Борис" },
         { call: 'clean_name("ВЕРА")', returns: "Вера", hidden: true },
-        { call: 'clean_name("")', returns: "", hidden: true }
+        { call: 'clean_name("")', returns: "", hidden: true },
+        { call: 'clean_name("  аННА ПЕТРОВА ")', returns: "Анна петрова", hidden: true }
       ],
       shortHint: {
         text: "Сначала убери пробелы по краям. Потом примени метод, который делает заглавным первый символ и понижает регистр остальных.",
@@ -559,7 +560,8 @@ window.COURSE_TOPICS.push({
         { call: 'is_anagram("Лес", "сел")', returns: true },
         { call: 'is_anagram("кот", "ток")', returns: true },
         { call: 'is_anagram("кот", "кит")', returns: false },
-        { call: 'is_anagram("а", "аа")', returns: false, hidden: true }
+        { call: 'is_anagram("а", "аа")', returns: false, hidden: true },
+        { call: 'is_anagram("Лес", "СЕЛ")', returns: true, hidden: true }
       ],
       shortHint: {
         text: "Приведи оба слова к нижнему регистру и расположи буквы каждого по одному правилу.",

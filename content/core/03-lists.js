@@ -443,7 +443,8 @@ window.COURSE_TOPICS.push({
       tests: [
         { call: 'str(desc_and_sum("3 1 2"))', returns: "([3, 2, 1], 6)" },
         { call: 'str(desc_and_sum("10"))', returns: "([10], 10)" },
-        { call: 'str(desc_and_sum("5 5 -1"))', returns: "([5, 5, -1], 9)", hidden: true }
+        { call: 'str(desc_and_sum("5 5 -1"))', returns: "([5, 5, -1], 9)", hidden: true },
+        { call: 'str(desc_and_sum("  8   2 "))', returns: "([8, 2], 10)", hidden: true }
       ],
       shortHint: {
         text: "После split части всё ещё строки. Преобразуй каждую часть до сортировки и подсчёта суммы.",

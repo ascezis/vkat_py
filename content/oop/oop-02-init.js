@@ -268,6 +268,16 @@ window.COURSE_TOPICS.push({
           "call": "Hero(100).health",
           "returns": 100,
           "hidden": true
+        },
+        {
+          "call": "Hero(-1).health",
+          "returns": 0,
+          "hidden": true
+        },
+        {
+          "call": "Hero(101).health",
+          "returns": 100,
+          "hidden": true
         }
       ],
       "hints": [

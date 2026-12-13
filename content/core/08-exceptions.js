@@ -539,7 +539,8 @@ window.COURSE_TOPICS.push({
         { call: 'str(average_of_valid("a, b"))', returns: "None" },
         { call: 'str(average_of_valid(""))', returns: "None" },
         { call: 'average_of_valid("10")', returns: 10, hidden: true },
-        { call: 'average_of_valid("1,2,x,y,3")', returns: 2, hidden: true }
+        { call: 'average_of_valid("1,2,x,y,3")', returns: 2, hidden: true },
+        { call: 'average_of_valid("1, 2")', returns: 1.5, hidden: true }
       ],
       shortHint: {
         text: "Сначала собери только успешно преобразованные части. Затем проверь, что есть числа для среднего.",

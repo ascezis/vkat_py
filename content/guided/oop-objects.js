@@ -99,6 +99,11 @@ window.COURSE_TOPICS.push({
             1
           ],
           "hidden": true
+        },
+        {
+          "call": "(lambda cart: (cart.add('x', 1), cart.add('y', 2), cart.total())[-1])(Cart('Вика'))",
+          "returns": 3,
+          "hidden": true
         }
       ]
     },

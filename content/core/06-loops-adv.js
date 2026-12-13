@@ -357,7 +357,8 @@ window.COURSE_TOPICS.push({
         { call: "is_prime(9)", returns: false },
         { call: "is_prime(15)", returns: false },
         { call: "is_prime(1)", returns: false, hidden: true },
-        { call: "is_prime(25)", returns: false, hidden: true }
+        { call: "is_prime(25)", returns: false, hidden: true },
+        { call: "is_prime(4)", returns: false, hidden: true }
       ],
       shortHint: {
         text: "Посмотри, сколько делителей проверено в момент первого return True. Успехом должен закончиться весь перебор.",

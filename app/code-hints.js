@@ -28,6 +28,12 @@
   let closeTimer = null;
   let isListeningGlobal = false;
 
+  // Класс обёртки, в которую renderers.js (renderCodeExample) кладёт код примера.
+  // Разметчик обходит детей обёртки, а не прямых потомков .theory-block-code.
+  const EXAMPLE_WRAPPER_CLASS = 'example-code';
+  // Обёртка панели вывода программы: вывод — не код, подсказками не размечается.
+  const OUTPUT_WRAPPER_CLASS = 'example-output';
+
   /**
    * Регистрация секций справочника и построение индексов триггеров
    */
@@ -487,8 +493,20 @@
         block.dataset.hintsAttached = 'true';
       }
 
-      // Собираем прямые дочерние узлы в массив (так как будем модифицировать DOM)
-      const childNodes = Array.from(block.childNodes);
+      // Собираем узлы с кодом в массив (так как будем модифицировать DOM).
+      // Обёрнутый код размечаем по детям обёртки, остальное — как раньше, напрямую.
+      const childNodes = [];
+      Array.from(block.childNodes).forEach((child) => {
+        const node = /** @type {HTMLElement} */ (child);
+        if (node.nodeType === 1 && node.classList.contains(OUTPUT_WRAPPER_CLASS)) {
+          return;
+        }
+        if (node.nodeType === 1 && node.classList.contains(EXAMPLE_WRAPPER_CLASS)) {
+          Array.from(node.childNodes).forEach((inner) => childNodes.push(inner));
+        } else {
+          childNodes.push(node);
+        }
+      });
 
       for (let i = 0; i < childNodes.length; i++) {
         const node = childNodes[i];
@@ -509,6 +527,9 @@
 
         const text = (node.textContent || '').trim();
         if (!text) continue;
+
+        // Токен вставляется в реального родителя узла: у обёрнутого кода это .example-code
+        const parent = node.parentNode || block;
 
         // Проверяем, предшествует ли этому узлу точка (метод или атрибут)
         let isPrecededByDot = false;
@@ -540,13 +561,13 @@
             wrapper.setAttribute('tabindex', '0');
             wrapper.setAttribute('role', 'button');
 
-            if (prevDotNode && prevDotNode.parentNode === block) {
+            if (prevDotNode && prevDotNode.parentNode === parent) {
               // Оборачиваем вместе с предшествующей точкой: <span class="hint-token">.get</span>
-              block.insertBefore(wrapper, prevDotNode);
+              parent.insertBefore(wrapper, prevDotNode);
               wrapper.appendChild(prevDotNode);
               wrapper.appendChild(node);
             } else {
-              block.insertBefore(wrapper, node);
+              parent.insertBefore(wrapper, node);
               wrapper.appendChild(node);
             }
 
@@ -564,7 +585,7 @@
             wrapper.setAttribute('tabindex', '0');
             wrapper.setAttribute('role', 'button');
 
-            block.insertBefore(wrapper, node);
+            parent.insertBefore(wrapper, node);
             wrapper.appendChild(node);
 
             bindTokenEvents(wrapper, card);

@@ -708,6 +708,92 @@ check('CodeHints.lookup: пустое и неизвестное имя возв�
   });
   check('CodeHints.find согласован с lookup() на смешанном примере', consistent);
 }
+{
+  // Поведенческий тест attach(): код примера лежит в обёртке .example-code
+  // (renderCodeExample в renderers.js). Если разметчик пройдёт мимо обёртки,
+  // подсказки молча пропадут со всех страниц теории (регрессия v3.11.0).
+  // В валидаторе нет DOM, поэтому дерево собирается на минимальной заглушке.
+  class FakeNode {
+    constructor(nodeType, text) {
+      this.nodeType = nodeType;
+      this.childNodes = [];
+      this.parentNode = null;
+      this.dataset = {};
+      this.className = '';
+      this.attrs = {};
+      this.text = text || '';
+    }
+    get classList() {
+      const cls = this.className.split(/\s+/);
+      return { contains: (name) => cls.includes(name) };
+    }
+    get textContent() {
+      return this.nodeType === 3 ? this.text : this.childNodes.map((c) => c.textContent).join('');
+    }
+    get previousSibling() {
+      const sibs = this.parentNode ? this.parentNode.childNodes : [];
+      return sibs[sibs.indexOf(this) - 1] || null;
+    }
+    appendChild(node) {
+      if (node.parentNode) node.parentNode.childNodes.splice(node.parentNode.childNodes.indexOf(node), 1);
+      node.parentNode = this;
+      this.childNodes.push(node);
+      return node;
+    }
+    insertBefore(node, ref) {
+      if (node.parentNode) node.parentNode.childNodes.splice(node.parentNode.childNodes.indexOf(node), 1);
+      node.parentNode = this;
+      this.childNodes.splice(ref ? this.childNodes.indexOf(ref) : this.childNodes.length, 0, node);
+      return node;
+    }
+    setAttribute(name, value) { this.attrs[name] = value; }
+    addEventListener() {}
+  }
+  const fakeEl = (className, children) => {
+    const node = new FakeNode(1);
+    node.className = className;
+    (children || []).forEach((child) => node.appendChild(typeof child === 'string' ? new FakeNode(3, child) : child));
+    return node;
+  };
+  const tokensOf = (node) => {
+    const found = [];
+    const walk = (n) => n.childNodes.forEach((c) => {
+      if (c.nodeType === 1) {
+        if (c.classList.contains('hint-token')) found.push(c);
+        walk(c);
+      }
+    });
+    walk(node);
+    return found;
+  };
+  context.document.createElement = () => new FakeNode(1);
+
+  // Новая разметка: код внутри .example-code, вывод программы — в .example-output
+  const wrapped = fakeEl('theory-block-code', [
+    fakeEl('example-code', [fakeEl('hl-kw', ['print']), '(', fakeEl('hl-str', ['"range"']), ')']),
+    fakeEl('example-output', ['range'])
+  ]);
+  // Прежняя разметка (без обёртки) должна размечаться по-прежнему
+  const bare = fakeEl('theory-block-code', [fakeEl('hl-kw', ['for']), ' i in ', fakeEl('hl-fn', ['range']), '(5):']);
+  const hintsRoot = fakeEl('theory-content', [wrapped, bare]);
+  hintsRoot.matches = () => false;
+  hintsRoot.querySelectorAll = (sel) => (sel === '.theory-block-code' ? [wrapped, bare] : []);
+
+  codeHints.attach(hintsRoot);
+  const printCard = codeHints.lookup('print', false);
+  const rangeCard = codeHints.lookup('range', false);
+  const wrappedTokens = tokensOf(wrapped).map((t) => [t.textContent, t.attrs['data-hint'], t.parentNode.className]);
+  const bareTokens = tokensOf(bare).map((t) => [t.textContent, t.attrs['data-hint']]);
+
+  check('CodeHints.attach: токены размечаются внутри обёртки .example-code (разметка теории с v3.11.0)',
+    Boolean(printCard) && wrappedTokens.length === 1 &&
+    wrappedTokens[0][0] === 'print' && wrappedTokens[0][1] === printCard.id && wrappedTokens[0][2] === 'example-code');
+  check('CodeHints.attach: строка и вывод программы не размечаются',
+    tokensOf(wrapped.childNodes[1]).length === 0 && !wrappedTokens.some((t) => t[0].includes('range')));
+  check('CodeHints.attach: блок без обёртки размечается как раньше',
+    Boolean(rangeCard) && bareTokens.length === 2 &&
+    bareTokens[0][0] === 'for' && bareTokens[1][0] === 'range' && bareTokens[1][1] === rangeCard.id);
+}
 
 console.log('\n=== Валидация тестового покрытия COURSE_SELFTEST ===');
 const selftestDir = path.join(__dirname, 'selftest');

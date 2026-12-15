@@ -209,6 +209,33 @@
     </div>
   </div>
 
+  <!-- Модальное окно: предупреждение о переполнении локального хранилища -->
+  <div id="modal-storage-quota" class="info-modal-backdrop" role="alertdialog" aria-modal="true"
+    aria-labelledby="modal-storage-quota-title" style="display: none;">
+    <div class="info-modal-card">
+      <div class="info-modal-header">
+        <div id="modal-storage-quota-title" class="info-modal-title">Хранилище браузера переполнено</div>
+        <button type="button" id="btn-close-storage-quota-x" class="modal-close-icon"
+          aria-label="Закрыть предупреждение" title="Закрыть">✕</button>
+      </div>
+      <div class="info-modal-body">
+        <div class="help-item">
+          <p id="modal-storage-quota-message">Браузер больше не сохраняет новые черновики и прогресс: закончилось место
+            в локальном хранилище (~5 МБ на сайт).</p>
+        </div>
+        <div class="help-item">
+          <div class="help-item-title">Что сделать, чтобы не потерять решения</div>
+          <p>Открой экран профилей, скачай нужный профиль кнопкой экспорта <b>↓</b> (файл <code>.json</code>) и удали
+            лишние старые профили.</p>
+        </div>
+      </div>
+      <div class="info-modal-footer quota-modal-footer">
+        <button type="button" id="btn-storage-quota-profiles" class="btn-ghost">К профилям</button>
+        <button type="button" id="btn-close-storage-quota-ok" class="btn-start">Понятно</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ЭКРАН 1: СТАРТОВЫЙ -->
   <div id="screen-start" class="screen">
     <canvas id="start-grid-canvas" class="start-grid-canvas"></canvas>

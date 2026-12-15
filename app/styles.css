@@ -2618,6 +2618,11 @@ body {
   justify-content: flex-end;
 }
 
+.quota-modal-footer {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .version-label {
   cursor: pointer;
   user-select: none;

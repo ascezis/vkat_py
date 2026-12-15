@@ -13,6 +13,7 @@
 | Чекер, воркер, Python-бутстрап | `node dev/test_checker_core.js`, `node dev/test_worker_queue.js`, `node dev/test_friendly_errors.js`, `python -X utf8 dev/test_match_output.py`, `python -X utf8 dev/test_raises.py`, `python -X utf8 dev/test_blocked_imports.py` |
 | Предсказание вывода | `node dev/test_predict_output.js` |
 | Редактор и доступность | `node dev/test_editor_indent.js`, `node dev/test_input_labels.js`, `node dev/test_h4_accessibility.js` |
+| Диалоги уведомления и подтверждения | `node dev/test_no_native_dialogs.js` |
 | Профили, финал этапа и телеметрия | `node dev/test_old_profile.js`, `node dev/test_stage_finish.js`, `node dev/test_connect_outbox.js` |
 | Шпаргалка | `node dev/test_cheatsheet.js` |
 

@@ -3,7 +3,7 @@
  * Сопоставляет технический traceback или SyntaxError с понятными объяснениями для ученика.
  */
 
-(function (window) {
+(function (root) {
   'use strict';
 
   const RULES = [
@@ -18,6 +18,10 @@
     {
       test: (msg) => /was never closed/i.test(msg) || /unmatched/i.test(msg) || /unterminated string literal/i.test(msg) || /EOL while scanning string literal/i.test(msg),
       explain: () => 'Не хватает или лишняя скобка или кавычка. Проверь, что каждая открывающая скобка и кавычка закрыта.'
+    },
+    {
+      test: (msg) => /UnboundLocalError:/i.test(msg),
+      explain: () => 'Функция читает локальную переменную до того, как ей присвоено значение. Проверь порядок строк и ветки if: присваивание внутри функции может скрыть одноимённую переменную снаружи.'
     },
     {
       test: (msg) => /name '([^']+)' is not defined/i.test(msg),
@@ -36,6 +40,22 @@
       explain: () => 'Функции передано больше аргументов, чем параметров в def.'
     },
     {
+      test: (msg) => /TypeError: .*(?:got an unexpected keyword argument|is an invalid keyword argument)/i.test(msg),
+      explain: () => 'У функции нет такого именованного параметра. Сверь имена перед знаком = в вызове с параметрами в def.'
+    },
+    {
+      test: (msg) => /TypeError: .*object is not callable/i.test(msg),
+      explain: () => 'Круглые скобки вызывают функцию, но перед ними оказалось значение, которое нельзя вызвать. Проверь, не присвоил ли ты число, строку или список переменной с именем функции.'
+    },
+    {
+      test: (msg) => /TypeError: .*object is not subscriptable/i.test(msg),
+      explain: () => 'Квадратные скобки обращаются к элементу по индексу или ключу. Проверь тип значения перед скобками: например, у целого числа нет элементов.'
+    },
+    {
+      test: (msg) => /TypeError: ['"](?:str|tuple)['"] object does not support item assignment/i.test(msg),
+      explain: () => 'Элементы строки или кортежа нельзя заменить по индексу. Собери новую строку или новый кортеж с нужным значением.'
+    },
+    {
       test: (msg) => /TypeError/i.test(msg) && /unsupported operand type.*NoneType/i.test(msg),
       explain: () => 'Один из операндов равен None. Скорее всего, функция печатает результат через print, а нужно вернуть его через return.'
     },
@@ -44,8 +64,24 @@
       explain: () => 'Строку и число нельзя сложить через +. Преврати число в строку через str(x) или перечисли значения через запятую в print.'
     },
     {
+      test: (msg) => /TypeError: (?:can only concatenate list \(not ['"]int['"]\) to list|unsupported operand type\(s\) for \+: (?:'list' and 'int'|'int' and 'list'))/i.test(msg),
+      explain: () => 'Через + список соединяется с другим списком. Чтобы добавить одно число в конец, используй append().'
+    },
+    {
+      test: (msg) => /RecursionError:/i.test(msg),
+      explain: () => 'Слишком много вложенных вызовов функции. Если функция вызывает себя, проверь условие остановки и меняется ли аргумент так, чтобы до этого условия дойти.'
+    },
+    {
+      test: (msg) => /ModuleNotFoundError:/i.test(msg),
+      explain: () => 'Python не нашёл модуль. Проверь имя в import и доступен ли этот модуль в текущей среде.'
+    },
+    {
       test: (msg) => /ZeroDivisionError/i.test(msg),
       explain: () => 'Деление на ноль. Добавь проверку делителя перед делением.'
+    },
+    {
+      test: (msg) => /IndexError: list assignment index out of range/i.test(msg),
+      explain: () => 'Присваивание по индексу заменяет существующий элемент списка. Чтобы добавить новый элемент в конец, используй append().'
     },
     {
       test: (msg) => /IndexError: (list|string|tuple) index out of range/i.test(msg),
@@ -79,9 +115,9 @@
     return null;
   }
 
-  window.FriendlyErrors = {
+  root.FriendlyErrors = {
     explain
   };
 
-  window.Vkat.define('errors', window.FriendlyErrors);
-})(window);
+  if (root.Vkat) root.Vkat.define('errors', root.FriendlyErrors);
+})(typeof window !== 'undefined' ? window : self);

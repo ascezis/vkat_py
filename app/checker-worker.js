@@ -29,6 +29,12 @@ try {
   importScripts('app/checker-core.js');
 }
 
+try {
+  importScripts('errors.js');
+} catch (e) {
+  importScripts('app/errors.js');
+}
+
 // Перехват fetch: отдаём пустой pyodide-lock.json, чтобы Pyodide не пытался
 // резолвить внешние пакеты. Встроенные base64-бинарники (wasm_binary.js /
 // stdlib_binary.js) в воркер не загружаются: они присваивают window.PYODIDE_*,

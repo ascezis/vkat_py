@@ -1640,16 +1640,8 @@
       }
       if (e.key === 'Tab') {
         e.preventDefault();
-        const ed = S.dom.editor;
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
-        let inserted = false;
-        try {
-          inserted = Boolean(document.execCommand && document.execCommand('insertText', false, '    '));
-        } catch (_) {}
-        if (!inserted) {
-          ed.value = ed.value.substring(0, start) + '    ' + ed.value.substring(end);
-          ed.selectionStart = ed.selectionEnd = start + 4;
+        if (window.CodeIntelliSense && typeof window.CodeIntelliSense.applyTabIndent === 'function') {
+          window.CodeIntelliSense.applyTabIndent(S.dom.editor, e.shiftKey);
         }
         onEditorChange();
       }

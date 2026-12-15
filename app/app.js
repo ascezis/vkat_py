@@ -649,6 +649,24 @@
     if (window.VkatConnect) window.VkatConnect.refreshLocation();
   }
 
+  const completedStagesNotified = new Set();
+
+  function findFirstUncompletedStep(stageId) {
+    const stageTopics = state.topics
+      .map((t, idx) => ({ topic: t, index: idx }))
+      .filter(item => item.topic.stageId === stageId);
+
+    for (const st of stageTopics) {
+      for (let k = 0; k < st.topic.items.length; k++) {
+        const item = st.topic.items[k];
+        if (!isOptional(item) && !state.completedTasks.has(item.id)) {
+          return { topicIndex: st.index, taskIndex: k };
+        }
+      }
+    }
+    return null;
+  }
+
   function nextTask() {
     const currentTopic = state.topics[state.currentTopicIndex];
     if (state.currentTaskIndex + 1 < currentTopic.items.length) {
@@ -663,6 +681,13 @@
           renderTask();
           return;
         }
+      }
+      const pending = findFirstUncompletedStep(currentTopic.stageId);
+      if (pending) {
+        state.currentTopicIndex = pending.topicIndex;
+        state.currentTaskIndex = pending.taskIndex;
+        renderTask();
+        return;
       }
       showFinishScreenForStage(currentTopic.stageId);
     }
@@ -683,22 +708,15 @@
 
     if (stageTopics.length === 0) return;
 
-    for (const st of stageTopics) {
-      for (let k = 0; k < st.topic.items.length; k++) {
-        const item = st.topic.items[k];
-        if (!isOptional(item) && !state.completedTasks.has(item.id)) {
-          state.currentTopicIndex = st.index;
-          state.currentTaskIndex = k;
-          showScreen('lesson');
-          renderTask();
-          return;
-        }
-      }
+    const pending = findFirstUncompletedStep(stageId);
+    if (pending) {
+      state.currentTopicIndex = pending.topicIndex;
+      state.currentTaskIndex = pending.taskIndex;
+    } else {
+      // Если все пройдены — на первый элемент этапа
+      state.currentTopicIndex = stageTopics[0].index;
+      state.currentTaskIndex = 0;
     }
-
-    // Если все пройдены — на первый элемент этапа
-    state.currentTopicIndex = stageTopics[0].index;
-    state.currentTaskIndex = 0;
     showScreen('lesson');
     renderTask();
   }
@@ -731,13 +749,17 @@
       }
     };
 
-    // Телеметрия CONNECT: этап завершён — полный снапшот vkat-connect/v1
-    if (window.VkatConnect) window.VkatConnect.trackStageComplete(stageId);
+    // Телеметрия CONNECT: этап завершён — отправляется один раз за реальное закрытие этапа
+    if (!findFirstUncompletedStep(stageId) && !completedStagesNotified.has(stageId)) {
+      completedStagesNotified.add(stageId);
+      if (window.VkatConnect) window.VkatConnect.trackStageComplete(stageId);
+    }
 
     showScreen('finish');
   }
 
   function restartStage(stageId) {
+    completedStagesNotified.delete(stageId);
     const stageTopics = state.topics.filter(t => t.stageId === stageId);
     const stageItemIds = [];
     stageTopics.forEach(topic => {
@@ -811,19 +833,8 @@
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
-        const val = ed.value;
-        let inserted = false;
-        try {
-          inserted = Boolean(document.execCommand && document.execCommand('insertText', false, '    '));
-        } catch (_) {
-          inserted = false;
-        }
-        if (!inserted) {
-          ed.value = val.substring(0, start) + '    ' + val.substring(end);
-          ed.selectionStart = ed.selectionEnd = start + 4;
-          ed.dispatchEvent(new Event('input', { bubbles: true }));
+        if (window.CodeIntelliSense && typeof window.CodeIntelliSense.applyTabIndent === 'function') {
+          window.CodeIntelliSense.applyTabIndent(ed, e.shiftKey);
         }
         if (dom.highlighter) {
           dom.highlighter.update();
@@ -962,6 +973,34 @@
 
     // Профили — события вынесены в profiles.js
     window.VkatProfiles.setupProfileEvents();
+
+    // Предупреждение о переполнении хранилища (vkat-storage-quota)
+    const quotaModal = document.getElementById('modal-storage-quota');
+    if (quotaModal) {
+      const quotaCloseX = document.getElementById('btn-close-storage-quota-x');
+      const quotaCloseOk = document.getElementById('btn-close-storage-quota-ok');
+      const quotaToProfiles = document.getElementById('btn-storage-quota-profiles');
+      const closeQuotaModal = () => { quotaModal.style.display = 'none'; };
+      if (quotaCloseX) quotaCloseX.addEventListener('click', closeQuotaModal);
+      if (quotaCloseOk) quotaCloseOk.addEventListener('click', closeQuotaModal);
+      if (quotaToProfiles) {
+        quotaToProfiles.addEventListener('click', () => {
+          closeQuotaModal();
+          switchProfile();
+        });
+      }
+      quotaModal.addEventListener('click', (e) => {
+        if (e.target === quotaModal) closeQuotaModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && quotaModal.style.display !== 'none') {
+          closeQuotaModal();
+        }
+      });
+      window.addEventListener('vkat-storage-quota', () => {
+        quotaModal.style.display = 'flex';
+      });
+    }
 
     // Защищённый сброс всех данных (удержание 4 секунды)
     if (dom.versionResetLabel) {

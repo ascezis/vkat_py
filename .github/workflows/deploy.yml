@@ -19,7 +19,7 @@ jobs:
     name: Deploy Web App
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry.outputs.page_url || steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -39,7 +39,21 @@ jobs:
         run: node dev/run_js_validation.js
 
       - name: Run Python Evaluation Tests
-        run: python dev/run_tests.py
+        run: python -X utf8 dev/run_tests.py
+
+      - name: Run Alife-System Tests
+        run: python -X utf8 dev/test_alife_system.py
+
+      - name: Run Tamagotchi (Pet) Tests
+        run: python -X utf8 dev/test_pet_system.py
+
+      - name: Type Check (checkJs, zero errors required)
+        run: npx -y -p typescript@5.5.4 tsc -p jsconfig.json --noEmit --pretty false
+
+      - name: Prepare Pages Artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/vkat-pages"
+          cp -R index.html app content assets "$RUNNER_TEMP/vkat-pages/"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -47,8 +61,18 @@ jobs:
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ runner.temp }}/vkat-pages
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait Before Retrying Pages
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+
+      - name: Retry GitHub Pages Deployment
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

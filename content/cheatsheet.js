@@ -71,18 +71,6 @@ window.CHEATSHEET_SECTIONS = [
         tags: ["input","ввод","читать","клавиатура","stdin","строка","prompt"]
       },
       {
-        id: "basics_division",
-        title: "Деление: /, //, %",
-        syntax: "a / b   a // b   a % b",
-        desc: "Обычное деление всегда даёт дробное число, // — целую часть от деления, % — остаток.",
-        code: "7 / 2     # 3.5\n6 / 2     # 3.0 (всё равно float!)\n7 // 2    # 3\n-7 // 2   # -4 (округление вниз)\n7 % 2     # 1\n10 % 5    # 0 (делится нацело)",
-        pitfall: "/ всегда возвращает float: 6 / 2 это 3.0, а не 3. Для целого результата нужен //. А // округляет вниз, поэтому -7 // 2 это -4. Деление на 0 — ZeroDivisionError.",
-        style: "Чётность проверяй как n % 2 == 0, делимость — n % k == 0. Вокруг операторов ставь пробелы: a // b.",
-        triggers: [],
-        topics: ["variables"],
-        tags: ["деление","division","остаток","mod","целочисленное","floor","//","%","ZeroDivisionError"]
-      },
-      {
         id: "basics_fstring",
         title: "f-строки",
         syntax: "f\"текст {выражение}\"   f\"{x:.2f}\"",
@@ -90,21 +78,9 @@ window.CHEATSHEET_SECTIONS = [
         code: "name = \"Аня\"\nscore = 90\nf\"{name}: {score + 10}\"   # \"Аня: 100\"\nf\"{3.14159:.2f}\"          # \"3.14\"\nf\"{{x}}\"                   # \"{x}\" (скобки как текст)",
         pitfall: "Без буквы f напечатается буквально {name}. Фигурные скобки как обычный текст удваиваются: {{ и }}. Внутри f-строки в двойных кавычках для ключей словаря бери одинарные: f\"{d['a']}\".",
         style: "f-строка читается лучше, чем конкатенация: f\"{name}: {score}\" вместо name + \": \" + str(score).",
-        triggers: [],
+        triggers: ["f"],
         topics: ["variables"],
         tags: ["f-строка","fstring","format","форматирование","подстановка","вывод","интерполяция"]
-      },
-      {
-        id: "basics_priority",
-        title: "Порядок и приоритет операций",
-        syntax: "** → * / // % → + - → сравнения → not → and → or",
-        desc: "Сначала степень, затем умножение и деление, затем сложение и вычитание. Скобки меняют порядок.",
-        code: "2 + 3 * 4              # 14\n(2 + 3) * 4            # 20\n2 ** 3 ** 2            # 512 (степень справа налево)\n-3 ** 2                # -9\n(-3) ** 2              # 9\n10 - 2 - 3             # 5 (слева направо)\n1 + 2 == 3 and 4 > 1   # True",
-        pitfall: "-3 ** 2 это -9, а не 9: степень сильнее унарного минуса. Если есть сомнения — ставь скобки.",
-        style: "Скобки ради читаемости — это нормально: (a + b) * c понятнее, чем заставлять читателя вспоминать приоритеты.",
-        triggers: [],
-        topics: ["variables"],
-        tags: ["приоритет","порядок","операции","precedence","скобки","степень","**","арифметика"]
       }
     ]
   },
@@ -221,30 +197,6 @@ window.CHEATSHEET_SECTIONS = [
     title: "Строки и срезы",
     items: [
       {
-        id: "str_index",
-        title: "Индексация строк",
-        syntax: "s[i]   s[-1]   len(s)",
-        desc: "Обращение к одному символу по номеру. Счёт с 0; отрицательные индексы считают с конца.",
-        code: "s = \"Python\"\ns[0]     # \"P\"\ns[5]     # \"n\"\ns[-1]    # \"n\" (последний)\ns[-2]    # \"o\"\nlen(s)   # 6",
-        pitfall: "Допустимы индексы от 0 до len(s) - 1: s[6] в строке из 6 символов — IndexError. Первый символ — s[0], а не s[1]. Индекс обязан быть целым: s[1.0] — TypeError.",
-        style: "Последний символ бери как s[-1], а не s[len(s) - 1].",
-        triggers: [],
-        topics: ["strings","l1_strings"],
-        tags: ["индекс","index","символ","char","len","длина","отрицательный","IndexError"]
-      },
-      {
-        id: "str_slice",
-        title: "Срезы строк",
-        syntax: "s[start:stop:step]",
-        desc: "Извлечение подстроки. Индексы с 0, правая граница не включается. Все параметры необязательны.",
-        code: "s = \"Python\"\ns[0:2]    # \"Py\"\ns[2:]     # \"thon\"\ns[-3:]    # \"hon\" (последние три)\ns[::2]    # \"Pto\" (каждый второй)\ns[::-1]   # \"nohtyP\" (разворот)",
-        pitfall: "Срезы никогда не бросают IndexError при выходе за пределы: s[100:200] вернёт пустую строку \"\" — ошибка пройдёт тихо. Правая граница не включается: s[0:2] — это два символа. Срез создаёт новую строку, исходная не меняется.",
-        style: "Не пиши s[0:len(s)] — достаточно s[:]. Разворот строки идиоматично записывается как s[::-1].",
-        triggers: [],
-        topics: ["strings","l1_strings"],
-        tags: ["срез","slice","шаг","step","разворот","подстрока","reverse","индекс"]
-      },
-      {
         id: "str_split",
         title: "Метод .split()",
         syntax: "s.split(sep=None)",
@@ -315,18 +267,6 @@ window.CHEATSHEET_SECTIONS = [
         triggers: [".lower",".upper",".capitalize"],
         topics: ["l1_strings"],
         tags: ["lower","upper","capitalize","регистр","заглавные","строчные","title","case"]
-      },
-      {
-        id: "str_immutable",
-        title: "Неизменяемость строк",
-        syntax: "s = s[:i] + \"X\" + s[i + 1:]",
-        desc: "Строку нельзя изменить «на месте». Любое «изменение» создаёт новую строку.",
-        code: "s = \"cat\"\n# s[0] = \"b\"       # TypeError: строку менять нельзя\ns = \"b\" + s[1:]     # \"bat\" — собрали новую\nlst = list(s)\nlst[0] = \"r\"\n\"\".join(lst)         # \"rat\"",
-        pitfall: "s[0] = \"X\" падает с TypeError: 'str' object does not support item assignment. Методы upper, replace, strip возвращают новую строку, а старая остаётся прежней.",
-        style: "Нужно много правок по символам — превращай строку в список через list(s), правь, затем склеивай обратно через \"\".join(lst).",
-        triggers: [],
-        topics: ["strings","l1_strings"],
-        tags: ["immutable","неизменяемость","неизменяемая","TypeError","присваивание","строка","изменить"]
       }
     ]
   },
@@ -355,8 +295,8 @@ window.CHEATSHEET_SECTIONS = [
         syntax: "t = (a, b, c)   t = (x,)   t = ()",
         desc: "Кортеж — упорядоченный набор, который нельзя изменить. Скобки не обязательны, важны запятые.",
         code: "t = (1, 2, 3)\na = (5)       # 5 — просто число в скобках\nb = (5,)      # (5,) — кортеж из одного элемента\nc = 5,        # (5,) — скобки не обязательны\nd = ()        # пустой кортеж\ntype(a)       # <class 'int'>\ntype(b)       # <class 'tuple'>",
-        pitfall: "Кортеж из одного элемента делает запятая, а не скобки: (5) — это обычное число 5. Забытая запятая — частая причина ошибки «object is not iterable».",
-        style: "Запятую в одноэлементном кортеже пиши вплотную: (x,). Кортеж — для данных фиксированного состава (координаты, дата, пара), список — для наборов переменной длины.",
+        pitfall: "Кортеж из одного элемента делает запятая, а не скобки: (5) — это обычное число 5. Кортеж неизменяем (t[0] = x — TypeError), поэтому его можно класть в ключ словаря. При распаковке a, b = t число переменных должно совпадать с длиной.",
+        style: "Запятую в одноэлементном кортеже пиши вплотную: (x,). Кортеж — для данных фиксированного состава (координаты, дата, пара); обмен значений: x, y = y, x.",
         triggers: ["tuple"],
         topics: ["l1_tuples"],
         tags: ["кортеж","tuple","одноэлементный","запятая","создать","()","один элемент"]
@@ -368,22 +308,10 @@ window.CHEATSHEET_SECTIONS = [
         desc: "append добавляет один элемент в конец списка, extend — все элементы из другого набора.",
         code: "lst = [1, 2]\nlst.append(3)        # [1, 2, 3]\nlst.append([4, 5])   # [1, 2, 3, [4, 5]] — один вложенный элемент\nlst.extend([6, 7])   # [1, 2, 3, [4, 5], 6, 7]\nlst.insert(0, 0)     # [0, 1, 2, 3, [4, 5], 6, 7]",
         pitfall: "append меняет список на месте и возвращает None: lst = lst.append(3) затрёт список значением None. Список, добавленный через append, становится одним вложенным элементом; нужно добавить по одному — используй extend.",
-        style: "Пустой список наполняй в цикле через append — это идиоматичный способ накопления результата.",
+        style: "Пустой список наполняй в цикле через append — это идиоматичный способ накопления результата. Склеивание + создаёт новый список, в цикле не используй.",
         triggers: [".append",".extend"],
         topics: ["lists-dicts","l1_lists"],
         tags: ["append","добавить","extend","insert","конец","список","None"]
-      },
-      {
-        id: "list_concat",
-        title: "Объединение списков: + и *",
-        syntax: "a + b   a * n   a += b",
-        desc: "Плюс склеивает два списка в новый, умножение на число повторяет содержимое.",
-        code: "a = [1, 2]\nb = [3]\nc = a + b        # [1, 2, 3] — новый список\na                # [1, 2] (не изменился)\n[0] * 3          # [0, 0, 0]\na += [9]         # a теперь [1, 2, 9]",
-        pitfall: "+ склеивает только одинаковые типы: [1, 2] + (3,) и [1] + 2 — это TypeError. Чтобы добавить число, оберни его в список: lst + [5]. Каждый + создаёт новый список, в цикле это медленно.",
-        style: "Для накопления в цикле используй lst.append(x), а не lst = lst + [x].",
-        triggers: [],
-        topics: ["lists-dicts","l1_lists"],
-        tags: ["плюс","склеить","объединить","concat","умножить","повторить","список","+"]
       },
       {
         id: "list_pop",
@@ -444,42 +372,6 @@ window.CHEATSHEET_SECTIONS = [
         triggers: [".copy"],
         topics: ["l1_lists"],
         tags: ["срез","slice","копия","copy","[:]","alias","ссылка","список","reverse"]
-      },
-      {
-        id: "tuple_unpack",
-        title: "Распаковка кортежей",
-        syntax: "a, b = tup   a, *rest = seq",
-        desc: "Раскладывает кортеж (или список) по отдельным переменным. Так же функция возвращает несколько значений.",
-        code: "point = (3, 4)\nx, y = point               # x = 3, y = 4\nname, age = (\"Аня\", 15)\nfirst, *rest = [1, 2, 3]   # first = 1, rest = [2, 3]\n\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlo, hi = min_max([4, 1, 9])   # lo = 1, hi = 9",
-        pitfall: "Число переменных слева должно совпадать с длиной справа: a, b = (1, 2, 3) — ValueError: too many values to unpack. Если значений меньше — ValueError: not enough values.",
-        style: "Ненужное значение называй _: _, y = point. Несколько результатов из функции возвращай кортежем: return a, b.",
-        triggers: [],
-        topics: ["l1_tuples"],
-        tags: ["распаковка","unpack","кортеж","tuple","return","несколько","присваивание","ValueError"]
-      },
-      {
-        id: "tuple_swap",
-        title: "Обмен значений: x, y = y, x",
-        syntax: "x, y = y, x",
-        desc: "Множественное присваивание меняет значения двух переменных местами без временной переменной.",
-        code: "x, y = 1, 2\nx, y = y, x\nprint(x, y)          # 2 1\n\na, b, c = 1, 2, 3\na, b, c = c, a, b    # a = 3, b = 1, c = 2",
-        pitfall: "Наивное x = y; y = x делает обе переменные равными старому y: первое значение потеряно. Кортежное присваивание безопасно, потому что правая часть вычисляется целиком до присваивания.",
-        style: "Не заводи tmp — в Python обмен делается одной строкой.",
-        triggers: [],
-        topics: ["l1_tuples"],
-        tags: ["обмен","swap","поменять","местами","присваивание","множественное","tuple","x, y"]
-      },
-      {
-        id: "tuple_immutable",
-        title: "Неизменяемость tuple",
-        syntax: "t[0] = x  # TypeError",
-        desc: "Кортеж нельзя изменить после создания, поэтому его можно использовать как ключ словаря и защитить данные от случайных правок.",
-        code: "t = (1, 2, 3)\n# t[0] = 9       # TypeError: кортеж менять нельзя\nt + (4,)         # (1, 2, 3, 4) — новый кортеж\ncoords = {(0, 0): \"старт\", (2, 3): \"финиш\"}\ncoords[(2, 3)]   # \"финиш\"\n# {[0, 0]: \"x\"}  # TypeError: список нельзя ключом",
-        pitfall: "t[0] = 9 — TypeError. Но «неизменяемость» неглубокая: если внутри кортежа лежит список, сам список менять можно: t = ([1], 2); t[0].append(5). Ключом словаря годится кортеж, но не список.",
-        style: "Кортеж сообщает читателю: «эти данные не меняются» — координаты, RGB-цвет, пара (имя, возраст).",
-        triggers: [],
-        topics: ["l1_tuples"],
-        tags: ["tuple","кортеж","неизменяемый","immutable","ключ","хешируемый","TypeError","защита"]
       }
     ]
   },
@@ -534,7 +426,7 @@ window.CHEATSHEET_SECTIONS = [
         code: "d = {\"a\": 1, \"b\": 2}\n\"a\" in d          # True\n\"z\" in d          # False\n\"z\" not in d      # True\n1 in d            # False — in ищет среди ключей, а не значений\n1 in d.values()   # True",
         pitfall: "in проверяет ключи, а не значения. Для значений нужен in d.values() — это уже линейный перебор. Проверка ключа в словаре мгновенная, а в списке — O(n).",
         style: "Пиши if key in d:, а не if key in d.keys(): — второй вариант работает, но избыточен.",
-        triggers: [],
+        triggers: ["in"],
         topics: ["l1_dicts"],
         tags: ["in","ключ","проверка","наличие","словарь","O(1)","membership","not in"]
       },
@@ -549,18 +441,6 @@ window.CHEATSHEET_SECTIONS = [
         triggers: ["set",".add"],
         topics: ["lists-dicts","l1_dicts"],
         tags: ["set","множество","уникальные","add","дубликаты","unique","in","remove"]
-      },
-      {
-        id: "nested_structures",
-        title: "Вложенные структуры",
-        syntax: "data[0][\"name\"]   d[\"key\"][i]",
-        desc: "Списки словарей и словари списков. Доступ — цепочкой индексов и ключей, слева направо.",
-        code: "users = [\n    {\"name\": \"Аня\", \"langs\": [\"py\", \"js\"]},\n    {\"name\": \"Боря\", \"langs\": [\"c\"]}\n]\nusers[0][\"name\"]          # \"Аня\"\nusers[0][\"langs\"][1]      # \"js\"\nusers[1][\"langs\"].append(\"go\")\n\ngroups = {\"a\": [1, 2], \"b\": [3]}\ngroups[\"a\"].append(9)     # {\"a\": [1, 2, 9], \"b\": [3]}\nfor u in users:\n    print(u[\"name\"], len(u[\"langs\"]))   # Аня 2, затем Боря 2",
-        pitfall: "Цепочка падает на первом неверном звене: IndexError для users[5], KeyError для users[0][\"age\"], TypeError, если по пути встретился None. Копия вложенных структур через [:] или .copy() поверхностная: внутренние объекты остаются общими.",
-        style: "Длинную цепочку разбей на шаги: user = users[0]; langs = user[\"langs\"]. Так проще читать и отлаживать.",
-        triggers: [],
-        topics: ["l1_nested_structures"],
-        tags: ["вложенные","nested","список словарей","словарь списков","доступ","data","json","глубокий"]
       }
     ]
   },
@@ -577,8 +457,8 @@ window.CHEATSHEET_SECTIONS = [
         syntax: "def name(param1, param2=default):",
         desc: "Описывает блок кода под именем. Параметры принимают значения при вызове, необязательным можно задать значение по умолчанию.",
         code: "def greet(name, greeting=\"Привет\"):\n    return f\"{greeting}, {name}!\"\n\ngreet(\"Аня\")                  # \"Привет, Аня!\"\ngreet(\"Аня\", \"Здравствуй\")    # \"Здравствуй, Аня!\"",
-        pitfall: "Определение функции её не запускает — нужен вызов со скобками: greet — это объект функции, greet() — вызов. Вызов до определения — NameError. Параметры по умолчанию идут после обязательных: def f(a=1, b) — SyntaxError. Не хватает аргументов — TypeError.",
-        style: "Имена функций — snake_case и глагол: calc_total, is_even. Две пустые строки вокруг def на верхнем уровне, отступ 4 пробела.",
+        pitfall: "Определение функции её не запускает — нужен вызов со скобками: greet — это объект функции, greet() — вызов. Вызов до определения — NameError. Параметры по умолчанию идут после обязательных: def f(a=1, b) — SyntaxError. Не используй изменяемые значения по умолчанию (def f(x=[]):) — бери None. Позиционные аргументы идут перед именованными.",
+        style: "Имена функций — snake_case и глагол: calc_total, is_even. Две пустые строки вокруг def на верхнем уровне, отступ 4 пробела. Неочевидные флаги передавай по имени: f(items, reverse=True).",
         triggers: ["def"],
         topics: ["functions","l1_functions"],
         tags: ["def","функция","function","параметр","аргумент","определение","вызов","default"]
@@ -596,18 +476,6 @@ window.CHEATSHEET_SECTIONS = [
         tags: ["return","print","результат","None","вернуть","возврат","функция","TypeError"]
       },
       {
-        id: "func_args",
-        title: "Позиционные и именованные аргументы",
-        syntax: "f(10, 5)   f(10, step=2)",
-        desc: "Аргументы передаются по порядку или по имени. Именованные удобны для необязательных параметров.",
-        code: "def count(start, stop, step=1):\n    return list(range(start, stop, step))\n\ncount(0, 6)              # [0, 1, 2, 3, 4, 5]\ncount(0, 6, 2)           # [0, 2, 4]\ncount(0, 6, step=3)      # [0, 3]\ncount(stop=4, start=1)   # [1, 2, 3]",
-        pitfall: "Позиционные аргументы идут перед именованными: count(step=2, 0, 6) — SyntaxError. Один параметр нельзя передать дважды: count(0, 6, start=1) — TypeError. Порядок позиционных важен: count(6, 0) вернёт пустой список.",
-        style: "Неочевидные параметры передавай по имени: f(items, reverse=True), а не f(items, True). Знак = в вызове и в умолчаниях пиши без пробелов: step=2.",
-        triggers: [],
-        topics: ["l1_functions"],
-        tags: ["аргументы","arguments","позиционные","именованные","keyword","параметры","вызов","kwargs"]
-      },
-      {
         id: "func_scope",
         title: "Области видимости: local и global",
         syntax: "global name",
@@ -618,18 +486,6 @@ window.CHEATSHEET_SECTIONS = [
         triggers: ["global"],
         topics: ["l1_functions"],
         tags: ["global","scope","область видимости","локальная","глобальная","LEGB","UnboundLocalError","переменная"]
-      },
-      {
-        id: "func_mutable_default",
-        title: "Ловушка: изменяемое значение по умолчанию",
-        syntax: "def f(x, lst=None):",
-        desc: "Значение по умолчанию создаётся один раз при определении функции. Для списка или словаря это значит общее состояние между вызовами.",
-        code: "def add(x, lst=[]):        # плохо!\n    lst.append(x)\n    return lst\n\nadd(1)   # [1]\nadd(2)   # [1, 2] — список запомнился!\n\ndef add_ok(x, lst=None):   # правильно\n    if lst is None:\n        lst = []\n    lst.append(x)\n    return lst\n\nadd_ok(1)   # [1]\nadd_ok(2)   # [2]",
-        pitfall: "Изменяемый список или словарь в параметре по умолчанию живёт между вызовами и копит данные. Безопасны только неизменяемые значения по умолчанию: числа, строки, None, кортежи.",
-        style: "Для изменяемых умолчаний бери None и создавай объект внутри функции. None сравнивай через is None, а не == None.",
-        triggers: [],
-        topics: ["l1_functions"],
-        tags: ["default","по умолчанию","mutable","изменяемый","список","ловушка","None","параметр"]
       },
       {
         id: "func_builtins",
@@ -792,6 +648,144 @@ window.CHEATSHEET_SECTIONS = [
         triggers: ["ZeroDivisionError"],
         topics: ["l1_exceptions"],
         tags: ["ZeroDivisionError","деление","ноль","zero","division","modulo","остаток","ошибка"]
+      }
+    ]
+  },
+  /* ================================================================== */
+  /* 9. КЛАССЫ И ОБЪЕКТЫ
+  /* ================================================================== */
+  {
+    id: "oop",
+    title: "Классы и объекты",
+    items: [
+      {
+        id: "oop_class",
+        title: "Определение класса: class",
+        syntax: "class ClassName:",
+        desc: "Класс — это чертёж для создания объектов. У каждого объекта есть свои данные (атрибуты) и действия (методы).",
+        code: "class Hero:\n    def __init__(self, name):\n        self.name = name\n\nhero = Hero(\"Арон\")\nprint(hero.name)",
+        pitfall: "Не путай класс Hero и объект hero = Hero(\"Арон\"): Hero без скобок — это сам чертёж, а не конкретный герой.",
+        style: "Имена классов пиши в PascalCase: Hero, BankAccount, OrderItem.",
+        triggers: ["class"],
+        topics: ["oop_intro","oop_class_objects"],
+        tags: ["class","класс","объект","экземпляр","ооп","чертёж"]
+      },
+      {
+        id: "oop_init",
+        title: "Конструктор __init__",
+        syntax: "def __init__(self, ...):",
+        desc: "Вызывается автоматически при создании объекта Hero(...) и задаёт его начальные атрибуты.",
+        code: "class Hero:\n    def __init__(self, name, health=100):\n        self.name = name\n        self.health = health\n        self.items = []\n\na = Hero(\"Арон\")",
+        pitfall: "Два подчёркивания с каждой стороны: __init__, а не _init_. Из __init__ ничего не возвращают (никакого return).",
+        style: "Изменяемые атрибуты (self.items = []) создавай внутри __init__, чтобы у каждого объекта был свой список.",
+        triggers: ["__init__"],
+        topics: ["oop_init"],
+        tags: ["__init__","конструктор","инициализация","атрибуты","ооп"]
+      },
+      {
+        id: "oop_self",
+        title: "Ссылка на объект: self",
+        syntax: "def method(self, arg):   self.attr",
+        desc: "self — это сам конкретный объект, у которого вызвали метод. Python передаёт его первым аргументом автоматически.",
+        code: "class Hero:\n    def __init__(self, health):\n        self.health = health\n\n    def take_damage(self, damage):\n        self.health -= damage",
+        pitfall: "Забытый self в определении метода (def take_damage(damage):) вызывает TypeError при вызове hero.take_damage(10).",
+        style: "Первым параметром метода всегда пиши self — это общепринятое соглашение Python.",
+        triggers: ["self"],
+        topics: ["oop_init","oop_methods"],
+        tags: ["self","метод","атрибут","экземпляр","ооп"]
+      },
+      {
+        id: "oop_pass",
+        title: "Пустой блок: pass",
+        syntax: "class Empty:\n    pass",
+        desc: "Оператор-заглушка: ничего не делает, но нужен, чтобы пустой класс, функция или ветка if не давали ошибку синтаксиса.",
+        code: "class Hero:\n    pass\n\nhero = Hero()\nhero.name = \"Арон\"",
+        pitfall: "Оставить после двоеточия пустое тело нельзя — Python выдаст IndentationError или SyntaxError.",
+        style: "Используй pass для временной заглушки или минимального класса.",
+        triggers: ["pass"],
+        topics: ["oop_class_objects"],
+        tags: ["pass","заглушка","пустой","класс","синтаксис"]
+      },
+      {
+        id: "oop_super",
+        title: "Наследование и super()",
+        syntax: "class Child(Parent):   super().__init__(...)",
+        desc: "Наследник получает методы родителя, может переопределить их и дополнить, обратившись к родителю через super().",
+        code: "class Warrior(Hero):\n    def __init__(self, name, health, armor):\n        super().__init__(name, health)\n        self.armor = armor",
+        pitfall: "Если переопределить __init__ без super().__init__(...), атрибуты родителя не создадутся.",
+        style: "Вызывай super().__init__(...) в начале __init__ наследника.",
+        triggers: ["super"],
+        topics: ["oop_inheritance"],
+        tags: ["super","наследование","родитель","наследник","переопределение","ооп"]
+      }
+    ]
+  },
+  /* ================================================================== */
+  /* 10. МОДУЛИ
+  /* ================================================================== */
+  {
+    id: "modules",
+    title: "Модули",
+    items: [
+      {
+        id: "mod_import",
+        title: "Импорт модуля: import",
+        syntax: "import module_name",
+        desc: "Подключает модуль целиком. К его функциям и значениям обращаются через точку: module_name.func().",
+        code: "import math\n\nprint(math.sqrt(16))\nprint(math.pi)",
+        pitfall: "Не называй свой файл так же, как стандартный модуль (например, random.py) — Python подключит твой файл вместо библиотеки.",
+        style: "Импорты ставь в самом начале файла.",
+        triggers: ["import"],
+        topics: ["modules_import"],
+        tags: ["import","модуль","библиотека","подключение"]
+      },
+      {
+        id: "mod_from",
+        title: "Выборочный импорт: from ... import",
+        syntax: "from module import name1, name2",
+        desc: "Подключает только указанные имена из модуля, чтобы вызывать их напрямую без имени модуля.",
+        code: "from math import sqrt, pi\n\nprint(sqrt(25))\nprint(round(pi, 2))",
+        pitfall: "После from math import sqrt самого имени math в программе нет — вызов math.sqrt(16) даст NameError. Избегай from module import *.",
+        style: "Перечисляй конкретные нужные имена через запятую.",
+        triggers: ["from"],
+        topics: ["modules_import"],
+        tags: ["from","import","выборочный","модуль","NameError"]
+      },
+      {
+        id: "mod_as",
+        title: "Псевдоним: as",
+        syntax: "import module as alias   except Error as e:",
+        desc: "Задаёт короткое или локальное имя для импортированного модуля (или для пойманного исключения в except).",
+        code: "import random as rnd\n\nprint(rnd.choice([1, 2, 3]))",
+        pitfall: "После import random as rnd старое имя random недоступно — используй только псевдоним rnd.",
+        style: "Используй понятные сокращения, не придумывай однобуквенных псевдонимов для модулей.",
+        triggers: ["as"],
+        topics: ["modules_import"],
+        tags: ["as","псевдоним","alias","import","except"]
+      },
+      {
+        id: "mod_name_main",
+        title: "Точка входа: __name__",
+        syntax: "if __name__ == \"__main__\":",
+        desc: "При прямом запуске файла __name__ равно \"__main__\", а при импорте — имени модуля. Защищает код от запуска при импорте.",
+        code: "def main():\n    print(\"работаю\")\n\nif __name__ == \"__main__\":\n    main()",
+        pitfall: "Код вне функций и вне проверки if __name__ == \"__main__\": выполнится сразу при импорте файла.",
+        style: "Основной сценарий запуска выноси в main() и вызывай под if __name__ == \"__main__\":.",
+        triggers: ["__name__"],
+        topics: ["modules_import"],
+        tags: ["__name__","__main__","точка входа","модуль","импорт"]
+      },
+      {
+        id: "mod_math_random",
+        title: "Модули math и random",
+        syntax: "math.sqrt(x)   math.pi   random.choice(seq)",
+        desc: "math — математические функции и константы (sqrt, floor, ceil, pi); random — случайный выбор и числа.",
+        code: "import math\nimport random\n\nprint(math.sqrt(9), math.pi)\nprint(random.choice([\"а\", \"б\", \"в\"]))",
+        pitfall: "math.sqrt(-1) даёт ValueError; random.choice([]) на пустом списке падает с IndexError.",
+        style: "Для случайного элемента списка используй random.choice(items), а не ручной индекс.",
+        triggers: ["math",".sqrt",".pi","random",".choice"],
+        topics: ["modules_import"],
+        tags: ["math","random","sqrt","pi","choice","модули","стандартная библиотека"]
       }
     ]
   }

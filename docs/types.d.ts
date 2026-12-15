@@ -416,7 +416,6 @@ interface Window {
   VkatConnect?: Record<string, any>;
   /** Удалённая помощь препода (app/help.js) — UI-модуль, контракт не зафиксирован. */
   VkatHelp?: Record<string, any>;
-  VkatStorage?: Record<string, any>;
 }
 
 /** Минимальный контракт VkatStorage для IntelliSense. */

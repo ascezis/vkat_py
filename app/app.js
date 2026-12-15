@@ -748,8 +748,8 @@
       dom.btnFinishNextStage.style.display = 'none';
     }
 
-    dom.btnRestart.onclick = () => {
-      if (confirm(`Повторить этап «${stage.title}»? Прогресс и черновики тем этого этапа будут очищены.`)) {
+    dom.btnRestart.onclick = async () => {
+      if (await window.Vkat.get('modals').confirm(`Повторить этап «${stage.title}»? Прогресс и черновики тем этого этапа будут очищены.`)) {
         restartStage(stageId);
       }
     };
@@ -1038,7 +1038,7 @@
       let resetTimer = null;
       const startReset = () => {
         resetTimer = setTimeout(async () => {
-          if (confirm('Внимание: Выполнить полный сброс ВСЕХ профилей и данных тренажера на этом компьютере?')) {
+          if (await window.Vkat.get('modals').confirm('Внимание: Выполнить полный сброс ВСЕХ профилей и данных тренажера на этом компьютере?')) {
             await window.VkatStorage.resetAll();
             window.location.reload();
           }

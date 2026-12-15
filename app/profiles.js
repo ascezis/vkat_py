@@ -116,7 +116,7 @@
           try {
             await window.VkatStorage.exportProfile(p.id);
           } catch (err) {
-            alert('Ошибка экспорта профиля: ' + err.message);
+            await window.Vkat.get('modals').alert('Ошибка экспорта профиля: ' + err.message);
           }
         });
       }
@@ -125,7 +125,7 @@
       if (deleteBtn) {
         deleteBtn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          if (confirm(`Точно удалить профиль "${p.name}" и все его данные на этом компьютере?`)) {
+          if (await window.Vkat.get('modals').confirm(`Точно удалить профиль "${p.name}" и все его данные на этом компьютере?`)) {
             await window.VkatStorage.deleteProfile(p.id);
             await renderProfilesScreen();
           }
@@ -205,7 +205,7 @@
       window.VkatApp.showScreen('start');
     } catch (err) {
       console.error('Ошибка входа в профиль:', err);
-      alert('Не удалось войти в профиль: ' + err.message);
+      await window.Vkat.get('modals').alert('Не удалось войти в профиль: ' + err.message);
     }
   }
 
@@ -279,7 +279,7 @@
       window.VkatApp.showScreen('start');
     } catch (err) {
       console.error('Ошибка быстрого старта:', err);
-      alert('Не удалось запустить гостевой режим: ' + err.message);
+      await window.Vkat.get('modals').alert('Не удалось запустить гостевой режим: ' + err.message);
     }
   }
 
@@ -325,13 +325,13 @@
         if (!name) return;
 
         if (pin && !/^\d{4}$/.test(pin)) {
-          alert('PIN-код должен состоять ровно из 4 цифр или быть пустым');
+          await window.Vkat.get('modals').alert('PIN-код должен состоять ровно из 4 цифр или быть пустым');
           if (dom.inputProfilePin) dom.inputProfilePin.focus();
           return;
         }
 
         if (name.toLowerCase() === 'гость' && pin) {
-          alert('Имя «Гость» зарезервировано для быстрого входа без PIN-кода. Пожалуйста, укажите другое имя или оставьте PIN пустым.');
+          await window.Vkat.get('modals').alert('Имя «Гость» зарезервировано для быстрого входа без PIN-кода. Пожалуйста, укажите другое имя или оставьте PIN пустым.');
           return;
         }
 
@@ -346,7 +346,7 @@
           notifyConnectSession();
           window.VkatApp.showScreen('start');
         } catch (err) {
-          alert('Ошибка создания профиля: ' + err.message);
+          await window.Vkat.get('modals').alert('Ошибка создания профиля: ' + err.message);
         }
       });
     }
@@ -395,9 +395,9 @@
             const jsonStr = /** @type {string} */ (evt.target.result);
             const importedMeta = await window.VkatStorage.importProfile(jsonStr);
             await renderProfilesScreen();
-            alert(`Профиль "${importedMeta.name}" успешно импортирован!`);
+            await window.Vkat.get('modals').alert(`Профиль "${importedMeta.name}" успешно импортирован!`);
           } catch (err) {
-            alert('Ошибка импорта профиля: ' + err.message);
+            await window.Vkat.get('modals').alert('Ошибка импорта профиля: ' + err.message);
           } finally {
             dom.inputImportFile.value = '';
           }

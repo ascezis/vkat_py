@@ -131,9 +131,17 @@ async function checkSolution(userCode, task) {
 
 
 // ─── Обработка сообщений от основного потока ───────────────────────────────
-self.onmessage = async function (e) {
-  const data = e.data;
+let messageQueue = Promise.resolve();
+
+self.onmessage = function ({ data }) {
   if (!data) return;
+  // Запуск и проверка используют общие stdout и namespace в Pyodide.
+  messageQueue = messageQueue.then(() => handleMessage(data)).catch(error => {
+    console.error('Ошибка обработки сообщения в воркере:', error);
+  });
+};
+
+async function handleMessage(data) {
   const { type, id, payload } = data;
 
   if (type === 'INIT') {
@@ -160,4 +168,4 @@ self.onmessage = async function (e) {
   } else if (type === 'PING') {
     self.postMessage({ type: 'PONG', id });
   }
-};
+}

@@ -606,6 +606,11 @@
         updateCourseProgress();
       }
     }
+    const skipLink = document.getElementById('skip-link');
+    const activeEl = document.querySelector('.screen.active');
+    if (skipLink && activeEl && activeEl.id) {
+      skipLink.setAttribute('href', '#' + activeEl.id);
+    }
     if (window.VkatConnect) window.VkatConnect.trackScreen(screen);
   }
 
@@ -902,7 +907,33 @@
     window.VkatRenderers.renderSolutionBank(taskId);
   }
 
+  function focusActiveScreenContent() {
+    const activeScreen = document.querySelector('.screen.active');
+    if (!activeScreen) return;
+    const candidates = activeScreen.querySelectorAll('main, #pane-theory, #main-panes, #profiles-view-list, #profiles-view-create, .start-center, .finish-center, #life-intro-view, #pet-intro-view');
+    let target = null;
+    for (const el of candidates) {
+      if (el instanceof HTMLElement && el.offsetParent !== null) {
+        target = el;
+        break;
+      }
+    }
+    if (!target) target = activeScreen;
+    if (target instanceof HTMLElement) {
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.classList.add('skip-target');
+      target.focus();
+    }
+  }
+
   function setupEvents() {
+    const skipLink = document.getElementById('skip-link');
+    if (skipLink) {
+      skipLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        focusActiveScreenContent();
+      });
+    }
     dom.btnStartSolutionBank.addEventListener('click', () => {
       openSolutionBank(catalogPage === catalogPages.advanced ? 'advanced' : 'start');
     });

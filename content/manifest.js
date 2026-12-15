@@ -80,8 +80,8 @@ window.VKAT_MANIFEST = {
     'app/version.js',
     'app/storage.js',
     'app/errors.js',
-    // Общие функции чекера для главного потока и воркера (воркер грузит файл сам)
-    'app/checker-match.js',
+    // Общее ядро чекера для главного потока и воркера (воркер грузит файл сам)
+    'app/checker-core.js',
     'app/checker.js',
     'app/code-hints.js',
     'app/autocomplete.js',

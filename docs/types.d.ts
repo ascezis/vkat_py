@@ -308,14 +308,18 @@ interface CodeCheckerApi {
   fuzzyMatchOutputJS(actual: string, expected: string, strict?: boolean): { match: boolean; tip: string | null };
 }
 
-/** Общие чистые функции чекера (app/checker-match.js): один источник для главного потока и воркера. */
-interface VkatCheckerMatchApi {
+/** Общее ядро чекера (app/checker-core.js): один источник для главного потока и воркера. */
+interface VkatCheckerCoreApi {
   /** PEP8-подсказки (табы, отступы, длина строк, camelCase) — не блокируют проверку. */
   lintCode(code: string, astVars?: readonly string[] | null, customTip?: string | null): string[];
   /** Концевые пробелы и пустые строки по краям вывода. */
   normalizeOutput(str: string | null | undefined): string;
   /** Резервное сравнение вывода на JS — если Python-рантайм недоступен. */
   fuzzyMatchOutputJS(actual: string, expected: string, strict?: boolean): { match: boolean; tip: string | null };
+  /** Запуск кода с перехватом stdout; Pyodide должен быть готов. */
+  runCodeCore(pyodide: any, code: string, stdin?: string | null): Promise<{ stdout: string; error: string | null }>;
+  /** Трёхслойная проверка решения; инициализацию Pyodide делает вызывающая сторона. */
+  checkSolutionCore(pyodide: any, userCode: string, task: TaskItem, friendlyErrors?: { explain(raw: string): string | null } | null): Promise<CheckResult>;
 }
 
 // ─── Глобальные объекты приложения (window.*) ───────────────────────────────
@@ -398,8 +402,8 @@ interface Window {
   PET_MODULE?: LifeModule;
 
   VkatStorage?: VkatStorageApi;
-  /** Общие функции чекера: app/checker-match.js (в воркере — self.VkatCheckerMatch). */
-  VkatCheckerMatch?: VkatCheckerMatchApi;
+  /** Общее ядро чекера из app/checker-core.js, доступное и в воркере. */
+  VkatCheckerCore?: VkatCheckerCoreApi;
   CodeChecker?: CodeCheckerApi;
 
   // UI-модули — смешанное состояние + методы, контракт не зафиксирован

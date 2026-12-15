@@ -1,5 +1,5 @@
 /**
- * Тест общих функций чекера (app/checker-match.js).
+ * Тест общего ядра чекера (app/checker-core.js).
  *
  * lintCode, normalizeOutput и fuzzyMatchOutputJS нужны и главному потоку
  * (fallback в app/checker.js), и воркеру (app/checker-worker.js). Раньше они
@@ -7,10 +7,10 @@
  *   1. поведение трёх функций — сравнение вывода в обычном и строгом режиме,
  *      нормализация вывода, PEP8-подсказки;
  *   2. файл грузится и как модуль страницы (window), и в воркере (self);
- *   3. копий в репозитории нет, обе стороны берут функции из общего файла,
+ *   3. обе обёртки делегируют запуск и проверку ядру, передавая FriendlyErrors,
  *      и воркер падает с ошибкой, если общий файл не загрузился.
  *
- * Запуск: node dev/test_checker_match.js
+ * Запуск: node dev/test_checker_core.js
  * Код возврата: 0 — всё прошло, 1 — есть расхождения.
  */
 
@@ -56,28 +56,28 @@ StubWorker.prototype.terminate = function () {};
 page.Worker = StubWorker;
 vm.createContext(page);
 vm.runInContext(read('app/kernel.js'), page, { filename: 'app/kernel.js' });
-vm.runInContext(read('app/checker-match.js'), page, { filename: 'app/checker-match.js' });
+vm.runInContext(read('app/checker-core.js'), page, { filename: 'app/checker-core.js' });
 vm.runInContext(read('app/checker.js'), page, { filename: 'app/checker.js' });
 
 // Воркер: window нет, есть только self; контейнера Vkat в воркере тоже нет.
 const workerScope = { console };
 workerScope.self = workerScope;
 vm.createContext(workerScope);
-vm.runInContext(read('app/checker-match.js'), workerScope, { filename: 'app/checker-match.js' });
+vm.runInContext(read('app/checker-core.js'), workerScope, { filename: 'app/checker-core.js' });
 
-const MATCH_API = ['lintCode', 'normalizeOutput', 'fuzzyMatchOutputJS'];
-const hasApi = obj => Boolean(obj) && MATCH_API.every(name => typeof obj[name] === 'function');
+const CORE_API = ['lintCode', 'normalizeOutput', 'fuzzyMatchOutputJS', 'runCodeCore', 'checkSolutionCore'];
+const hasApi = obj => Boolean(obj) && CORE_API.every(name => typeof obj[name] === 'function');
 
-const M = page.window.VkatCheckerMatch;
-const W = workerScope.self.VkatCheckerMatch;
+const M = page.window.VkatCheckerCore;
+const W = workerScope.self.VkatCheckerCore;
 
 console.log('\n=== Общие функции чекера: главный поток и воркер ===');
-check('главный поток: window.VkatCheckerMatch с тремя функциями', hasApi(M));
-check('главный поток: модуль зарегистрирован в Vkat как checkerMatch',
-  page.window.Vkat.has('checkerMatch') && page.window.Vkat.get('checkerMatch') === M);
-check('fallback: CodeChecker.fuzzyMatchOutputJS — та же функция, что в checker-match.js',
+check('главный поток: window.VkatCheckerCore со всеми функциями ядра', hasApi(M));
+check('главный поток: модуль зарегистрирован в Vkat как checkerCore',
+  page.window.Vkat.has('checkerCore') && page.window.Vkat.get('checkerCore') === M);
+check('fallback: CodeChecker.fuzzyMatchOutputJS — та же функция, что в checker-core.js',
   page.window.CodeChecker && page.window.CodeChecker.fuzzyMatchOutputJS === M.fuzzyMatchOutputJS);
-check('воркер: self.VkatCheckerMatch с тремя функциями', hasApi(W));
+check('воркер: self.VkatCheckerCore со всеми функциями ядра', hasApi(W));
 check('воркер: без window модуль не обращается к Vkat',
   typeof workerScope.window === 'undefined' && typeof workerScope.Vkat === 'undefined');
 
@@ -156,27 +156,42 @@ for (const [label, api] of [['главный поток', M], ['воркер', W
 
 // ── 3. Одна копия в репозитории ─────────────────────────────────────────────
 const appFiles = fs.readdirSync(path.join(ROOT, 'app')).filter(f => f.endsWith('.js'));
-for (const name of MATCH_API) {
-  const definers = appFiles.filter(f => new RegExp(`^[ \\t]*function ${name}\\(`, 'm').test(read(`app/${f}`)));
-  check(`${name}: определяется только в app/checker-match.js`, same(definers, ['checker-match.js']));
+for (const name of CORE_API) {
+  const definition = new RegExp(`^[ \\t]*(?:async )?function ${name}\\(`, 'm');
+  const definers = appFiles.filter(f => definition.test(read(`app/${f}`)));
+  check(`${name}: определяется только в app/checker-core.js`, same(definers, ['checker-core.js']));
 }
 
-const checkerSrc = read('app/checker.js');
-check('checker.js берёт функции из window.VkatCheckerMatch',
-  /const \{ lintCode, normalizeOutput, fuzzyMatchOutputJS \} = window\.VkatCheckerMatch;/.test(checkerSrc));
-check('checker-worker.js берёт функции из self.VkatCheckerMatch',
-  /const \{ lintCode, normalizeOutput, fuzzyMatchOutputJS \} = self\.VkatCheckerMatch;/.test(read('app/checker-worker.js')));
+for (const [file, scope, runName, checkName] of [
+  ['app/checker.js', 'window', 'fallbackRunCode', 'fallbackCheckSolution'],
+  ['app/checker-worker.js', 'self', 'runCode', 'checkSolution']
+]) {
+  const source = read(file).replace(/\r\n/g, '\n');
+  const wrapperBody = name => source.match(new RegExp(
+    `^([ \\t]*)async function ${name}\\([^\\n]*\\) \\{\\n([\\s\\S]*?)^\\1\\}`, 'm'
+  ))?.[2];
+  const initOnly = /^(?:if \(!pyodideInstance\) \{\s*await initPyodide(?:InThread)?\(\);\s*\}\s*)+$/;
+  for (const [name, delegate] of [
+    [runName, 'runCodeCore(pyodideInstance, code, stdin)'],
+    [checkName, `checkSolutionCore(pyodideInstance, userCode, task, ${scope}.FriendlyErrors)`]
+  ]) {
+    const body = wrapperBody(name)?.trim();
+    const call = `return ${scope}.VkatCheckerCore.${delegate};`;
+    check(`${file}: ${name} инициализирует Pyodide и делегирует ядру`,
+      body?.endsWith(call) && initOnly.test(body.slice(0, -call.length)));
+  }
+}
 
 const manifestBox = { window: {} };
 vm.runInNewContext(read('content/manifest.js'), manifestBox, { filename: 'content/manifest.js' });
 const appOrder = manifestBox.window.VKAT_MANIFEST.app;
-check('манифест: app/checker-match.js подключён раньше app/checker.js',
-  appOrder.indexOf('app/checker-match.js') !== -1 && appOrder.indexOf('app/checker-match.js') < appOrder.indexOf('app/checker.js'));
+check('манифест: app/checker-core.js подключён раньше app/checker.js',
+  appOrder.indexOf('app/checker-core.js') !== -1 && appOrder.indexOf('app/checker-core.js') < appOrder.indexOf('app/checker.js'));
 
 const selftestHtml = read('dev/selftest.html');
-check('dev/selftest.html грузит app/checker-match.js раньше app/checker.js',
-  selftestHtml.indexOf('app/checker-match.js') !== -1 &&
-  selftestHtml.indexOf('app/checker-match.js') < selftestHtml.indexOf('app/checker.js'));
+check('dev/selftest.html грузит app/checker-core.js раньше app/checker.js',
+  selftestHtml.indexOf('app/checker-core.js') !== -1 &&
+  selftestHtml.indexOf('app/checker-core.js') < selftestHtml.indexOf('app/checker.js'));
 
 // ── 4. Воркер целиком ────────────────────────────────────────────────────────
 // importScripts разрешает пути относительно самого воркера (app/checker-worker.js);
@@ -205,13 +220,13 @@ const asAtRoot = url => fs.existsSync(path.join(ROOT, url));
 
 const realWorker = loadWorker(path.join(ROOT, 'app'), asInApp);
 check('воркер (app/): загрузился, общий файл подключён, обработчик сообщений на месте',
-  !realWorker.error && hasApi(realWorker.ctx.self.VkatCheckerMatch) && typeof realWorker.ctx.self.onmessage === 'function');
+  !realWorker.error && hasApi(realWorker.ctx.self.VkatCheckerCore) && typeof realWorker.ctx.self.onmessage === 'function');
 const rootWorker = loadWorker(ROOT, asAtRoot);
-check('воркер (корень сайта): общий файл находится по второму пути, app/checker-match.js',
-  !rootWorker.error && hasApi(rootWorker.ctx.self.VkatCheckerMatch));
+check('воркер (корень сайта): общий файл находится по второму пути, app/checker-core.js',
+  !rootWorker.error && hasApi(rootWorker.ctx.self.VkatCheckerCore));
 const brokenWorker = loadWorker(path.join(ROOT, 'app'), () => false);
 check('воркер: без общего файла падает с ошибкой, а не молча',
-  Boolean(brokenWorker.error) && /checker-match\.js/.test(String(brokenWorker.error && brokenWorker.error.message)));
+  Boolean(brokenWorker.error) && /checker-core\.js/.test(String(brokenWorker.error && brokenWorker.error.message)));
 
 console.log(`\nИТОГ: ${passed} пройдено, ${failed} ошибок.`);
 process.exit(failed > 0 ? 1 : 0);

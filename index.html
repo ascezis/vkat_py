@@ -237,6 +237,25 @@
     </div>
   </div>
 
+  <!-- Модальное окно: единый диалог (alert / confirm) -->
+  <div id="modal-dialog" class="info-modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="modal-dialog-title" aria-describedby="modal-dialog-message" style="display: none;">
+    <div class="info-modal-card modal-dialog-card">
+      <div class="info-modal-header">
+        <div id="modal-dialog-title" class="info-modal-title">Сообщение</div>
+        <button type="button" id="btn-modal-dialog-x" class="modal-close-icon" aria-label="Закрыть окно"
+          title="Закрыть">✕</button>
+      </div>
+      <div class="info-modal-body">
+        <p id="modal-dialog-message" class="modal-dialog-message"></p>
+      </div>
+      <div class="info-modal-footer modal-dialog-footer">
+        <button type="button" id="btn-modal-dialog-cancel" class="btn-ghost" style="display: none;">Отмена</button>
+        <button type="button" id="btn-modal-dialog-ok" class="btn-start">Понятно</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ЭКРАН 1: СТАРТОВЫЙ -->
   <div id="screen-start" class="screen">
     <canvas id="start-grid-canvas" class="start-grid-canvas"></canvas>

@@ -78,6 +78,7 @@ window.VKAT_MANIFEST = {
   app: [
     'app/kernel.js',
     'app/version.js',
+    'app/modals.js',
     'app/storage.js',
     'app/errors.js',
     // Общее ядро чекера для главного потока и воркера (воркер грузит файл сам)

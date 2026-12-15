@@ -2664,6 +2664,33 @@ body {
   flex-wrap: wrap;
 }
 
+.modal-dialog-card {
+  max-width: 460px;
+}
+
+.modal-dialog-message {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  word-break: break-word;
+  margin: 0;
+}
+
+.modal-dialog-footer {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 480px) {
+  .info-modal-backdrop {
+    padding: 12px;
+  }
+
+  .info-modal-card {
+    padding: 20px 18px;
+  }
+}
+
 .version-label {
   cursor: pointer;
   user-select: none;

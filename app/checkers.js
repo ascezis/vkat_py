@@ -445,14 +445,14 @@
    * Верный ответ: засчитывает задание, показывает «Дальше».
    * Неверный ответ: сообщение об ошибке, можно попробовать снова.
    */
-  function runQuizCheck() {
+  async function runQuizCheck() {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
     const task = window.VkatApp.getCurrentTask();
     if (!task) return;
 
     if (state.selectedQuizOption === null) {
-      alert('Пожалуйста, выбери вариант ответа.');
+      await window.Vkat.get('modals').alert('Пожалуйста, выбери вариант ответа.');
       return;
     }
 

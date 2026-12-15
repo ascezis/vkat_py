@@ -46,6 +46,7 @@ window.COURSE_TOPICS.push({
       hint: 'Сначала напиши coins = 50, а на следующей строке print(coins)',
       expectedOutput: "50",
       astRequirements: {},
+      testCode: 'assert _user_ns.get("coins") == 50, "Создай переменную coins со значением 50"',
       improveTip: "Имена переменных в Python всегда пишут строчными буквами в snake_case, без заглавных.",
       successMessage: "Переменная создана и выведена верно!"
     },
@@ -65,6 +66,7 @@ window.COURSE_TOPICS.push({
       hint: 'Создай level2 = 35, затем total = level1 + level2, и в конце print(total)',
       expectedOutput: "55",
       astRequirements: {},
+      testCode: 'assert _user_ns.get("level1") == 20 and _user_ns.get("level2") == 35 and _user_ns.get("total") == 55, "Создай переменные level2 = 35 и total = level1 + level2"',
       improveTip: "Отделяй операторы (+, -, =) пробелами с обеих сторон — код становится гораздо легче читать.",
       successMessage: "Сумма посчитана и выведена!"
     },
@@ -85,7 +87,9 @@ window.COURSE_TOPICS.push({
       expectedOutput: "150",
       // Вид числа важен: задание учит int(), сумма должна быть целой
       strictOutput: true,
-      astRequirements: {},
+      astRequirements: {
+        require_calls: ["int"]
+      },
       improveTip: "Явное преобразование типов — отличный навык, оно спасает от частых ошибок при чтении данных от пользователя.",
       successMessage: "Типы данных успешно преобразованы!"
     },

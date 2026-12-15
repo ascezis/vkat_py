@@ -21,6 +21,10 @@ window.COURSE_SELFTEST["var_2"] = {
     {
       name: "другое число",
       code: "coins = 5\nprint(coins)"
+    },
+    {
+      name: "обход: print(50) без переменной coins",
+      code: "print(50)"
     }
   ]
 };
@@ -39,6 +43,10 @@ window.COURSE_SELFTEST["var_3"] = {
     {
       name: "опечатка во втором уровне",
       code: "level1 = 20\nlevel2 = 30\ntotal = level1 + level2\nprint(total)"
+    },
+    {
+      name: "обход: print(55) без переменных level2 и total",
+      code: "level1 = 20\nprint(55)"
     }
   ]
 };
@@ -57,6 +65,10 @@ window.COURSE_SELFTEST["var_4"] = {
     {
       name: "другая надбавка",
       code: "price_str = \"120\"\nprint(int(price_str) + 300)"
+    },
+    {
+      name: "обход: print(150) без вызова int()",
+      code: "price_str = \"120\"\nprint(150)"
     }
   ]
 };

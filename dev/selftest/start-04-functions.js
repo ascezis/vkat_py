@@ -23,6 +23,10 @@ window.COURSE_SELFTEST["fn_1"] = {
     {
       name: "функция объявлена, но не вызвана",
       code: "def say_hello():\n    print(\"Привет, Python!\")"
+    },
+    {
+      name: "обход: пустая say_hello и print снаружи",
+      code: "def say_hello():\n    pass\n\n\nsay_hello()\nprint(\"Привет, Python!\")"
     }
   ]
 };
@@ -103,6 +107,10 @@ window.COURSE_SELFTEST["fn_5"] = {
     {
       name: "print вместо return",
       code: "def calc_damage(base_attack, bonus):\n    print(base_attack + bonus)\n\n\ncalc_damage(30, 15)"
+    },
+    {
+      name: "обход: константа 15 и print(45)",
+      code: "def calc_damage(base_attack, bonus):\n    return 15\n\n\nprint(45)"
     }
   ]
 };

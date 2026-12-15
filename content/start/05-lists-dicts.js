@@ -26,6 +26,7 @@ window.COURSE_TOPICS.push({
       // Вывод сравнивается точно: регистр важен
       strictOutput: true,
       astRequirements: {},
+      testCode: 'assert _user_ns.get("heroes") == ["Маг", "Воин", "Лучник"], "Создай список heroes из трёх имён"',
       improveTip: "Помни: первый элемент в Python всегда идёт под индексом [0], а не [1].",
       successMessage: "Список создан и доступ по индексу выполнен!"
     },
@@ -44,7 +45,10 @@ window.COURSE_TOPICS.push({
       starterCode: 'quest = ["лес", "пещера"]\n# Добавь "замок" и напечатай len(quest)\n',
       hint: 'quest.append("замок")\nprint(len(quest))',
       expectedOutput: "3",
-      astRequirements: {},
+      astRequirements: {
+        require_calls: ["append", "len"]
+      },
+      testCode: 'assert _user_ns.get("quest") == ["лес", "пещера", "замок"], "Добавь элемент «замок» в список quest через .append()"',
       improveTip: "Метод append изменяет исходный список на месте и ничего не возвращает, поэтому не нужно писать quest = quest.append().",
       successMessage: "Метод .append() и функция len() освоены!"
     },
@@ -85,6 +89,7 @@ window.COURSE_TOPICS.push({
       hint: 'item = {"title": "Факел", "cost": 15}\nprint(item["cost"])',
       expectedOutput: "15",
       astRequirements: {},
+      testCode: 'assert isinstance(_user_ns.get("item"), dict) and _user_ns["item"].get("title") == "Факел" and _user_ns["item"].get("cost") == 15, "Создай словарь item с ключами title и cost"',
       improveTip: "Ключами словаря чаще всего выступают строки. Всегда проверяй кавычки вокруг имени ключа.",
       successMessage: "Словарь создан и значение по ключу получено!"
     }

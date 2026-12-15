@@ -19,6 +19,10 @@ window.COURSE_SELFTEST["loop_1"] = {
     {
       name: "без for",
       code: "print(\"1\\n2\\n3\\n4\\n5\")"
+    },
+    {
+      name: "обход: список [1] без range()",
+      code: "for _ in [1]:\n    print(\"1\\n2\\n3\\n4\\n5\")"
     }
   ]
 };
@@ -41,6 +45,10 @@ window.COURSE_SELFTEST["loop_2"] = {
     {
       name: "print с тремя аргументами (не по строке)",
       code: "for i in range(3, 0, -1):\n    print(i, end=\" \")"
+    },
+    {
+      name: "обход: список [3, 2, 1] без range()",
+      code: "for i in [3, 2, 1]:\n    print(i)"
     }
   ]
 };
@@ -59,6 +67,14 @@ window.COURSE_SELFTEST["loop_3"] = {
     {
       name: "print(sum) без цикла",
       code: "total = 0\nprint(sum(range(1, 6)))"
+    },
+    {
+      name: "обход: фиктивный цикл и print(15)",
+      code: "total = 0\nfor _ in [1]:\n    pass\nprint(15)"
+    },
+    {
+      name: "обход: sum() внутри цикла",
+      code: "total = 0\nfor _ in [1]:\n    total = sum(range(1, 6))\nprint(total)"
     }
   ]
 };
@@ -85,6 +101,10 @@ window.COURSE_SELFTEST["loop_4"] = {
     {
       name: "порог > 3",
       code: "coins = 10\nwhile coins > 3:\n    print(coins)\n    coins -= 3"
+    },
+    {
+      name: "обход: while False и готовый вывод",
+      code: "coins = 10\nwhile False:\n    pass\nprint(\"10\\n7\\n4\\n1\")"
     }
   ]
 };

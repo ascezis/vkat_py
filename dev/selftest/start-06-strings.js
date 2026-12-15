@@ -44,6 +44,10 @@ window.COURSE_SELFTEST["str_2"] = {
 window.COURSE_SELFTEST["str_3"] = {
   reference: "command = \"start\"\nprint(command.upper())",
   wrong: [
+    {
+      name: "обход: print(\"START\") без .upper()",
+      code: "command = \"start\"\nprint(\"START\")"
+    }
   ]
 };
 
@@ -61,6 +65,10 @@ window.COURSE_SELFTEST["str_4"] = {
     {
       name: "заменил на подчёркивание",
       code: "phone = \"8-900-123-45\"\nprint(phone.replace(\"-\", \"_\"))"
+    },
+    {
+      name: "обход: готовая строка без .replace()",
+      code: "phone = \"8-900-123-45\"\nprint(\"8 900 123 45\")"
     }
   ]
 };

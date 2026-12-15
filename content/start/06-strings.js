@@ -65,7 +65,9 @@ window.COURSE_TOPICS.push({
       expectedOutput: "START",
       // Регистр — суть задания: вывод сравнивается точно
       strictOutput: true,
-      astRequirements: {},
+      astRequirements: {
+        require_calls: ["upper"]
+      },
       improveTip: "Строки в Python неизменяемы (immutable): метод command.upper() не меняет саму переменную command, а возвращает новую строку.",
       successMessage: "Регистр строки успешно изменён!"
     },
@@ -86,7 +88,9 @@ window.COURSE_TOPICS.push({
       expectedOutput: "8 900 123 45",
       // Задание про точную замену: двойные пробелы не засчитываются
       strictOutput: true,
-      astRequirements: {},
+      astRequirements: {
+        require_calls: ["replace"]
+      },
       improveTip: "Метод replace чувствителен к регистру и заменяет все найденные фрагменты по умолчанию.",
       successMessage: "Все задания финальной темы выполнены!"
     }

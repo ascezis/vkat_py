@@ -19,6 +19,10 @@ window.COURSE_SELFTEST["ld_1"] = {
     {
       name: "весь список",
       code: "heroes = [\"Маг\", \"Воин\", \"Лучник\"]\nprint(heroes)"
+    },
+    {
+      name: "обход: print(\"Воин\") без списка heroes",
+      code: "print(\"Воин\")"
     }
   ]
 };
@@ -37,6 +41,10 @@ window.COURSE_SELFTEST["ld_2"] = {
     {
       name: "вложенный список дважды",
       code: "quest = [\"лес\", \"пещера\"]\nquest.append(\"замок\")\nquest.append(\"замок\")\nprint(len(quest))"
+    },
+    {
+      name: "обход: print(3) без append и len",
+      code: "quest = [\"лес\", \"пещера\"]\nprint(3)"
     }
   ]
 };
@@ -73,6 +81,10 @@ window.COURSE_SELFTEST["ld_4"] = {
     {
       name: "весь словарь",
       code: "item = {\"title\": \"Факел\", \"cost\": 15}\nprint(item)"
+    },
+    {
+      name: "обход: print(15) без словаря item",
+      code: "print(15)"
     }
   ]
 };

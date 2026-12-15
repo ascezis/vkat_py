@@ -18,6 +18,7 @@
   const OUTBOX_LIMIT = 200;          // максимум событий в очереди outbox
   const FLUSH_BATCH = 20;            // порция за один flush
   const RETRY_DELAY = 2000;          // повторная попытка после сбоя сети
+  const RETRYABLE_CLIENT_STATUSES = new Set([401, 403, 408, 429]);
   const CODE_SNIPPET_LIMIT = 8000;   // обрезка финального кода в событии
   const ANSWER_SNIPPET_LIMIT = 500;  // обрезка ответа predict/quiz
 
@@ -101,6 +102,11 @@
 
   // ─── Отправка и outbox ────────────────────────────────────────────────────
 
+  function shouldRetryResponse(res) {
+    const permanentClientError = res.status >= 400 && res.status < 500 && !RETRYABLE_CLIENT_STATUSES.has(res.status);
+    return !res.ok && !permanentClientError;
+  }
+
   function post(url, data, keepalive) {
     return fetch(url, {
       method: 'POST',
@@ -112,6 +118,7 @@
       // Flush откладывается на макротаску: микрозадачи-обработчики .catch
       // соседних запросов должны успеть положить свои события в очередь.
       if (res.ok) triggerFlushSoon();
+      else if (shouldRetryResponse(res)) enqueueOutbox(url, data);
       return res;
     }).catch(() => {
       enqueueOutbox(url, data);
@@ -158,7 +165,7 @@
         body: JSON.stringify(item.data),
         cache: 'no-store'
       })).then(res => {
-        if (!res.ok) enqueueOutbox(item.url, item.data);
+        if (shouldRetryResponse(res)) enqueueOutbox(item.url, item.data);
       }).catch(() => {
         enqueueOutbox(item.url, item.data);
       });
@@ -295,11 +302,23 @@
     sendHeartbeat();
   }
 
+  function heartbeatItems(topicId, courseTopic) {
+    if (topicId === 'pet_dict') return window.PetDictionaryLab?.exercises;
+    if (topicId === 'pet') return window.VkatPet?._state?.module?.steps;
+    if (topicId === 'life') return window.VkatLife?._state?.module?.steps;
+    return courseTopic?.items;
+  }
+
+  function countCompleted(items, completedTasks) {
+    return items && completedTasks ? items.filter(item => completedTasks.has(item.id)).length : null;
+  }
+
   function heartbeatPayload() {
     const loc = currentLocation();
     const topic = currentTopic();
     const st = window.VkatApp && window.VkatApp.state;
     const task = window.VkatApp && window.VkatApp.getCurrentTask ? window.VkatApp.getCurrentTask() : null;
+    const items = heartbeatItems(loc.topicId, topic);
     return {
       kind: 'heartbeat',
       ts: Date.now(),
@@ -310,8 +329,8 @@
       topicTitle: loc.topicTitle || (topic ? topic.title : null),
       itemId: loc.itemId || (task ? task.id : null),
       itemTitle: loc.itemTitle || (task ? (task.title || null) : null),
-      completed: st && st.completedTasks ? st.completedTasks.size : null,
-      total: topic && topic.items ? topic.items.length : null,
+      completed: countCompleted(items, st?.completedTasks),
+      total: items?.length ?? null,
       lastActivityTs: session.lastActivityTs,
       timeSpentSeconds: timeSpentSeconds()
     };
@@ -327,10 +346,10 @@
   // ─── Расшифровка класса ошибки ────────────────────────────────────────────
 
   function extractErrorClass(errorText, isSyntaxError) {
-    if (!errorText) return isSyntaxError ? 'SyntaxError' : null;
-    const lines = String(errorText).trim().split('\n');
-    for (let i = lines.length - 1; i >= 0; i--) {
-      const m = lines[i].match(/([A-Za-z_][A-Za-z0-9_]*(?:Error|Exception))\b/);
+    const lines = String(errorText ?? '').trim().split(/\r?\n/);
+    const start = lines.lastIndexOf('Traceback (most recent call last):') + 1;
+    for (const line of lines.slice(start)) {
+      const m = line.match(/^(?:[A-Za-z_]\w*\.)*((?:[A-Za-z_]\w*)?(?:Error|Exception)|SystemExit|KeyboardInterrupt|GeneratorExit|Stop(?:Async)?Iteration)(?=:|\s*$)/);
       if (m) return m[1];
     }
     return isSyntaxError ? 'SyntaxError' : null;
@@ -407,7 +426,7 @@
     item.attempts += 1;
     if (info.passed) item.passed = true;
 
-    const errorClass = extractErrorClass(info.errorText, info.isSyntaxError);
+    const errorClass = info.passed ? null : extractErrorClass(info.errorText, info.isSyntaxError);
     if (errorClass) item.errors.add(errorClass);
     if (info.code != null) item.lastCode = String(info.code).slice(0, CODE_SNIPPET_LIMIT);
     if (info.userAnswer != null && info.userAnswer !== '') {
@@ -491,9 +510,7 @@
       },
       summary: {
         totalItems: topic && topic.items ? topic.items.length : null,
-        completedItems: topic && topic.items && st && st.completedTasks
-          ? topic.items.filter(it => st.completedTasks.has(it.id)).length
-          : null,
+        completedItems: countCompleted(topic?.items, st?.completedTasks),
         totalAttempts
       },
       solutions

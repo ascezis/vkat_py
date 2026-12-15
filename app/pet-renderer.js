@@ -455,7 +455,9 @@
           stageTitle: 'Пет-проекты'
         }, {
           passed: result.passed,
-          errorText: result.stdout || (result.sub ? result.title + ': ' + result.sub : ''),
+          errorText: result.isSyntaxError || result.isRuntimeError || result.failedTest?.type === 'error'
+            ? result.stdout : undefined,
+          isSyntaxError: result.isSyntaxError,
           code: S.dom.editor.value
         });
       }

@@ -228,7 +228,9 @@
       if (window.VkatConnect) {
         window.VkatConnect.trackCheck(task, {
           passed: result.passed,
-          errorText: result.stdout || '',
+          errorText: result.isSyntaxError || result.isRuntimeError || result.failedTest?.type === 'error'
+            ? result.stdout : undefined,
+          isSyntaxError: result.isSyntaxError,
           code: code
         });
       }

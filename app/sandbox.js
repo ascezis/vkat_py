@@ -650,18 +650,38 @@ for t in tests:
         }
         if (e.key === 'Tab') {
           e.preventDefault();
+          if (window.CodeIntelliSense && typeof window.CodeIntelliSense.applyTabIndent === 'function') {
+            window.CodeIntelliSense.applyTabIndent(S.dom.editor, e.shiftKey);
+          }
+          onEditorChange();
+        } else if (e.key === 'Enter') {
           const ed = S.dom.editor;
           const start = ed.selectionStart;
           const end = ed.selectionEnd;
-          let inserted = false;
-          try {
-            inserted = Boolean(document.execCommand && document.execCommand('insertText', false, '    '));
-          } catch (_) {}
-          if (!inserted) {
-            ed.value = ed.value.substring(0, start) + '    ' + ed.value.substring(end);
-            ed.selectionStart = ed.selectionEnd = start + 4;
+          const val = ed.value;
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          const currentLine = val.substring(lineStart, start);
+          const match = currentLine.match(/^(\s*)/);
+          let indent = match ? match[1] : '';
+          if (currentLine.trimEnd().endsWith(':')) {
+            indent += '    ';
           }
-          onEditorChange();
+          if (indent.length > 0) {
+            e.preventDefault();
+            const insertText = '\n' + indent;
+            let inserted = false;
+            try {
+              inserted = Boolean(document.execCommand && document.execCommand('insertText', false, insertText));
+            } catch (_) {
+              inserted = false;
+            }
+            if (!inserted) {
+              ed.value = val.substring(0, start) + insertText + val.substring(end);
+              ed.selectionStart = ed.selectionEnd = start + insertText.length;
+              ed.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            onEditorChange();
+          }
         }
       });
 

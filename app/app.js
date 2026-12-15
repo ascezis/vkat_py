@@ -811,19 +811,8 @@
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
-        const val = ed.value;
-        let inserted = false;
-        try {
-          inserted = Boolean(document.execCommand && document.execCommand('insertText', false, '    '));
-        } catch (_) {
-          inserted = false;
-        }
-        if (!inserted) {
-          ed.value = val.substring(0, start) + '    ' + val.substring(end);
-          ed.selectionStart = ed.selectionEnd = start + 4;
-          ed.dispatchEvent(new Event('input', { bubbles: true }));
+        if (window.CodeIntelliSense && typeof window.CodeIntelliSense.applyTabIndent === 'function') {
+          window.CodeIntelliSense.applyTabIndent(ed, e.shiftKey);
         }
         if (dom.highlighter) {
           dom.highlighter.update();

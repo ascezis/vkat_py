@@ -7,11 +7,11 @@
 
   // Ключевые слова Python
   const CONTROL_KEYWORDS = new Set([
-    'if', 'elif', 'else', 'for', 'while', 'return', 'break', 'continue', 'pass', 'try', 'except', 'finally', 'yield'
+    'if', 'elif', 'else', 'for', 'while', 'return', 'break', 'continue', 'pass', 'try', 'except', 'finally', 'raise', 'yield'
   ]);
 
   const OTHER_KEYWORDS = new Set([
-    'def', 'class', 'import', 'from', 'as', 'in', 'is', 'not', 'and', 'or', 'lambda', 'global', 'nonlocal', 'assert'
+    'def', 'class', 'import', 'from', 'as', 'in', 'is', 'not', 'and', 'or', 'lambda', 'global', 'nonlocal', 'assert', 'with', 'del'
   ]);
 
   const BUILTIN_FUNCS = new Set([
@@ -155,10 +155,10 @@
     // 1: Комментарии: #...
     // 2: Тройные строки: """...""" или '''...''' (с опциональным префиксом f/r/b/u)
     // 3: Обычные строки: "..." или '...' (с опциональным префиксом f/r/b/u)
-    // 4: Числа: 123, 3.14
+    // 4: Числа: 123, 3.14, 1_000_000, 0x1F, 0b101, 0o77, 1e3, 1.5e-2
     // 5: Идентификаторы: слова
     // 6: Операторы и пунктуация
-    const tokenRegex = /(#.*$)|((?:[fF][rR]?|[rR][fF]|[rR][bB]|[bB][rR]|[rRuUbB])?(?:"""[\s\S]*?"""|'''[\s\S]*?'''))|((?:[fF][rR]?|[rR][fF]|[rR][bB]|[bB][rR]|[rRuUbB])?(?:"(?:\\.|[^"\n\\])*"|'(?:\\.|[^'\n\\])*'))|(\b\d+(?:\.\d+)?\b)|(\b[a-zA-Z_]\w*\b)|([^\s\w#"'`]+)/gm;
+    const tokenRegex = /(#.*$)|((?:[fF][rR]?|[rR][fF]|[rR][bB]|[bB][rR]|[rRuUbB])?(?:"""[\s\S]*?"""|'''[\s\S]*?'''))|((?:[fF][rR]?|[rR][fF]|[rR][bB]|[bB][rR]|[rRuUbB])?(?:"(?:\\.|[^"\n\\])*"|'(?:\\.|[^'\n\\])*'))|(\b0[xX][0-9a-fA-F_]+\b|\b0[bB][01_]+\b|\b0[oO][0-7_]+\b|\b\d[\d_]*(?:\.[\d_]*)?(?:[eE][+-]?\d[\d_]*)?\b|\.\d[\d_]*(?:[eE][+-]?\d[\d_]*)?\b)|(\b[a-zA-Z_]\w*\b)|([^\s\w#"'`]+)/gm;
 
     let html = '';
     let lastIndex = 0;

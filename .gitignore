@@ -28,3 +28,8 @@ patches/
 
 # Локальный e2e-профиль браузера (dev/verify_sandbox_e2e.py)
 dev/.edge_profile_sandbox/
+
+# Приватная консоль преподавателя и матрица парных задач с решениями
+# (репозиторий публичный — не должны попадать в коммиты и на сайт)
+connect-console/
+pair_matrices.md

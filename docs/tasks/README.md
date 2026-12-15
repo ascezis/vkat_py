@@ -210,11 +210,11 @@ npx -y -p typescript@5.5.4 tsc -p jsconfig.json --noEmit --pretty false
 
 | № | ID | Волна | Задание | Ориентир | Статус |
 |---|---|---|---|---|---|
-| 1 | A1 | 1 | [Строгое сравнение вывода](A1-strict-output.md) | 1–2 ч | не начато |
-| 2 | A2 | 1 | [Одна копия JS-функций чекера](A2-single-matcher-copy.md) | 1 ч | не начато |
+| 1 | A1 | 1 | [Строгое сравнение вывода](A1-strict-output.md) | 1–2 ч | сделано |
+| 2 | A2 | 1 | [Одна копия JS-функций чекера](A2-single-matcher-copy.md) | 1 ч | сделано |
 | 3 | B1 | 1 | [`run_tests.py` на реальном контенте](B1-tests-on-real-content.md) | 1–2 ч | не начато |
 | 4 | B2 | 1 | [Публикация и релиз под гейтами](B2-gated-publish.md) | 0,5 ч | не начато |
-| 5 | B3 | 1 | [Эталоны для всех задач](B3-references-for-all-tasks.md) | 0,5–1 ч | не начато |
+| 5 | B3 | 1 | [Эталоны для всех задач](B3-references-for-all-tasks.md) | 0,5–1 ч | сделано |
 | 6 | C1 | 1 | [Глифы без ответов](C1-glyphs-without-answers.md) | 1–1,5 ч | не начато |
 | 7 | C2 | 1 | [Шпаргалка и подсказки](C2-cheatsheet-and-hints.md) | 1–1,5 ч | не начато |
 | 8 | C3 | 1 | [Честный текст про отправку данных](C3-honest-privacy-text.md) | 15 мин | не начато |

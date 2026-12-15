@@ -3158,6 +3158,8 @@ body {
   z-index: 1000;
   width: 360px;
   max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
   background: var(--bg-panel);
   border: 1px solid var(--border-strong);
   border-radius: 0;

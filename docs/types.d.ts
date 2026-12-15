@@ -64,6 +64,8 @@ interface TaskTest {
   returns?: unknown;
   /** Ожидаемый перехваченный stdout вызова. */
   stdout?: string;
+  /** Точное имя класса исключения для call. Задаётся без returns и stdout. */
+  raises?: string;
   /** Строки ввода stdin для изолированного прогона теста. */
   stdin?: string;
   /** Скрытый тест: ученику показывается hint, а не diff вывода. */

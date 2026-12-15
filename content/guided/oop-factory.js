@@ -116,7 +116,7 @@ window.COURSE_TOPICS.push({
       "explanation": [
         "Чтобы добавить вариант, нужен новый класс и новая ветка в фабрике. Код вызова не меняется."
       ],
-      "assignment": "Добавь класс Post с методом cost(weight), возвращающим 100 + 20 * weight, и научи фабрику make_delivery создавать его для строки \"post\". Функцию delivery_cost не меняй. Остальные настройки должны работать как раньше: pickup стоит 0, courier стоит 200 + 50 * weight, на любую другую строку фабрика вызывает ValueError.",
+      "assignment": "Добавь класс <code>Post</code> с методом <code>cost(weight)</code>, который возвращает <code>100 + 20 * weight</code>. Фабрика <code>make_delivery(kind)</code> принимает строку и возвращает объект: <code>Pickup()</code> для <code>pickup</code>, <code>Courier()</code> для <code>courier</code>, <code>Post()</code> для <code>post</code>. Для любой другой строки подними <code>ValueError</code>. <code>delivery_cost(kind, weight)</code> уже получает объект и возвращает его <code>cost(weight)</code>. Оставь эту функцию без изменений.",
       "starterCode": "class Pickup:\n    def cost(self, weight):\n        return 0\n\n\nclass Courier:\n    def cost(self, weight):\n        return 200 + 50 * weight\n\n\ndef make_delivery(kind):\n    if kind == \"pickup\":\n        return Pickup()\n    if kind == \"courier\":\n        return Courier()\n    raise ValueError(\"неизвестная доставка: \" + kind)\n\n\ndef delivery_cost(kind, weight):\n    return make_delivery(kind).cost(weight)\n",
       "hints": [
         "Новый класс устроен как Pickup и Courier.",
@@ -140,6 +140,10 @@ window.COURSE_TOPICS.push({
           "call": "delivery_cost('pickup', 7)",
           "returns": 0,
           "hidden": true
+        },
+        {
+          "call": "make_delivery('drone')",
+          "raises": "ValueError"
         }
       ]
     },
@@ -186,7 +190,7 @@ window.COURSE_TOPICS.push({
       "explanation": [
         "Фабрики выбирают объекты, стратегии считают. Здесь они работают вместе."
       ],
-      "assignment": "Напиши функцию checkout_total(amount, weight, delivery_kind, discount_kind). Фабрика доставки make_delivery уже есть. Добавь простую фабрику скидок make_discount с настройками: \"none\" (скидка 0), \"ten_percent\" (amount * 10 // 100), \"fixed_100\" (100, но не больше amount). Итог: amount минус скидка плюс стоимость доставки. Сначала проверяется доставка: если она неизвестна, функция возвращает \"неизвестная доставка: \" и настройку без изменений; затем скидка: \"неизвестная скидка: \" и настройка.",
+      "assignment": "Напиши фабрику <code>make_discount(kind)</code>. Она принимает строку и возвращает объект с методом <code>discount(amount)</code>. Метод возвращает размер скидки: <code>0</code> для <code>none</code>, <code>amount * 10 // 100</code> для <code>ten_percent</code> и <code>min(100, amount)</code> для <code>fixed_100</code>. Для любой другой строки фабрика поднимает <code>ValueError</code>.<br><br>Напиши <code>checkout_total(amount, weight, delivery_kind, discount_kind)</code>. Сначала получи доставку через готовую <code>make_delivery</code>, затем скидку через <code>make_discount</code>. Верни сумму заказа за вычетом скидки плюс стоимость доставки. Если фабрика доставки поднимает <code>ValueError</code>, верни строку «неизвестная доставка: » и исходную настройку. Если фабрика скидок поднимает <code>ValueError</code>, верни строку «неизвестная скидка: » и исходную настройку.",
       "starterCode": "class Pickup:\n    def cost(self, weight):\n        return 0\n\n\nclass Courier:\n    def cost(self, weight):\n        return 200 + 50 * weight\n\n\nclass Post:\n    def cost(self, weight):\n        return 100 + 20 * weight\n\n\nDELIVERIES = {\"pickup\": Pickup, \"courier\": Courier, \"post\": Post}\n\n\ndef make_delivery(kind):\n    if kind not in DELIVERIES:\n        raise ValueError(\"неизвестная доставка: \" + kind)\n    return DELIVERIES[kind]()\n\n\ndef checkout_total(amount, weight, delivery_kind, discount_kind):\n    pass\n",
       "hints": [
         "Скидкам нужен метод discount(amount), как у стратегий из прошлой темы.",
@@ -194,6 +198,26 @@ window.COURSE_TOPICS.push({
         "Создай доставку раньше скидки: тогда ошибка доставки возникнет первой."
       ],
       "tests": [
+        {
+          "call": "make_discount('none').discount(200)",
+          "returns": 0
+        },
+        {
+          "call": "make_discount('ten_percent').discount(129)",
+          "returns": 12
+        },
+        {
+          "call": "make_discount('fixed_100').discount(50)",
+          "returns": 50
+        },
+        {
+          "call": "make_discount('fixed_100').discount(250)",
+          "returns": 100
+        },
+        {
+          "call": "make_discount('promo')",
+          "raises": "ValueError"
+        },
         {
           "call": "checkout_total(2000, 2, 'courier', 'ten_percent')",
           "returns": 2100

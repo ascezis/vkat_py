@@ -313,6 +313,11 @@
           const inputNote = testResult.stdin !== undefined ? ` при вводе "${testResult.stdin.replace(/\n/g, '↵')}"` : '';
           const callNote = testResult.call ? `вызове \`${testResult.call}\`` : 'выполнении';
           subMsg = `При ${callNote}${inputNote} произошла ошибка: ${lastLine}`;
+        } else if (testResult.type === 'raises_mismatch') {
+          const actual = testResult.raised
+            ? `Возникло исключение ${testResult.actual}.`
+            : `Функция вернула ${testResult.actual}.`;
+          subMsg = `При вызове \`${testResult.call}\` ожидалось исключение ${testResult.expected}. ${actual}`;
         } else if (testResult.type === 'returns_mismatch') {
           let expVal = testResult.expected;
           if (expVal === true) expVal = 'True';

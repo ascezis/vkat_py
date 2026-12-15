@@ -1699,6 +1699,15 @@ def _run_task_tests(tests_json, user_code=None, strict=False):
         has_expected_stdout = "stdout" in t
         is_hidden = bool(t.get("hidden"))
         test_stdin = t.get("stdin")
+        expected_raise = t.get("raises")
+
+        if "raises" in t and (
+            not call_expr or not isinstance(expected_raise, str) or not expected_raise.isidentifier()
+            or has_expected_ret or has_expected_stdout
+        ):
+            return _json.dumps({"passed": False, "type": "error", "call": call_expr,
+                                "error": "Для raises нужен вызов и имя класса исключения без returns или stdout.",
+                                "hidden": is_hidden})
 
         if call_expr:
             buf = _io_.StringIO()
@@ -1707,6 +1716,7 @@ def _run_task_tests(tests_json, user_code=None, strict=False):
             call_err = None
             func_not_found = None
             ret_val = None
+            actual_raise = None
 
             if test_stdin is not None:
                 if isinstance(test_stdin, list):
@@ -1718,17 +1728,17 @@ def _run_task_tests(tests_json, user_code=None, strict=False):
 
             try:
                 ret_val = eval(call_expr, user_ns)
-            except NameError as ne:
-                m = _re_.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", call_expr.strip())
-                fn = m.group(1) if m else None
-                if fn and f"name '{fn}' is not defined" in str(ne):
-                    func_not_found = fn
-                else:
-                    call_err = _clean_tb(_tb_.format_exc())
-            except BaseException:
+            except BaseException as exc:
                 # BaseException: SystemExit из функции ученика не должен ронять
                 # весь вызов _run_task_tests.
-                call_err = _clean_tb(_tb_.format_exc())
+                actual_raise = type(exc).__name__
+                if isinstance(exc, NameError):
+                    m = _re_.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", call_expr.strip())
+                    fn = m.group(1) if m else None
+                    if fn and f"name '{fn}' is not defined" in str(exc):
+                        func_not_found = fn
+                if not func_not_found and expected_raise is None:
+                    call_err = _clean_tb(_tb_.format_exc())
             finally:
                 _sys_.stdout = old_out
                 captured_stdout = buf.getvalue()
@@ -1736,6 +1746,13 @@ def _run_task_tests(tests_json, user_code=None, strict=False):
             if func_not_found:
                 return _json.dumps({"passed": False, "type": "not_found",
                                     "func": func_not_found, "call": call_expr, "hidden": is_hidden})
+            if expected_raise is not None:
+                if actual_raise != expected_raise:
+                    return _json.dumps({"passed": False, "type": "raises_mismatch",
+                                        "call": call_expr, "expected": expected_raise,
+                                        "actual": actual_raise if actual_raise is not None else repr(ret_val),
+                                        "raised": actual_raise is not None, "hidden": is_hidden})
+                continue
             if call_err:
                 return _json.dumps({"passed": False, "type": "error",
                                     "call": call_expr, "error": call_err, "hidden": is_hidden})

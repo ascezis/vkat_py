@@ -179,9 +179,12 @@
       dom.checkMigrateLegacy.checked = hasLegacy;
     }
 
-    requestAnimationFrame(() => {
-      if (dom.inputProfileName) dom.inputProfileName.focus();
-    });
+    // При первом открытии страницы первым в порядке Tab остаётся skip-link.
+    if (!isFirst) {
+      requestAnimationFrame(() => {
+        if (dom.inputProfileName) dom.inputProfileName.focus();
+      });
+    }
   }
 
   // ─── Выбор и активация профиля ───────────────────────────────────────────────

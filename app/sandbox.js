@@ -669,17 +669,13 @@ for t in tests:
           if (indent.length > 0) {
             e.preventDefault();
             const insertText = '\n' + indent;
-            let inserted = false;
-            try {
-              inserted = Boolean(document.execCommand && document.execCommand('insertText', false, insertText));
-            } catch (_) {
-              inserted = false;
-            }
-            if (!inserted) {
+            if (typeof ed.setRangeText === 'function') {
+              ed.setRangeText(insertText, start, end, 'end');
+            } else {
               ed.value = val.substring(0, start) + insertText + val.substring(end);
               ed.selectionStart = ed.selectionEnd = start + insertText.length;
-              ed.dispatchEvent(new Event('input', { bubbles: true }));
             }
+            ed.dispatchEvent(new Event('input', { bubbles: true }));
             onEditorChange();
           }
         }

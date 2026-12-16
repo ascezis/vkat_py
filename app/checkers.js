@@ -230,7 +230,7 @@
     const makeups = window.Vkat.get('makeups');
     const isMakeup = !!makeups.task;
     const task = makeups.task || window.VkatApp.getCurrentTask();
-    if (!task || state.isChecking) return;
+    if (!task || state.isChecking || (isMakeup && dom.editor.readOnly)) return;
     const code = dom.editor.value;
     const isCurrent = () => isMakeup
       ? makeups.task === task && dom.editor.value === code

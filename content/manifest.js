@@ -92,6 +92,7 @@ window.VKAT_MANIFEST = {
     'app/renderers.js',
     'app/checkers.js',
     'app/makeup-contract.js',
+    'app/makeup-sync.js',
     'app/makeups.js',
     'app/connect.js',
     'app/help.js',

@@ -110,6 +110,7 @@
      * Обработка парных символов и навигации по подсказкам
      */
     handleKeyDown(e) {
+      if (this.textarea.readOnly) return;
       const start = this.textarea.selectionStart;
       const end = this.textarea.selectionEnd;
       const val = this.textarea.value;
@@ -255,6 +256,7 @@
      * Поиск текущего слова при вводе
      */
     handleInput() {
+      if (this.textarea.readOnly) return;
       const pos = this.textarea.selectionStart;
       const val = this.textarea.value;
 

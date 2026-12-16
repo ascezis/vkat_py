@@ -303,6 +303,7 @@
       </div>
 
       <div class="start-note">прогресс сохраняется на этом устройстве</div>
+      <p id="makeup-link-status" class="start-note" role="status" hidden></p>
       <div id="start-status" class="status-badge">Загрузка Python...</div>
     </div>
     <div class="bottombar">
@@ -312,26 +313,40 @@
   </div>
 
   <dialog id="makeup-library" aria-labelledby="makeup-heading">
-    <div class="topbar">
-      <h2 id="makeup-heading">Отработки</h2>
-      <form method="dialog"><button class="btn-tree-toggle">Закрыть</button></form>
+    <div class="makeup-library-header">
+      <h2 id="makeup-heading"><span class="heading-prompt" aria-hidden="true">&gt;</span> Отработки</h2>
+      <form method="dialog"><button class="modal-close-icon" aria-label="Закрыть">×</button></form>
     </div>
     <div class="makeup-files">
       <input type="file" id="makeup-file" accept=".vkat" hidden aria-label="Файл отработки">
-      <button type="button" id="makeup-import" class="btn-primary">Открыть файл .vkat</button>
       <p id="makeup-error" role="alert"></p>
+      <p id="makeup-empty" hidden>Открой файл .vkat, который выдал преподаватель.</p>
       <div id="makeup-list"></div>
+    </div>
+    <div class="makeup-library-footer">
+      <button type="button" id="makeup-import" class="btn-start" autofocus>Открыть файл .vkat</button>
     </div>
   </dialog>
 
   <!-- ЭКРАН 2: УРОК -->
   <div id="screen-lesson" class="screen">
-    <div id="makeup-bar" class="topbar">
-      <button class="btn-tree-toggle" id="makeup-home">← В главное меню</button>
-      <strong id="makeup-title"></strong>
-      <select id="makeup-task" aria-label="Задание отработки"></select>
-      <span id="makeup-status" role="status"></span>
-    </div>
+    <header id="makeup-bar">
+      <button type="button" class="btn-tree-toggle" id="makeup-home">← В главное меню</button>
+      <div class="makeup-context">
+        <strong id="makeup-title"></strong>
+        <span id="makeup-student"></span>
+      </div>
+      <label id="makeup-task-picker" class="makeup-task-picker">
+        <span class="sr-only">Задание отработки</span>
+        <select id="makeup-task"></select>
+      </label>
+      <div class="makeup-progress">
+        <span id="makeup-count"></span>
+        <progress id="makeup-progress" aria-label="Решённые задания"></progress>
+        <span id="makeup-status" role="status"></span>
+        <span id="makeup-sync-status" role="status" hidden></span>
+      </div>
+    </header>
     <!-- Для теории: полноэкранная панель чтения -->
     <div id="pane-theory" class="pane-theory" style="display: none;">
       <div class="theory-layout">
@@ -398,6 +413,8 @@
             <button id="btn-skip" class="btn-skip" style="display: none;">Пропустить</button>
             <button id="btn-run" class="btn-run">Проверить</button>
             <button id="btn-next" class="btn-next">Следующее задание</button>
+            <button type="button" id="makeup-submit" class="btn-run" hidden>Сдать отработку</button>
+            <button type="button" id="makeup-send" class="btn-run" hidden>Отправить преподавателю</button>
           </div>
         </div>
 

@@ -564,6 +564,7 @@
       if (state.gridWarp) state.gridWarp.resume();
       if (wasStart && screen === 'advanced') animateScreenSlide(dom.screenStart, 'screen-slide-right');
       if ((wasAdvanced && screen === 'start') || wasProjects) animateScreenSlide(dom.screenStart, 'screen-slide-left');
+      makeups.openLink();
     } else {
       stopTypewriter();
       if (state.gridWarp) state.gridWarp.pause();
@@ -832,6 +833,7 @@
     dom.editor.addEventListener('keydown', function (e) {
       // this = DOM-элемент редактора (addEventListener); алиас для точных типов
       const ed = /** @type {HTMLTextAreaElement} */ (this);
+      if (ed.readOnly) return;
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         e.preventDefault();
         window.VkatCheckers.runCheck();

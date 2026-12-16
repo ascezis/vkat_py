@@ -3,6 +3,7 @@
   'use strict';
 
   const contract = window.Vkat.get('makeupContract');
+  const sync = window.Vkat.get('makeupSync');
   let session = null;
   let task = null;
   let item = null;
@@ -11,7 +12,70 @@
   let countedUntil = 0;
   let remainder = 0;
   let dirty = false;
+  let linkKey;
+  let linkRequest = 0;
+  const credentials = new Map();
   const byId = id => document.getElementById(id);
+  const recordKey = assignment => assignment.assignmentId + ':' + assignment.revision;
+
+  async function openLink() {
+    const profile = window.VkatStorage.getActiveProfileSync();
+    if (!profile) return;
+    const savedKeys = window.VkatStorage.getMakeupCredentials(profile.id);
+    for (const [id, key] of Object.entries(savedKeys)) {
+      credentials.set(profile.id + ':' + id, key);
+    }
+    if (Object.keys(savedKeys).length) {
+      try {
+        for (const record of window.VkatStorage.listMakeups()) queue(profile.id, record);
+      } catch {
+        // Ошибка чтения профиля отображается при открытии списка отработок.
+      }
+    }
+    if (!linkKey) return;
+    const key = linkKey;
+    linkKey = null;
+    const request = ++linkRequest;
+    const status = byId('makeup-link-status');
+    status.hidden = false;
+    status.textContent = 'Загружаем выданную отработку…';
+    try {
+      const response = await fetch('/api/v1/assignment', {
+        headers: { Authorization: 'Bearer ' + key },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error('Ссылка недоступна. Запроси новую ссылку или файл .vkat.');
+      const body = await response.text();
+      if (new Blob([body]).size > contract.maxBytes) throw new Error('Комплект превышает 2 МиБ.');
+      const assignment = contract.parse(body);
+      if (request !== linkRequest || window.VkatStorage.getActiveProfileSync()?.id !== profile.id) return;
+      const previous = window.VkatStorage.listMakeups().find(record =>
+        recordKey(record.assignment) === recordKey(assignment));
+      if (previous && !contract.samePacket(previous.assignment, assignment)) {
+        throw new Error('У этой выдачи уже есть другой комплект. Уточни ссылку у преподавателя.');
+      }
+      const record = previous || createRecord(assignment);
+      if (!previous) window.VkatStorage.saveMakeup(profile.id, record, null);
+      credentials.set(profile.id + ':' + recordKey(assignment), key);
+      window.VkatStorage.saveMakeupCredential(profile.id, recordKey(assignment), key);
+      queue(profile.id, record, true);
+      status.hidden = true;
+      openRecord(record);
+    } catch (error) {
+      if (request !== linkRequest) return;
+      status.textContent = error instanceof TypeError || error.name === 'TimeoutError'
+        ? 'Сервер отработок недоступен. Попроси файл .vkat или открой ссылку ещё раз позже.'
+        : error.message;
+    }
+  }
+
+  function credentialFor(profileId, assignment) {
+    return credentials.get(profileId + ':' + recordKey(assignment));
+  }
+
+  function queue(profileId, record, immediate = false) {
+    sync.queue(profileId, record, credentialFor(profileId, record.assignment), immediate);
+  }
 
   function createRecord(assignment) {
     const { assignmentId, revision, template } = assignment;
@@ -39,15 +103,28 @@
     const error = byId('makeup-error');
     error.textContent = '';
     list.replaceChildren();
+    const empty = byId('makeup-empty');
+    empty.hidden = true;
     try {
       const records = window.VkatStorage.listMakeups();
+      empty.hidden = records.length > 0;
       for (const record of records) {
         const { assignment } = record;
         const button = document.createElement('button');
-        button.className = 'btn-tree-toggle';
+        button.className = 'makeup-record';
         const title = document.createElement('strong');
         title.textContent = assignment.template.title;
-        button.append(title, assignment.studentLabel + ' · раунд ' + assignment.revision + ' · ' + summary(record));
+        const info = document.createElement('span');
+        info.className = 'makeup-record-info';
+        info.textContent = assignment.studentLabel + ' · раунд ' + assignment.revision;
+        const progress = document.createElement('span');
+        progress.className = 'makeup-record-progress';
+        progress.textContent = record.receipt ? 'Отчёт принят' : record.report ? 'Отчёт готов' : summary(record);
+        const arrow = document.createElement('span');
+        arrow.className = 'makeup-record-arrow';
+        arrow.textContent = '→';
+        arrow.setAttribute('aria-hidden', 'true');
+        button.append(title, info, progress, arrow);
         button.addEventListener('click', () => openRecord(record));
         list.append(button);
       }
@@ -107,7 +184,8 @@
     dialog.close();
     session = { record, profileId: window.VkatStorage.getActiveProfileSync().id };
     const { assignment } = record;
-    byId('makeup-title').textContent = assignment.template.title + ' · ' + assignment.studentLabel;
+    byId('makeup-title').textContent = assignment.template.title;
+    byId('makeup-student').textContent = assignment.studentLabel + ' · раунд ' + assignment.revision;
     window.VkatApp.showScreen('makeup');
     render();
   }
@@ -127,9 +205,11 @@
     dom.editor.scrollLeft = 0;
     const select = /** @type {HTMLSelectElement} */ (byId('makeup-task'));
     select.replaceChildren(...assignment.template.tasks.map((source, i) => new Option('', String(i))));
+    byId('makeup-task-picker').hidden = assignment.template.tasks.length === 1;
     select.selectedIndex = index;
     remainder = 0;
-    lastActivity = countedUntil = performance.now();
+    countedUntil = performance.now();
+    lastActivity = record.report ? 0 : countedUntil;
     refresh();
   }
 
@@ -140,15 +220,38 @@
   function refresh(message = '') {
     const { record } = session;
     const status = byId('makeup-status');
+    const items = record.progress.items;
+    const progress = /** @type {HTMLProgressElement} */ (byId('makeup-progress'));
+    progress.max = items.length;
+    progress.value = items.filter(entry => entry.passed).length;
+    const count = byId('makeup-count');
+    const label = summary(record);
+    if (count.textContent !== label) count.textContent = label;
     status.classList.toggle('error', !!message);
-    status.textContent = summary(record) + ' · ' + (message || (dirty ? 'Сохранение…' : 'Сохранено'));
+    const saveStatus = message || (record.receipt ? 'Отчёт принят' : record.report ? 'Готов к отправке' :
+      dirty ? 'Сохранение…' : 'Сохранено');
+    if (status.textContent !== saveStatus) status.textContent = saveStatus;
+    const syncStatus = byId('makeup-sync-status');
+    const delivery = record.receipt ? '' : sync.status(session.profileId, record.assignment) || '';
+    if (syncStatus.textContent !== delivery) syncStatus.textContent = delivery;
+    syncStatus.hidden = !delivery;
     const select = /** @type {HTMLSelectElement} */ (byId('makeup-task'));
     record.progress.items.forEach((entry, i) => {
       const title = record.assignment.template.tasks[i].title;
       const label = (entry.passed ? '✓ ' : '') + (i + 1) + '. ' + title;
       if (select.options[i].textContent !== label) select.options[i].textContent = label;
     });
-    window.VkatApp.dom.btnNext.style.display = item.passed && !complete() ? 'inline-block' : 'none';
+    const dom = window.VkatApp.dom;
+    dom.btnNext.style.display = item.passed && !complete() ? 'inline-block' : 'none';
+    dom.editor.readOnly = Boolean(record.report);
+    dom.btnRun.hidden = Boolean(record.report);
+    const submit = byId('makeup-submit');
+    submit.hidden = !complete();
+    const credential = credentialFor(session.profileId, record.assignment);
+    const send = byId('makeup-send');
+    send.hidden = !complete() || !credential || Boolean(record.receipt);
+    send.textContent = record.report ? 'Повторить отправку' : 'Отправить преподавателю';
+    submit.textContent = record.report || !send.hidden ? 'Скачать отчёт' : 'Сдать отработку';
   }
 
   function accountTime() {
@@ -164,7 +267,7 @@
   }
 
   function activity() {
-    if (!session || document.hidden) return;
+    if (!session || session.record.report || document.hidden) return;
     accountTime();
     lastActivity = countedUntil = performance.now();
   }
@@ -172,7 +275,7 @@
   function save() {
     clearTimeout(timer);
     accountTime();
-    if (!dirty) return;
+    if (!dirty) return true;
     const { record, profileId } = session;
     const progress = record.progress;
     const previous = progress.sequence;
@@ -182,14 +285,17 @@
       window.VkatStorage.saveMakeup(profileId, record, previous);
       dirty = false;
       refresh();
+      queue(profileId, record);
+      return true;
     } catch (err) {
       progress.sequence = previous;
       refresh(err instanceof DOMException ? 'Не сохранено. Проверьте свободное место.' : err.message);
+      return false;
     }
   }
 
   function edit(code) {
-    if (!session || item.code === code) return;
+    if (!session || session.record.report || item.code === code) return;
     item.code = code;
     item.passed = false;
     window.VkatApp.dom.resultBox.classList.remove('visible');
@@ -207,6 +313,7 @@
   }
 
   function openedHint() {
+    if (session.record.report) return;
     item.hintsOpened++;
     dirty = true;
     save();
@@ -229,15 +336,112 @@
 
   function leave() {
     save();
-    window.VkatApp.dom.screenLesson.classList.remove('makeup-mode');
+    const dom = window.VkatApp.dom;
+    dom.screenLesson.classList.remove('makeup-mode');
+    dom.editor.readOnly = false;
+    dom.btnRun.hidden = false;
+    byId('makeup-submit').hidden = true;
+    byId('makeup-send').hidden = true;
     session = task = item = null;
     dirty = false;
   }
 
+  function prepareReport() {
+    if (!session || !complete() || window.VkatApp.state.isChecking) return;
+    const { record } = session;
+    const { assignmentId, revision } = record.assignment;
+    if (!record.report) {
+      accountTime();
+      const report = {
+        schemaVersion: 1, kind: 'report', assignmentId, revision,
+        reportId: reportId(), submittedAt: new Date().toISOString(),
+        items: record.progress.items.map(entry => ({ ...entry }))
+      };
+      if (report.items.some(entry => !entry.code.trim() || [...entry.code].length > 32768)) {
+        refresh('Код каждого решения должен содержать от 1 до 32 768 символов.');
+        return;
+      }
+      if (reportBlob(report).size > contract.maxBytes) {
+        refresh('Отчёт превышает 2 МиБ. Сократи решения и проверь их снова.');
+        return;
+      }
+      record.report = report;
+      lastActivity = 0;
+      dirty = true;
+      if (!save()) {
+        delete record.report;
+        lastActivity = countedUntil = performance.now();
+        return;
+      }
+      byId('autocomplete-popup').style.display = 'none';
+    }
+
+    return record.report;
+  }
+
+  function submitReport() {
+    const report = prepareReport();
+    if (!report) return;
+    const record = session.record;
+    const url = URL.createObjectURL(reportBlob(report));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = record.assignment.template.templateId + '-' + record.report.reportId + '.vkat-report';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    byId('makeup-submit').focus();
+  }
+
+  function sendReport() {
+    if (!session || !prepareReport()) return;
+    queue(session.profileId, session.record, true);
+  }
+
+  function syncChanged(profileId, assignment, receipt) {
+    if (session?.profileId !== profileId || recordKey(session.record.assignment) !== recordKey(assignment)) return;
+    if (receipt && receipt.reportId === session.record.report?.reportId) {
+      session.record.receipt = receipt;
+      if (document.activeElement === byId('makeup-send')) byId('makeup-submit').focus();
+    }
+    refresh();
+  }
+
+  function reportBlob(report) {
+    return new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' });
+  }
+
+  function reportId() {
+    // getRandomValues доступен и в локальной сети при запуске по HTTP.
+    const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 15) | 64;
+    bytes[8] = (bytes[8] & 63) | 128;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+  }
+
+  function readLink() {
+    const fragment = /^#makeup=([A-Za-z0-9_-]{43})$/.exec(window.location.hash);
+    if (!fragment || !/^https?:$/.test(window.location.protocol)) return false;
+    linkKey = fragment[1];
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return true;
+  }
+
   function init() {
+    sync.init(syncChanged);
+    readLink();
+    window.addEventListener('hashchange', () => {
+      if (!readLink() || !window.VkatStorage.getActiveProfileSync()) return;
+      if (session && !save()) return;
+      window.VkatApp.showScreen('start');
+    });
     const input = /** @type {HTMLInputElement} */ (byId('makeup-file'));
     byId('btn-makeups').addEventListener('click', showLibrary);
     byId('makeup-import').addEventListener('click', () => input.click());
+    byId('makeup-submit').addEventListener('click', submitReport);
+    byId('makeup-send').addEventListener('click', sendReport);
     input.addEventListener('change', () => {
       const file = input.files[0];
       input.value = '';
@@ -263,5 +467,5 @@
     window.addEventListener('pagehide', () => { if (session) save(); });
   }
 
-  window.Vkat.define('makeups', { init, leave, edit, checked, openedHint, complete, next, get task() { return task; } });
+  window.Vkat.define('makeups', { init, openLink, leave, edit, checked, openedHint, complete, next, get task() { return task; } });
 })(window);

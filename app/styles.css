@@ -96,44 +96,147 @@ body {
 
 #makeup-library {
   margin: auto;
-  width: min(520px, 94vw);
+  width: min(540px, calc(100% - 32px));
+  max-height: min(680px, calc(100dvh - 32px));
   background: var(--bg-panel);
   color: var(--text);
   border: 1px solid var(--border-strong);
   padding: 0;
 }
+#makeup-library[open] { display: flex; flex-direction: column; }
 #makeup-library::backdrop { background: rgb(0 0 0 / 75%); }
-#makeup-heading { font-size: 20px; }
-.makeup-files { padding: 20px 24px; }
-#makeup-error:not(:empty) { margin-top: 16px; color: var(--brand-orange); }
-#makeup-list button {
-  display: block;
+.makeup-library-header,
+.makeup-library-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+}
+.makeup-library-header { border-bottom: 1px solid var(--border); }
+.makeup-library-header .modal-close-icon { position: static; min-width: 32px; min-height: 32px; }
+.makeup-library-footer { border-top: 1px solid var(--border); justify-content: flex-end; }
+#makeup-import { padding: 10px 16px; }
+#makeup-import:disabled { opacity: 0.6; cursor: wait; }
+#makeup-heading { margin: 0; font-size: 22px; font-weight: 600; }
+.makeup-files { padding: 20px 24px; overflow-y: auto; min-height: 0; }
+#makeup-empty,
+#makeup-error { font-size: 15px; line-height: 1.6; margin: 0; }
+#makeup-empty { color: var(--text-muted); }
+#makeup-error:not(:empty) {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-left: 2px solid var(--error);
+  background: var(--bg-panel-alt);
+}
+#makeup-error:not(:empty)::before { content: '× '; color: var(--error); }
+#makeup-list { display: grid; gap: 8px; }
+.makeup-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'title arrow' 'info progress';
+  align-items: center;
+  gap: 6px 12px;
   text-align: left;
   width: 100%;
-  margin-top: 14px;
   padding: 14px;
-  line-height: 1.6;
+  border: 1px solid var(--border);
+  background: var(--bg-panel-alt);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
   overflow-wrap: anywhere;
 }
-#makeup-list strong { display: block; font-size: 15px; color: var(--text); }
+.makeup-record:hover { border-color: var(--border-strong); background: var(--bg); }
+.makeup-record strong { grid-area: title; font-size: 16px; font-weight: 600; }
+.makeup-record-info { grid-area: info; }
+.makeup-record-progress { grid-area: progress; }
+.makeup-record-arrow { grid-area: arrow; justify-self: end; color: var(--text-muted); }
+.makeup-record-info,
+.makeup-record-progress,
+#makeup-student,
+.makeup-progress { color: var(--text-muted); font: 12px/1.5 var(--font-mono); }
 #screen-lesson:not(.makeup-mode) #makeup-bar,
 #screen-lesson.makeup-mode > .bottombar,
 #screen-lesson.makeup-mode #visual { display: none; }
-#makeup-title { overflow-wrap: anywhere; font-size: 15px; }
+#makeup-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 240px) minmax(120px, 180px);
+  grid-template-areas: 'home context task progress';
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+#makeup-home { grid-area: home; justify-self: start; }
+@media (min-width: 861px) {
+  #makeup-bar:has(#makeup-task-picker[hidden]) {
+    grid-template-columns: auto minmax(0, 1fr) minmax(120px, 180px);
+    grid-template-areas: 'home context progress';
+  }
+}
+.makeup-context { grid-area: context; display: grid; gap: 4px; overflow-wrap: anywhere; }
+#makeup-title { font-size: 18px; font-weight: 600; }
 #makeup-title::before { content: '> '; color: var(--brand-orange); }
+.makeup-task-picker { grid-area: task; position: relative; min-width: 0; }
+.makeup-task-picker::after {
+  content: '';
+  position: absolute;
+  inset: 50% 14px auto auto;
+  width: 7px;
+  height: 7px;
+  border: solid var(--text-muted);
+  border-width: 0 1px 1px 0;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
 #makeup-task {
-  min-width: 0;
-  max-width: min(100%, 360px);
+  appearance: none;
+  width: 100%;
+  min-height: 40px;
   background: var(--bg-panel);
   color: var(--text);
   border: 1px solid var(--border-strong);
   font: 13px var(--font-mono);
-  padding: 7px;
+  text-overflow: ellipsis;
+  padding: 8px 32px 8px 12px;
 }
-#makeup-status { color: var(--text-muted); font: 12px var(--font-mono); }
-#makeup-status.error { color: var(--brand-orange); }
+.makeup-progress { grid-area: progress; display: grid; gap: 4px; overflow-wrap: anywhere; }
+#makeup-count { color: var(--text); }
+#makeup-progress { width: 100%; height: 2px; appearance: none; border: 0; background: var(--border-strong); }
+#makeup-progress::-webkit-progress-bar { background: var(--border-strong); }
+#makeup-progress::-webkit-progress-value { background: var(--text); }
+#makeup-progress::-moz-progress-bar { background: var(--text); }
+#makeup-status.error::before { content: '× '; color: var(--error); }
+#makeup-submit[hidden],
+#makeup-send[hidden],
+.makeup-mode #btn-run[hidden] { display: none; }
+.makeup-mode .btn-actions { flex-wrap: wrap; }
+.makeup-mode .editor[readonly] { cursor: text; }
+.makeup-record:focus-visible,
+#makeup-task:focus-visible,
+#makeup-import:focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 2px;
+}
 .makeup-mode .pane { min-width: 0; overflow-wrap: anywhere; }
 .makeup-mode #task-content { white-space: pre-wrap; }
+@media (max-width: 860px) {
+  #makeup-bar {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 0.6fr);
+    grid-template-areas: 'home home' 'context progress' 'task task';
+    padding: 12px 20px;
+    gap: 10px 14px;
+  }
+  #makeup-bar:has(#makeup-task-picker[hidden]) {
+    grid-template-areas: 'home home' 'context progress';
+  }
+}
+@media (max-width: 480px) {
+  .makeup-library-header, .makeup-library-footer, .makeup-files { padding: 14px 16px; }
+  .makeup-record { grid-template-areas: 'title arrow' 'info info' 'progress progress'; }
+}
 
 /* ==========================================================================
    ТОПБАР И ПРОГРЕСС

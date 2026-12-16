@@ -838,7 +838,23 @@
       throw new Error('Работа изменена в другой вкладке. Откройте её заново.');
     }
     // Одна атомарная запись. Ошибку квоты показывает сам режим отработки.
-    window.localStorage.setItem(key, JSON.stringify(record));
+    const receipt = existing?.receipt;
+    const data = receipt && receipt.reportId === record.report?.reportId ? { ...record, receipt } : record;
+    window.localStorage.setItem(key, JSON.stringify(data));
+  }
+
+  function getMakeupCredentials(profileId) {
+    try {
+      return JSON.parse(sessionGet('vkat_makeup_links:' + profileId) || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function saveMakeupCredential(profileId, key, credential) {
+    const credentials = getMakeupCredentials(profileId);
+    credentials[key] = credential;
+    sessionSet('vkat_makeup_links:' + profileId, JSON.stringify(credentials));
   }
 
   // ─── Настройки приложения и outbox CONNECT ─────────────────────────────────
@@ -924,6 +940,8 @@
   window.VkatStorage = {
     listMakeups,
     saveMakeup,
+    getMakeupCredentials,
+    saveMakeupCredential,
     KEYS,
     listProfiles,
     createProfile,

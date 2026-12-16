@@ -159,6 +159,8 @@ window.COURSE_TOPICS.push({
         { stdin: "-5\n10", stdout: "5" },
         { stdin: "0\n0", stdout: "0" }
       ],
+      // Вид числа важен: задание учит int(), сумма должна быть целой
+      strictOutput: true,
       astRequirements: {},
       improveTip: "a = int(input()) на первой строке и b = int(input()) на второй строке.",
       successMessage: "Числа из многострочного ввода успешно сложены!"
@@ -206,6 +208,8 @@ window.COURSE_TOPICS.push({
         { stdin: "5\n-5\n100", stdout: "100" },
         { stdin: "", stdout: "0" }
       ],
+      // Вид числа важен: задание учит int(), сумма должна быть целой
+      strictOutput: true,
       astRequirements: {},
       improveTip: "Не забудь преобразовать прочитанную строку в int перед добавлением к total: total += int(line).",
       successMessage: "Отличная работа с потоковым вводом и исключением EOFError!"

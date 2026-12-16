@@ -170,6 +170,11 @@ window.COURSE_TOPICS.push({
           "call": "best_of_total(100, 10, 500)",
           "returns": 0,
           "hidden": true
+        },
+        {
+          "call": "BestOf([]).discount(500)",
+          "returns": 0,
+          "hidden": true
         }
       ]
     },

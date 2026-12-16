@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css?v=3.11.0">
+  <link rel="stylesheet" href="app/styles.css?v=3.12.0">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
 <body>
+  <a href="#screen-profiles" id="skip-link" class="skip-link">Перейти к содержимому</a>
 
   <!-- ТОПБАР (общий для экранов урока и финала) -->
   <div id="app-topbar" class="topbar" style="display: none;">
@@ -143,7 +144,7 @@
         </div>
 
         <input type="password" id="input-modal-pin" class="pin-hidden-input" maxlength="4" pattern="[0-9]*"
-          inputmode="numeric" autocomplete="off">
+          inputmode="numeric" autocomplete="off" aria-label="PIN-код профиля (4 цифры)">
         <div id="pin-error-alert" class="pin-error-alert"></div>
 
         <div class="pin-modal-actions">
@@ -162,9 +163,12 @@
         </div>
         <div class="info-modal-body">
           <div class="help-item">
-            <div class="help-item-title">1. Полная автономность (всё на твоём компьютере)</div>
-            <p>Тренажёр не отправляет твои решения на сервер. Все задачи, черновики кода и прогресс сохраняются локально
-              в твоём браузере. Никаких аккаунтов, паролей от почты или интернета.</p>
+            <div class="help-item-title">1. Всё работает на твоём компьютере</div>
+            <p>Тренажёр сам проверяет твои решения на твоём компьютере: без подключения к классу они не уходят на сервер.
+              Все задачи, черновики кода и прогресс сохраняются локально в твоём браузере. Никаких аккаунтов и паролей
+              от почты.</p>
+            <p>Единственное исключение — занятие с преподавателем. Если класс подключён к его консоли, преподаватель
+              видит, где ты находишься, сколько времени заняло, результат каждой проверки и твой код.</p>
           </div>
           <div class="help-item">
             <div class="help-item-title">2. Занятия в классе за одним компьютером</div>
@@ -203,6 +207,52 @@
       <span>профили · изоляция сессий</span>
       <span id="version-reset-label" class="version-label"
         title="Удерживай 4 секунды для сброса всех профилей"></span>
+    </div>
+  </div>
+
+  <!-- Модальное окно: предупреждение о переполнении локального хранилища -->
+  <div id="modal-storage-quota" class="info-modal-backdrop" role="alertdialog" aria-modal="true"
+    aria-labelledby="modal-storage-quota-title" style="display: none;">
+    <div class="info-modal-card">
+      <div class="info-modal-header">
+        <div id="modal-storage-quota-title" class="info-modal-title">Хранилище браузера переполнено</div>
+        <button type="button" id="btn-close-storage-quota-x" class="modal-close-icon"
+          aria-label="Закрыть предупреждение" title="Закрыть">✕</button>
+      </div>
+      <div class="info-modal-body">
+        <div class="help-item">
+          <p id="modal-storage-quota-message">Браузер больше не сохраняет новые черновики и прогресс: закончилось место
+            в локальном хранилище (~5 МБ на сайт).</p>
+        </div>
+        <div class="help-item">
+          <div class="help-item-title">Что сделать, чтобы не потерять решения</div>
+          <p>Открой экран профилей, скачай нужный профиль кнопкой экспорта <b>↓</b> (файл <code>.json</code>) и удали
+            лишние старые профили.</p>
+        </div>
+      </div>
+      <div class="info-modal-footer quota-modal-footer">
+        <button type="button" id="btn-storage-quota-profiles" class="btn-ghost">К профилям</button>
+        <button type="button" id="btn-close-storage-quota-ok" class="btn-start">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: единый диалог (alert / confirm) -->
+  <div id="modal-dialog" class="info-modal-backdrop" role="dialog" aria-modal="true"
+    aria-labelledby="modal-dialog-title" aria-describedby="modal-dialog-message" style="display: none;">
+    <div class="info-modal-card modal-dialog-card">
+      <div class="info-modal-header">
+        <div id="modal-dialog-title" class="info-modal-title">Сообщение</div>
+        <button type="button" id="btn-modal-dialog-x" class="modal-close-icon" aria-label="Закрыть окно"
+          title="Закрыть">✕</button>
+      </div>
+      <div class="info-modal-body">
+        <p id="modal-dialog-message" class="modal-dialog-message"></p>
+      </div>
+      <div class="info-modal-footer modal-dialog-footer">
+        <button type="button" id="btn-modal-dialog-cancel" class="btn-ghost" style="display: none;">Отмена</button>
+        <button type="button" id="btn-modal-dialog-ok" class="btn-start">Понятно</button>
+      </div>
     </div>
   </div>
 
@@ -312,7 +362,7 @@
           <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
           <pre id="editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
           <textarea id="code-editor" class="editor" spellcheck="false"
-            placeholder="# Напиши решение здесь..."></textarea>
+            aria-label="Редактор кода Python" placeholder="# Напиши решение здесь..."></textarea>
           <div id="autocomplete-popup" class="autocomplete-popup"></div>
         </div>
 
@@ -337,7 +387,7 @@
             <span class="stdin-panel-title">Ввод программы (stdin)</span>
             <span class="stdin-panel-hint">Каждая строка — отдельный вызов input()</span>
           </div>
-          <textarea id="stdin-editor" class="stdin-editor" spellcheck="false" placeholder="Введи строки для input()..."></textarea>
+          <textarea id="stdin-editor" class="stdin-editor" spellcheck="false" aria-label="Ввод программы (stdin)" placeholder="Введи строки для input()..."></textarea>
           <button id="btn-exec" class="btn-ghost" title="Запустить с этим вводом">▶ Запустить</button>
         </div>
 
@@ -386,7 +436,7 @@
 
         <div class="task-label" style="margin-top: 20px;">что выведет программа?</div>
         <textarea id="predict-input" class="predict-input"
-          placeholder="Введи ожидаемый вывод (например: 13)..."></textarea>
+          aria-label="Что выведет программа (ожидаемый вывод)" placeholder="Введи ожидаемый вывод (например: 13)..."></textarea>
 
         <div class="editor-footer" style="padding: 0; margin-top: 10px;">
           <div style="font-size: 11px; color: var(--text-dim); font-family: var(--font-mono);">Enter — проверить, Shift+Enter — новая строка</div>
@@ -458,7 +508,7 @@
     <header class="sandbox-header">
       <div class="sandbox-header-left">
         <button type="button" id="btn-sandbox-back" class="btn-ghost-sm" title="Вернуться назад">← Назад</button>
-        <span class="sandbox-header-title">ПЕСОЧНИЦА PYTHON</span>
+        <h1 class="sandbox-header-title">ПЕСОЧНИЦА PYTHON</h1>
         <span class="sandbox-env-badge">PYTHON 3.12 • PYODIDE WORKER</span>
       </div>
       <div class="sandbox-header-right">
@@ -481,7 +531,7 @@
                 <span class="sandbox-menu-caret" aria-hidden="true">▾</span>
               </button>
               <ul id="sandbox-preset-list" class="sandbox-menu-list" role="listbox" tabindex="-1" hidden></ul>
-              <select id="sandbox-preset-select" class="sandbox-select-native" tabindex="-1" aria-hidden="true">
+              <select id="sandbox-preset-select" class="sandbox-select-native" tabindex="-1" aria-hidden="true" aria-label="Пресет кода для песочницы">
                 <option value="empty" data-tag="основа">Чистый скрипт</option>
                 <option value="input_io" data-tag="ввод">Ввод данных: input()</option>
                 <option value="benchmark" data-tag="замер">Замер скорости</option>
@@ -502,7 +552,7 @@
           <div class="editor-wrapper sandbox-editor-inner">
             <div id="sandbox-line-numbers" class="line-numbers" aria-hidden="true"></div>
             <pre id="sandbox-editor-highlight" class="editor-highlight" aria-hidden="true"></pre>
-            <textarea id="sandbox-code-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="# Пиши любой код на Python 3..."></textarea>
+            <textarea id="sandbox-code-editor" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Редактор кода в песочнице" placeholder="# Пиши любой код на Python 3..."></textarea>
             <div id="sandbox-autocomplete-popup" class="autocomplete-popup" style="display: none;"></div>
           </div>
         </div>
@@ -512,7 +562,7 @@
           <div class="sandbox-stdin-header">
             <span class="sandbox-stdin-title">// ВВОД ПРОГРАММЫ (STDIN ДЛЯ INPUT):</span>
           </div>
-          <textarea id="sandbox-stdin-editor" class="sandbox-stdin-editor" spellcheck="false" placeholder="Введи строки для input()..."></textarea>
+          <textarea id="sandbox-stdin-editor" class="sandbox-stdin-editor" spellcheck="false" aria-label="Ввод программы в песочнице (stdin)" placeholder="Введи строки для input()..."></textarea>
         </div>
 
         <div class="sandbox-editor-footer">
@@ -580,6 +630,7 @@
     </div>
 
     <main class="typing-stage-shell">
+      <h1 class="sr-only">Тренажёр печати Python</h1>
       <div class="typing-controls-bar">
         <div class="typing-controls-group">
           <div class="typing-control-block" role="group" aria-label="Длительность замера">
@@ -749,7 +800,7 @@
     <header class="life-header">
       <div class="life-header-left">
         <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Классы и ООП, Модули, Разборы</button>
-        <span class="life-header-title">Пет-проекты</span>
+        <h1 class="life-header-title">Пет-проекты</h1>
       </div>
     </header>
     <main class="projects-center">
@@ -767,7 +818,7 @@
     <header class="life-header">
       <div class="life-header-left">
         <button type="button" id="btn-life-back" class="btn-ghost-sm" title="Вернуться на витрину пет-проектов">← Пет-проекты</button>
-        <span class="life-header-title">Alife-System</span>
+        <h1 class="life-header-title">Alife-System</h1>
         <span class="life-step-badge" id="life-step-indicator">шаг 1 из 4</span>
         <span class="life-step-dots" id="life-step-dots"></span>
       </div>
@@ -991,7 +1042,7 @@
             <span id="life-speed-val">10/с</span>
           </div>
           <div class="life-presets-dropdown">
-            <select id="life-preset-select" class="life-select" disabled title="Пресеты откроются после Шага 4">
+            <select id="life-preset-select" class="life-select" disabled aria-label="Пресеты паттернов «Жизнь»" title="Пресеты откроются после Шага 4">
               <option value="" disabled selected>Пресеты...</option>
               <option value="glider">Глайдер</option>
               <option value="blinker">Мигалка</option>
@@ -1001,7 +1052,7 @@
             </select>
           </div>
           <div class="life-presets-dropdown">
-            <select id="life-universe-select" class="life-select" style="display: none;" title="Вселенная правил">
+            <select id="life-universe-select" class="life-select" style="display: none;" aria-label="Вселенная правил «Жизнь»" title="Вселенная правил">
             </select>
           </div>
         </div>
@@ -1035,7 +1086,7 @@
           <div class="life-editor-container">
             <div id="life-line-numbers" class="life-line-numbers" aria-hidden="true">1</div>
             <pre id="life-editor-highlight" class="editor-highlight life-editor-highlight" aria-hidden="true"></pre>
-            <textarea id="life-code-editor" class="life-code-area" spellcheck="false" placeholder="# Напиши решение здесь..."></textarea>
+            <textarea id="life-code-editor" class="life-code-area" spellcheck="false" aria-label="Редактор кода симуляции «Жизнь»" placeholder="# Напиши решение здесь..."></textarea>
             <div id="life-autocomplete-popup" class="autocomplete-popup"></div>
           </div>
         </div>
@@ -1083,7 +1134,7 @@ def get_grid_json(grid):
     <header class="life-header">
       <div class="life-header-left">
         <button type="button" id="btn-pet-back" class="btn-ghost-sm" title="Вернуться на витрину пет-проектов">← Пет-проекты</button>
-        <span class="life-header-title">Тамагочи</span>
+        <h1 class="life-header-title">Тамагочи</h1>
         <span class="life-step-badge" id="pet-step-indicator">шаг 1 из 4</span>
         <span class="life-step-dots" id="pet-step-dots"></span>
       </div>
@@ -1177,7 +1228,7 @@ def get_grid_json(grid):
           <div class="life-editor-container">
             <div id="pet-line-numbers" class="life-line-numbers" aria-hidden="true">1</div>
             <pre id="pet-editor-highlight" class="editor-highlight life-editor-highlight" aria-hidden="true"></pre>
-            <textarea id="pet-code-editor" class="life-code-area" spellcheck="false" placeholder="# Напиши решение здесь..."></textarea>
+            <textarea id="pet-code-editor" class="life-code-area" spellcheck="false" aria-label="Редактор кода питомца" placeholder="# Напиши решение здесь..."></textarea>
             <div id="pet-autocomplete-popup" class="autocomplete-popup"></div>
           </div>
         </div>
@@ -1292,6 +1343,7 @@ _BLOCKED_IMPORTS = frozenset([
     'builtins', 'ctypes', 'gc', 'signal', 'subprocess', 'os',
     'posix', 'nt', 'sysconfig', '_thread', 'threading',
     'socket', 'ssl', 'http', 'urllib', 'ftplib',
+    'inspect', 'linecache', 'pyodide_js', 'micropip', 'pyodide', '_pyodide',
     '_vkat_checker',
 ])
 
@@ -1429,8 +1481,44 @@ def _analyze_ast(code_str, requirements_json):
 
 _checker_mod.analyze_ast = _analyze_ast
 
-def _match_output(actual, expected):
-    """Интеллектуальное сопоставление вывода программы с эталоном."""
+# True и False — не числа: True не равно 1.
+_NUMBER_TOKEN = _re.compile(r'[+-]?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?')
+
+
+def _number_token(token):
+    t = token.strip()
+    if not _NUMBER_TOKEN.fullmatch(t):
+        return None
+    if '.' in t or 'e' in t or 'E' in t:
+        return ('float', float(t))
+    return ('int', int(t))
+
+
+def _numbers_equal(a_tok, e_tok, strict):
+    """Целые равны только точно — арифметическая ошибка не прощается.
+    42.0 не равно 42 в строгом режиме; дробные сравниваются с допуском
+    на форматирование, а не на арифметику."""
+    a_kind = _number_token(a_tok)
+    e_kind = _number_token(e_tok)
+    if a_kind is None or e_kind is None:
+        return False
+    if a_kind[0] == 'int' and e_kind[0] == 'int':
+        return a_kind[1] == e_kind[1]
+    if a_kind[0] != e_kind[0]:
+        if strict:
+            return False
+        return float(a_kind[1]) == float(e_kind[1])
+    return _math.isclose(a_kind[1], e_kind[1], rel_tol=1e-9 if strict else 0.01, abs_tol=1e-9)
+
+
+def _match_output(actual, expected, strict=False):
+    """Сопоставление вывода программы с эталоном.
+
+    По умолчанию действуют обучательные смягчения (лишние пробелы, ё/е, знак
+    в конце строки, префикс «Ответ:», регистр, вид числа) — они возвращают
+    совет ученику. strict=True выключает их для заданий, где точность и есть
+    суть. Целые числа и True/False различаются в обоих режимах.
+    """
     if actual is None:
         actual = ""
     if expected is None:
@@ -1461,6 +1549,46 @@ def _match_output(actual, expected):
     def norm_yo(s):
         return s.replace('ё', 'е').replace('Ё', 'Е')
 
+    def same_text(a, e):
+        return a == e or (not strict and norm_yo(a) == norm_yo(e))
+
+    def literals_equal(a, e):
+        # Списки, словари и множества равны как значения: порядок ключей
+        # и вид кавычек в выводе не важен.
+        try:
+            a_val = _ast.literal_eval(a)
+            e_val = _ast.literal_eval(e)
+        except Exception:
+            return False
+        if isinstance(a_val, bool) or isinstance(e_val, bool):
+            return isinstance(a_val, bool) and isinstance(e_val, bool) and a_val == e_val
+        return a_val == e_val
+
+    def line_matches(a_l, e_l):
+        a_toks = a_l.split()
+        e_toks = e_l.split()
+        if not a_toks or len(a_toks) != len(e_toks):
+            return False
+        if strict:
+            # Текст и пробелы вокруг чисел должны совпасть дословно
+            if _NUMBER_TOKEN.sub('#', a_l) != _NUMBER_TOKEN.sub('#', e_l):
+                return False
+        elif literals_equal(a_l.strip(), e_l.strip()):
+            return True
+        if len(a_toks) == 1:
+            return _numbers_equal(a_toks[0], e_toks[0], strict)
+        return all(
+            same_text(at, et) or _numbers_equal(at, et, strict) or (not strict and literals_equal(at, et))
+            for at, et in zip(a_toks, e_toks)
+        )
+
+    if len(act_lines) == len(exp_lines):
+        if all(line_matches(a_l, e_l) for a_l, e_l in zip(act_lines, exp_lines)):
+            return [True, None]
+
+    if strict:
+        return [False, None]
+
     act_collapsed = '\n'.join([_re.sub(r'[ \t]+', ' ', l).strip() for l in act_lines])
     exp_collapsed = '\n'.join([_re.sub(r'[ \t]+', ' ', l).strip() for l in exp_lines])
     if act_collapsed == exp_collapsed or norm_yo(act_collapsed) == norm_yo(exp_collapsed):
@@ -1471,49 +1599,6 @@ def _match_output(actual, expected):
 
     if norm_yo(strip_punct(act_lines)) == norm_yo(strip_punct(exp_lines)):
         return [True, "Зачтено! Совет: точку в конце вывода ставить не обязательно."]
-
-    if len(act_lines) == len(exp_lines):
-        all_lines_match = True
-        for a_l, e_l in zip(act_lines, exp_lines):
-            a_clean = _re.sub(r'[ \t]+', ' ', a_l).strip()
-            e_clean = _re.sub(r'[ \t]+', ' ', e_l).strip()
-            if a_clean == e_clean or norm_yo(a_clean) == norm_yo(e_clean):
-                continue
-            try:
-                if _ast.literal_eval(a_clean) == _ast.literal_eval(e_clean):
-                    continue
-            except Exception:
-                pass
-            try:
-                if _math.isclose(float(a_clean), float(e_clean), rel_tol=0.01, abs_tol=0.01):
-                    continue
-            except Exception:
-                pass
-            a_toks = a_clean.split()
-            e_toks = e_clean.split()
-            if len(a_toks) == len(e_toks) and len(a_toks) > 1:
-                toks_ok = True
-                for at, et in zip(a_toks, e_toks):
-                    if at == et or norm_yo(at) == norm_yo(et):
-                        continue
-                    try:
-                        if _math.isclose(float(at), float(et), rel_tol=0.01, abs_tol=0.01):
-                            continue
-                    except Exception:
-                        pass
-                    try:
-                        if _ast.literal_eval(at) == _ast.literal_eval(et):
-                            continue
-                    except Exception:
-                        pass
-                    toks_ok = False
-                    break
-                if toks_ok:
-                    continue
-            all_lines_match = False
-            break
-        if all_lines_match:
-            return [True, None]
 
     if len(act_lines) == len(exp_lines) == 1:
         m = _re.match(r'^(?:[a-zA-Zа-яА-ЯёЁ_ ]+[:=]\s*)(.+)$', act_lines[0].strip())
@@ -1641,7 +1726,7 @@ def _exec_user_code(code_str, save_user_ns=False, max_iters=1000000, stdin=None)
 
 _checker_mod._exec_user_code = _exec_user_code
 
-def _run_task_tests(tests_json, user_code=None):
+def _run_task_tests(tests_json, user_code=None, strict=False):
     """Запускает тесты из JSON в namespace студента или перезапускает код на разных stdin."""
     import sys as _sys_
     import io as _io_
@@ -1663,6 +1748,15 @@ def _run_task_tests(tests_json, user_code=None):
         has_expected_stdout = "stdout" in t
         is_hidden = bool(t.get("hidden"))
         test_stdin = t.get("stdin")
+        expected_raise = t.get("raises")
+
+        if "raises" in t and (
+            not call_expr or not isinstance(expected_raise, str) or not expected_raise.isidentifier()
+            or has_expected_ret or has_expected_stdout
+        ):
+            return _json.dumps({"passed": False, "type": "error", "call": call_expr,
+                                "error": "Для raises нужен вызов и имя класса исключения без returns или stdout.",
+                                "hidden": is_hidden})
 
         if call_expr:
             buf = _io_.StringIO()
@@ -1671,6 +1765,7 @@ def _run_task_tests(tests_json, user_code=None):
             call_err = None
             func_not_found = None
             ret_val = None
+            actual_raise = None
 
             if test_stdin is not None:
                 if isinstance(test_stdin, list):
@@ -1682,17 +1777,17 @@ def _run_task_tests(tests_json, user_code=None):
 
             try:
                 ret_val = eval(call_expr, user_ns)
-            except NameError as ne:
-                m = _re_.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", call_expr.strip())
-                fn = m.group(1) if m else None
-                if fn and f"name '{fn}' is not defined" in str(ne):
-                    func_not_found = fn
-                else:
-                    call_err = _clean_tb(_tb_.format_exc())
-            except BaseException:
+            except BaseException as exc:
                 # BaseException: SystemExit из функции ученика не должен ронять
                 # весь вызов _run_task_tests.
-                call_err = _clean_tb(_tb_.format_exc())
+                actual_raise = type(exc).__name__
+                if isinstance(exc, NameError):
+                    m = _re_.match(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", call_expr.strip())
+                    fn = m.group(1) if m else None
+                    if fn and f"name '{fn}' is not defined" in str(exc):
+                        func_not_found = fn
+                if not func_not_found and expected_raise is None:
+                    call_err = _clean_tb(_tb_.format_exc())
             finally:
                 _sys_.stdout = old_out
                 captured_stdout = buf.getvalue()
@@ -1700,6 +1795,13 @@ def _run_task_tests(tests_json, user_code=None):
             if func_not_found:
                 return _json.dumps({"passed": False, "type": "not_found",
                                     "func": func_not_found, "call": call_expr, "hidden": is_hidden})
+            if expected_raise is not None:
+                if actual_raise != expected_raise:
+                    return _json.dumps({"passed": False, "type": "raises_mismatch",
+                                        "call": call_expr, "expected": expected_raise,
+                                        "actual": actual_raise if actual_raise is not None else repr(ret_val),
+                                        "raised": actual_raise is not None, "hidden": is_hidden})
+                continue
             if call_err:
                 return _json.dumps({"passed": False, "type": "error",
                                     "call": call_expr, "error": call_err, "hidden": is_hidden})
@@ -1746,7 +1848,7 @@ def _run_task_tests(tests_json, user_code=None):
                                         "actual": repr(ret_val), "hidden": is_hidden})
 
             if has_expected_stdout:
-                is_match, _ = _match_output(captured_stdout, expected_stdout)
+                is_match, _ = _match_output(captured_stdout, expected_stdout, strict)
                 if not is_match:
                     return _json.dumps({"passed": False, "type": "stdout_mismatch",
                                         "call": call_expr, "expected": expected_stdout,
@@ -1762,7 +1864,7 @@ def _run_task_tests(tests_json, user_code=None):
                     "stdin": test_stdin, "error": run_err, "hidden": is_hidden
                 })
             if has_expected_stdout:
-                is_match, _ = _match_output(captured_stdout, expected_stdout)
+                is_match, _ = _match_output(captured_stdout, expected_stdout, strict)
                 if not is_match:
                     return _json.dumps({
                         "passed": False, "type": "stdout_mismatch",
@@ -1784,11 +1886,11 @@ def _exec_user_code_proxy(code_str, save_user_ns=False, max_iters=1000000, stdin
     stdin_val = _json.loads(stdin_json) if stdin_json is not None else None
     _checker_mod._exec_user_code(code_str, save_user_ns, max_iters, stdin=stdin_val)
 
-def _run_task_tests_proxy(tests_json, user_code=None):
-    return _checker_mod._run_task_tests(tests_json, user_code=user_code)
+def _run_task_tests_proxy(tests_json, user_code=None, strict=False):
+    return _checker_mod._run_task_tests(tests_json, user_code=user_code, strict=bool(strict))
 
-def _match_output_proxy(actual_str, expected_str):
-    return _json.dumps(_checker_mod._match_output(actual_str, expected_str))
+def _match_output_proxy(actual_str, expected_str, strict=False):
+    return _json.dumps(_checker_mod._match_output(actual_str, expected_str, bool(strict)))
 </script>
 
 
@@ -1796,7 +1898,7 @@ def _match_output_proxy(actual_str, expected_str):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=3.11.0"></script>
+  <script src="content/manifest.js?v=3.12.0"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1805,7 +1907,7 @@ def _match_output_proxy(actual_str, expected_str):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=3.11.0"><\/script>');
+        document.write('<script src="' + all[i] + '?v=3.12.0"><\/script>');
       }
     })();
   </script>

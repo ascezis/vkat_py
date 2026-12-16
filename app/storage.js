@@ -579,6 +579,45 @@
   }
 
   /**
+   * Удалить черновики заданий из активного профиля (например, при «Повторить этап»).
+   * save() сливает черновики с уже сохранёнными, поэтому удаление обязано
+   * проходить здесь, а не через save().
+   */
+  function deleteDrafts(taskIds) {
+    if (!Array.isArray(taskIds) || taskIds.length === 0) return;
+    const activeId = sessionGet(KEYS.ACTIVE_TAB_PROFILE);
+    if (!activeId) return;
+
+    // Отложенная запись не должна вернуть только что удалённый черновик
+    taskIds.forEach((taskId) => { delete pendingDrafts[taskId]; });
+
+    let current = activeDataCache;
+    if (!current) {
+      const raw = storageGet(KEYS.PROFILE_PREFIX + activeId);
+      if (!raw) return;
+      try {
+        current = JSON.parse(raw);
+      } catch (e) {
+        return;
+      }
+    }
+    if (!current || !current.drafts) return;
+
+    let changed = false;
+    taskIds.forEach((taskId) => {
+      if (taskId in current.drafts) {
+        delete current.drafts[taskId];
+        changed = true;
+      }
+    });
+    if (!changed) return;
+
+    current.updated = Date.now();
+    storageSet(KEYS.PROFILE_PREFIX + activeId, JSON.stringify(current));
+    activeDataCache = current;
+  }
+
+  /**
    * Проверка наличия старых данных (до введения профилей)
    */
   function checkLegacyData() {
@@ -872,6 +911,7 @@
     save,
     saveDraftDebounced,
     flushSync,
+    deleteDrafts,
     checkLegacyData,
     migrateLegacyToProfile,
     exportProfile,

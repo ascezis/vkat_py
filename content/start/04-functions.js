@@ -26,7 +26,7 @@ window.COURSE_TOPICS.push({
       astRequirements: {
         require_def: true
       },
-      testCode: 'assert "say_hello" in _user_ns and callable(_user_ns["say_hello"]), "Функция say_hello не найдена"',
+      testCode: 'assert "say_hello" in _user_ns and callable(_user_ns["say_hello"]), "Функция say_hello не найдена"\nimport io as _tio, sys as _tsys\n_tb = _tio.StringIO()\n_prev_out = _tsys.stdout\n_tsys.stdout = _tb\ntry:\n    _user_ns["say_hello"]()\nfinally:\n    _tsys.stdout = _prev_out\nassert "Привет, Python!" in _tb.getvalue(), "Функция say_hello должна печатать «Привет, Python!»"',
       improveTip: "Между объявлением функции и основным кодом программы по PEP8 принято оставлять одну или две пустые строки.",
       successMessage: "Первая функция успешно объявлена и вызвана!"
     },
@@ -118,7 +118,7 @@ window.COURSE_TOPICS.push({
         require_def: true,
         require_return: true
       },
-      testCode: 'assert _user_ns["calc_damage"](10, 5) == 15',
+      testCode: 'assert _user_ns["calc_damage"](10, 5) == 15 and _user_ns["calc_damage"](30, 15) == 45 and _user_ns["calc_damage"](0, 7) == 7, "Функция calc_damage должна складывать оба аргумента"',
       improveTip: "Давай функциям понятные имена в виде глаголов (calc_damage, get_user, is_valid) — так код объясняет сам себя.",
       successMessage: "Функция написана по всем канонам Python!"
     }

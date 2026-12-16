@@ -148,9 +148,9 @@ window.COURSE_TOPICS.push({
       glyph: "l2_alg_q2",
       title: "Куда поставить дефолтный возврат",
       question: "Разработчик писал функцию поиска ошибки в базе. Что сломано в логике?",
-      code: 'def find_first(nums, x):\n    for i in range(len(nums)):\n        if nums[i] == x:\n            return i\n    else:\n        return -1',
+      code: 'def find_first(nums, x):\n    for i in range(len(nums)):\n        if nums[i] == x:\n            return i\n        else:\n            return -1',
       options: [
-        "return -1 нужно ставить после цикла, а не в else к for — иначе функция вернёт -1 на первой же итерации, если x не равен первому элементу",
+        "return -1 нужно ставить после цикла, а не в else к проверке if — иначе функция вернёт -1 на первой же итерации, если x не равен первому элементу",
         "Всё верно: else к циклу — это стандартная конструкция",
         "Ошибка в отступах"
       ],
@@ -216,7 +216,11 @@ window.COURSE_TOPICS.push({
         { call: "merge_sorted([1, 3, 5], [2, 4])", returns: [1, 2, 3, 4, 5] },
         { call: "merge_sorted([1, 2], [1, 3])", returns: [1, 1, 2, 3] },
         { call: "merge_sorted([], [7])", returns: [7], hidden: true },
-        { call: "merge_sorted([5], [1, 2])", returns: [1, 2, 5], hidden: true }
+        { call: "merge_sorted([5], [1, 2])", returns: [1, 2, 5], hidden: true },
+        { call: "merge_sorted([1, 2, 8], [5, 9])", returns: [1, 2, 5, 8, 9], hidden: true },
+        { call: "merge_sorted([1, 6], [2, 3, 4, 5])", returns: [1, 2, 3, 4, 5, 6], hidden: true },
+        { call: "merge_sorted([8, 9, 10], [1])", returns: [1, 8, 9, 10], hidden: true },
+        { call: "merge_sorted([1], [8, 9, 10])", returns: [1, 8, 9, 10], hidden: true }
       ],
       hints: [
         "Пока в обоих списках есть элементы: сравни a[i] и b[j], меньший добавляй в результат и двигай его указатель (i += 1 или j += 1). Когда один список исчерпан, допиши остаток второго.",
@@ -451,7 +455,10 @@ window.COURSE_TOPICS.push({
         { call: "binary_search([1, 3], 2)", returns: -1 },
         { call: "binary_search([1, 3, 5, 7, 9], 1)", returns: 0, hidden: true },
         { call: "binary_search([1, 3, 5, 7, 9], 9)", returns: 4, hidden: true },
-        { call: "binary_search([], 5)", returns: -1, hidden: true }
+        { call: "binary_search([], 5)", returns: -1, hidden: true },
+        { call: "binary_search([1, 3, 5, 7], 5)", returns: 2, hidden: true },
+        { call: "binary_search([1, 3, 5, 7], 1)", returns: 0, hidden: true },
+        { call: "binary_search([1, 3, 5, 7], 3)", returns: 1, hidden: true }
       ],
       hints: [
         "Держи границы поиска low = 0 и high = len(a) - 1. В цикле while low <= high находи mid = (low + high) // 2.",
@@ -480,7 +487,9 @@ window.COURSE_TOPICS.push({
         { call: "pairs_with_sum([1, 2], 5)", returns: false },
         { call: "pairs_with_sum([5, 5], 10)", returns: true, hidden: true },
         { call: "pairs_with_sum([5], 10)", returns: false, hidden: true },
-        { call: "pairs_with_sum([], 3)", returns: false, hidden: true }
+        { call: "pairs_with_sum([], 3)", returns: false, hidden: true },
+        { call: "pairs_with_sum([2, 5], 4)", returns: false, hidden: true },
+        { call: "pairs_with_sum([1, 2], 4)", returns: false, hidden: true }
       ],
       hints: [
         "Организуй перебор всех уникальных пар: внешний индекс i идёт от 0 до конца, внутренний j начинается строго правее (range(i + 1, len(nums))).",

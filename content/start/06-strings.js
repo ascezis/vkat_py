@@ -42,6 +42,8 @@ window.COURSE_TOPICS.push({
       starterCode: 'code = "RU-10495"\n# Сделай срез первых двух символов и выведи\n',
       hint: 'print(code[0:2])',
       expectedOutput: "RU",
+      // Регистр — суть задания: вывод сравнивается точно
+      strictOutput: true,
       astRequirements: {},
       improveTip: "Если срез начинается с нуля, 0 можно не писать: code[:2] делает то же самое.",
       successMessage: "Срез строки получен точно!"
@@ -61,7 +63,11 @@ window.COURSE_TOPICS.push({
       starterCode: 'command = "start"\n# Выведи command в верхнем регистре\n',
       hint: 'print(command.upper())',
       expectedOutput: "START",
-      astRequirements: {},
+      // Регистр — суть задания: вывод сравнивается точно
+      strictOutput: true,
+      astRequirements: {
+        require_calls: ["upper"]
+      },
       improveTip: "Строки в Python неизменяемы (immutable): метод command.upper() не меняет саму переменную command, а возвращает новую строку.",
       successMessage: "Регистр строки успешно изменён!"
     },
@@ -80,7 +86,11 @@ window.COURSE_TOPICS.push({
       starterCode: 'phone = "8-900-123-45"\n# Замени дефисы на пробелы и выведи строку\n',
       hint: 'print(phone.replace("-", " "))',
       expectedOutput: "8 900 123 45",
-      astRequirements: {},
+      // Задание про точную замену: двойные пробелы не засчитываются
+      strictOutput: true,
+      astRequirements: {
+        require_calls: ["replace"]
+      },
       improveTip: "Метод replace чувствителен к регистру и заменяет все найденные фрагменты по умолчанию.",
       successMessage: "Все задания финальной темы выполнены!"
     }

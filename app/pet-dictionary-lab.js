@@ -219,7 +219,9 @@
             stageTitle: 'Пет-проекты'
           }, {
             passed: result.passed,
-            errorText: result.stdout || (result.sub ? result.title + ': ' + result.sub : ''),
+            errorText: result.isSyntaxError || result.isRuntimeError || result.failedTest?.type === 'error'
+              ? result.stdout : undefined,
+            isSyntaxError: result.isSyntaxError,
             code: source
           });
         }
@@ -306,9 +308,11 @@
       }
       if (event.key !== 'Tab' || dom.autocomplete.style.display === 'block') return;
       event.preventDefault();
-      const start = dom.code.selectionStart;
-      dom.code.setRangeText('    ', start, dom.code.selectionEnd, 'end');
-      dom.code.dispatchEvent(new Event('input', { bubbles: true }));
+      if (window.CodeIntelliSense && typeof window.CodeIntelliSense.applyTabIndent === 'function') {
+        window.CodeIntelliSense.applyTabIndent(dom.code, event.shiftKey);
+      }
+      saveDraft();
+      updateEditor();
     });
     dom.run.addEventListener('click', run);
     dom.reset.addEventListener('click', () => {

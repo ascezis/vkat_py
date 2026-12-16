@@ -99,6 +99,11 @@ window.COURSE_TOPICS.push({
             1
           ],
           "hidden": true
+        },
+        {
+          "call": "(lambda cart: (cart.add('x', 1), cart.add('y', 2), cart.total())[-1])(Cart('Вика'))",
+          "returns": 3,
+          "hidden": true
         }
       ]
     },
@@ -138,8 +143,22 @@ window.COURSE_TOPICS.push({
             120
           ],
           "hidden": true
+        },
+        {
+          "call": "(lambda c: (c.add('a', 3), c.add('b', 4), [c.count(), c.total()])[-1])(Cart('Тест'))",
+          "returns": [
+            2,
+            7
+          ],
+          "hidden": true
         }
-      ]
+      ],
+      "astRequirements": {
+        "require_calls": [
+          "Cart",
+          "add"
+        ]
+      }
     },
     {
       "id": "oop_objects_code_02",

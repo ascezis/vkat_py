@@ -251,7 +251,8 @@ window.COURSE_TOPICS.push({
         { call: 'ticket_price(18)', returns: 400, hidden: true },
         { call: 'ticket_price(64)', returns: 400, hidden: true },
         { call: 'ticket_price(65)', returns: 150, hidden: true },
-        { call: 'ticket_price(0)', returns: 0, hidden: true }
+        { call: 'ticket_price(0)', returns: 0, hidden: true },
+        { call: 'ticket_price(6)', returns: 0, hidden: true }
       ],
       shortHint: {
         text: "Проверяй диапазоны по очереди. Если предыдущая ветка уже сделала return, её диапазон больше не нужно проверять.",

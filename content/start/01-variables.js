@@ -46,6 +46,7 @@ window.COURSE_TOPICS.push({
       hint: 'Сначала напиши coins = 50, а на следующей строке print(coins)',
       expectedOutput: "50",
       astRequirements: {},
+      testCode: 'assert _user_ns.get("coins") == 50, "Создай переменную coins со значением 50"',
       improveTip: "Имена переменных в Python всегда пишут строчными буквами в snake_case, без заглавных.",
       successMessage: "Переменная создана и выведена верно!"
     },
@@ -65,6 +66,7 @@ window.COURSE_TOPICS.push({
       hint: 'Создай level2 = 35, затем total = level1 + level2, и в конце print(total)',
       expectedOutput: "55",
       astRequirements: {},
+      testCode: 'assert _user_ns.get("level1") == 20 and _user_ns.get("level2") == 35 and _user_ns.get("total") == 55, "Создай переменные level2 = 35 и total = level1 + level2"',
       improveTip: "Отделяй операторы (+, -, =) пробелами с обеих сторон — код становится гораздо легче читать.",
       successMessage: "Сумма посчитана и выведена!"
     },
@@ -83,7 +85,11 @@ window.COURSE_TOPICS.push({
       starterCode: 'price_str = "120"\n# Преврати price_str в число, прибавь 30 и выведи результат\n',
       hint: 'price = int(price_str) + 30, а затем print(price)',
       expectedOutput: "150",
-      astRequirements: {},
+      // Вид числа важен: задание учит int(), сумма должна быть целой
+      strictOutput: true,
+      astRequirements: {
+        require_calls: ["int"]
+      },
       improveTip: "Явное преобразование типов — отличный навык, оно спасает от частых ошибок при чтении данных от пользователя.",
       successMessage: "Типы данных успешно преобразованы!"
     },
@@ -104,6 +110,8 @@ window.COURSE_TOPICS.push({
       starterCode: '# Считай имя через input() и выведи приветствие\n',
       hint: 'name = input()\nprint(f"Привет, {name}!")',
       stdin: "Алекс",
+      // Восклицательный знак — часть формата приветствия
+      strictOutput: true,
       tests: [
         { stdin: "Алекс", stdout: "Привет, Алекс!" },
         { stdin: "Мария", stdout: "Привет, Мария!" },

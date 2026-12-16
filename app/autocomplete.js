@@ -209,11 +209,59 @@
     }
 
     /**
+     * Проверяет, находится ли позиция курсора внутри комментария или строкового литерала.
+     * @param {string} codeBefore
+     * @returns {boolean}
+     */
+    isInsideCommentOrString(codeBefore) {
+      let inStr = null;
+      let inComment = false;
+      for (let i = 0; i < codeBefore.length; i++) {
+        const ch = codeBefore[i];
+        if (inComment) {
+          if (ch === '\n') inComment = false;
+          continue;
+        }
+        if (inStr) {
+          if (ch === '\\') {
+            i++;
+            continue;
+          }
+          if (inStr.length === 3) {
+            if (codeBefore.slice(i, i + 3) === inStr) {
+              inStr = null;
+              i += 2;
+            }
+          } else {
+            if (ch === '\n' || ch === inStr) {
+              inStr = null;
+            }
+          }
+          continue;
+        }
+        if (ch === '#') {
+          inComment = true;
+        } else if (codeBefore.slice(i, i + 3) === '"""' || codeBefore.slice(i, i + 3) === "'''") {
+          inStr = codeBefore.slice(i, i + 3);
+          i += 2;
+        } else if (ch === '"' || ch === "'") {
+          inStr = ch;
+        }
+      }
+      return inComment || Boolean(inStr);
+    }
+
+    /**
      * Поиск текущего слова при вводе
      */
     handleInput() {
       const pos = this.textarea.selectionStart;
       const val = this.textarea.value;
+
+      if (this.isInsideCommentOrString(val.slice(0, pos))) {
+        this.close();
+        return;
+      }
 
       // Ищем начало текущего слова
       let start = pos - 1;
@@ -381,6 +429,103 @@
     }
   }
 
+  /**
+   * Чистая функция сдвига отступа (Tab / Shift+Tab) для текста и выделения.
+   *
+   * @param {string} value
+   * @param {number} selectionStart
+   * @param {number} selectionEnd
+   * @param {boolean} dedent  true для Shift+Tab
+   * @returns {{ value: string, selectionStart: number, selectionEnd: number }}
+   */
+  function indentSelection(value, selectionStart, selectionEnd, dedent) {
+    const text = String(value || '');
+    const start = Math.max(0, Math.min(selectionStart || 0, text.length));
+    const end = Math.max(start, Math.min(selectionEnd || 0, text.length));
+
+    // Без выделения: Tab ставит отступ до ближайшей табуляции из 4 пробелов
+    if (start === end && !dedent) {
+      const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+      const col = start - lineStart;
+      const spacesCount = 4 - (col % 4);
+      const spaces = ' '.repeat(spacesCount);
+      return {
+        value: text.slice(0, start) + spaces + text.slice(end),
+        selectionStart: start + spacesCount,
+        selectionEnd: start + spacesCount
+      };
+    }
+
+    const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+    const effectiveEnd = (end > start && text.charAt(end - 1) === '\n') ? end - 1 : end;
+    const nextNl = text.indexOf('\n', effectiveEnd);
+    const blockEnd = nextNl === -1 ? text.length : nextNl;
+
+    const block = text.slice(lineStart, blockEnd);
+    const lines = block.split('\n');
+    let deltaFirst = 0;
+    let totalDelta = 0;
+
+    const updatedLines = lines.map((line, idx) => {
+      let nextLine;
+      if (dedent) {
+        nextLine = line.replace(/^(?: {1,4}|\t)/, '');
+      } else {
+        nextLine = '    ' + line;
+      }
+      const delta = nextLine.length - line.length;
+      if (idx === 0) deltaFirst = delta;
+      totalDelta += delta;
+      return nextLine;
+    });
+
+    const newValue = text.slice(0, lineStart) + updatedLines.join('\n') + text.slice(blockEnd);
+    let newStart;
+    if (start === lineStart && end > start) {
+      newStart = lineStart;
+    } else {
+      newStart = Math.max(lineStart, start + deltaFirst);
+    }
+    const newEnd = Math.max(newStart, end + totalDelta);
+
+    return {
+      value: newValue,
+      selectionStart: newStart,
+      selectionEnd: newEnd
+    };
+  }
+
+  /**
+   * Применяет Tab / Shift+Tab к textarea через execCommand (для сохранения Ctrl+Z) с фоллбеком.
+   *
+   * @param {HTMLTextAreaElement} ed
+   * @param {boolean} dedent
+   */
+  function applyTabIndent(ed, dedent) {
+    if (!ed) return;
+    const res = indentSelection(ed.value, ed.selectionStart, ed.selectionEnd, dedent);
+    if (res.value === ed.value && res.selectionStart === ed.selectionStart && res.selectionEnd === ed.selectionEnd) {
+      return;
+    }
+
+    let applied = false;
+    try {
+      if (document.execCommand) {
+        ed.setSelectionRange(0, ed.value.length);
+        applied = Boolean(document.execCommand('insertText', false, res.value));
+      }
+    } catch (_) {
+      applied = false;
+    }
+    if (!applied) {
+      ed.value = res.value;
+      ed.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    ed.setSelectionRange(res.selectionStart, res.selectionEnd);
+  }
+
+  CodeIntelliSense.indentSelection = indentSelection;
+  CodeIntelliSense.applyTabIndent = applyTabIndent;
   window.CodeIntelliSense = CodeIntelliSense;
 
   window.Vkat.define('autocomplete', window.CodeIntelliSense);

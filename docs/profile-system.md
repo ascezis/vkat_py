@@ -1,3 +1,3 @@
 # вкат.py — Спецификация системы профилей
 
-Полная версия спецификации находится в корневом файле [PROFILE_SYSTEM.md](../PROFILE_SYSTEM.md).
+Полная версия спецификации находится в [FEATURES/PROFILE_SYSTEM.md](../FEATURES/PROFILE_SYSTEM.md).

@@ -64,6 +64,8 @@ interface TaskTest {
   returns?: unknown;
   /** Ожидаемый перехваченный stdout вызова. */
   stdout?: string;
+  /** Точное имя класса исключения для call. Задаётся без returns и stdout. */
+  raises?: string;
   /** Строки ввода stdin для изолированного прогона теста. */
   stdin?: string;
   /** Скрытый тест: ученику показывается hint, а не diff вывода. */
@@ -124,6 +126,12 @@ interface TaskItem {
    * вывод зачитывается, вместо ошибки показывается наводка на целевую фразу.
    */
   lenientOutput?: boolean;
+  /**
+   * Точный режим сравнения вывода (expectedOutput и tests[].stdout): обучательные
+   * смягчения выключены — регистр, лишние пробелы, ё/е, знак в конце строки,
+   * префикс «Ответ:», вид числа. Для заданий, где точность и есть суть.
+   */
+  strictOutput?: boolean;
   expectedOutput?: string;
   explain?: string;
 
@@ -299,7 +307,21 @@ interface CodeCheckerApi {
   runCode(code: string, timeoutMs?: number, stdin?: string | null): Promise<{ stdout: string; error: string | null }>;
   fallbackRunCode?: (code: string, stdin?: string | null) => Promise<{ stdout: string; error: string | null }>;
   fallbackCheckSolution?: (userCode: string, task: TaskItem) => Promise<CheckResult>;
-  fuzzyMatchOutputJS(actual: string, expected: string): { match: boolean; tip: string | null };
+  fuzzyMatchOutputJS(actual: string, expected: string, strict?: boolean): { match: boolean; tip: string | null };
+}
+
+/** Общее ядро чекера (app/checker-core.js): один источник для главного потока и воркера. */
+interface VkatCheckerCoreApi {
+  /** PEP8-подсказки (табы, отступы, длина строк, camelCase) — не блокируют проверку. */
+  lintCode(code: string, astVars?: readonly string[] | null, customTip?: string | null): string[];
+  /** Концевые пробелы и пустые строки по краям вывода. */
+  normalizeOutput(str: string | null | undefined): string;
+  /** Резервное сравнение вывода на JS — если Python-рантайм недоступен. */
+  fuzzyMatchOutputJS(actual: string, expected: string, strict?: boolean): { match: boolean; tip: string | null };
+  /** Запуск кода с перехватом stdout; Pyodide должен быть готов. */
+  runCodeCore(pyodide: any, code: string, stdin?: string | null): Promise<{ stdout: string; error: string | null }>;
+  /** Трёхслойная проверка решения; инициализацию Pyodide делает вызывающая сторона. */
+  checkSolutionCore(pyodide: any, userCode: string, task: TaskItem, friendlyErrors?: { explain(raw: string): string | null } | null): Promise<CheckResult>;
 }
 
 // ─── Глобальные объекты приложения (window.*) ───────────────────────────────
@@ -382,6 +404,8 @@ interface Window {
   PET_MODULE?: LifeModule;
 
   VkatStorage?: VkatStorageApi;
+  /** Общее ядро чекера из app/checker-core.js, доступное и в воркере. */
+  VkatCheckerCore?: VkatCheckerCoreApi;
   CodeChecker?: CodeCheckerApi;
 
   // UI-модули — смешанное состояние + методы, контракт не зафиксирован
@@ -392,7 +416,6 @@ interface Window {
   VkatConnect?: Record<string, any>;
   /** Удалённая помощь препода (app/help.js) — UI-модуль, контракт не зафиксирован. */
   VkatHelp?: Record<string, any>;
-  VkatStorage?: Record<string, any>;
 }
 
 /** Минимальный контракт VkatStorage для IntelliSense. */
@@ -411,6 +434,7 @@ interface VkatStorageApi {
   save(patch: Partial<Pick<ProfileData, 'completed' | 'drafts' | 'position'>>): Promise<void>;
   saveDraftDebounced(taskId: string, code: string): void;
   flushSync(): void;
+  deleteDrafts(taskIds: string[]): void;
   checkLegacyData(): boolean;
   migrateLegacyToProfile(profileId: string, stages?: CourseStage[], topics?: CourseTopic[]): Promise<void>;
   exportProfile(id: string): Promise<ProfileExportBundle>;

@@ -250,6 +250,11 @@ window.COURSE_TOPICS.push({
           "call": "Party().weakest() is None",
           "returns": true,
           "hidden": true
+        },
+        {
+          "call": "(p := Party(), p.add(Hero(\"a\", 50)), p.add(Hero(\"b\", 1)), p.add(Hero(\"c\", 10)), p.weakest().name)[-1]",
+          "returns": "b",
+          "hidden": true
         }
       ],
       "hints": [

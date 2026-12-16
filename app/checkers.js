@@ -121,16 +121,30 @@
     const uTokens = tokenize(u);
     const aTokens = tokenize(a);
     if (uTokens.length > 0 && uTokens.length === aTokens.length) {
+      const integerToken = /^[+-]?\d+$/;
+      const decimalKey = token => {
+        const parts = token.match(/^([+-]?)(\d*)(?:\.(\d*))?(?:e([+-]?\d+))?$/i);
+        if (!parts) return null;
+        const [, sign, whole, fraction = '', exponent = '0'] = parts;
+        if (!whole && !fraction) return null;
+        const digits = (whole + fraction).replace(/^0+/, '');
+        if (!digits) return '0';
+        const significant = digits.replace(/0+$/, '');
+        const power = Number(exponent) - fraction.length + digits.length - significant.length;
+        return Number.isSafeInteger(power) ? `${sign === '-' ? '-' : ''}${significant}e${power}` : null;
+      };
       const allTokensMatch = uTokens.every((tok, idx) => {
         const aTok = aTokens[idx];
         if (tok === aTok) return true;
         if (stripQuotes(tok) === stripQuotes(aTok)) return true;
+
+        // Сравниваем целый эталон без округления Number, в том числе при записи через e.
+        if (integerToken.test(aTok)) return decimalKey(tok) === decimalKey(aTok);
+
         const numU = Number(tok);
         const numA = Number(aTok);
-        if (!isNaN(numU) && !isNaN(numA)) {
-          return Math.abs(numU - numA) < 1e-4 || Math.abs(numU - numA) / (Math.abs(numA) || 1) < 1e-3;
-        }
-        return false;
+        if (!Number.isFinite(numU) || !Number.isFinite(numA)) return false;
+        return Math.abs(numU - numA) <= Math.abs(numA) * 1e-6;
       });
       if (allTokensMatch) {
         return {
@@ -228,7 +242,9 @@
       if (window.VkatConnect) {
         window.VkatConnect.trackCheck(task, {
           passed: result.passed,
-          errorText: result.stdout || '',
+          errorText: result.isSyntaxError || result.isRuntimeError || result.failedTest?.type === 'error'
+            ? result.stdout : undefined,
+          isSyntaxError: result.isSyntaxError,
           code: code
         });
       }
@@ -429,14 +445,14 @@
    * Верный ответ: засчитывает задание, показывает «Дальше».
    * Неверный ответ: сообщение об ошибке, можно попробовать снова.
    */
-  function runQuizCheck() {
+  async function runQuizCheck() {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
     const task = window.VkatApp.getCurrentTask();
     if (!task) return;
 
     if (state.selectedQuizOption === null) {
-      alert('Пожалуйста, выбери вариант ответа.');
+      await window.Vkat.get('modals').alert('Пожалуйста, выбери вариант ответа.');
       return;
     }
 

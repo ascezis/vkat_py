@@ -28,6 +28,12 @@
   let closeTimer = null;
   let isListeningGlobal = false;
 
+  // Класс обёртки, в которую renderers.js (renderCodeExample) кладёт код примера.
+  // Разметчик обходит детей обёртки, а не прямых потомков .theory-block-code.
+  const EXAMPLE_WRAPPER_CLASS = 'example-code';
+  // Обёртка панели вывода программы: вывод — не код, подсказками не размечается.
+  const OUTPUT_WRAPPER_CLASS = 'example-output';
+
   /**
    * Регистрация секций справочника и построение индексов триггеров
    */
@@ -73,6 +79,29 @@
   }
 
   /**
+   * Проверяет по отступам в коде, относится ли else к if/elif (а не к for/while/try).
+   * @param {string} codeBefore  весь код до начала токена else
+   * @returns {boolean}
+   */
+  function isIfElseContext(codeBefore) {
+    const lines = String(codeBefore || '').split('\n');
+    const currentLine = lines[lines.length - 1] || '';
+    const elseIndent = (currentLine.match(/^(\s*)/) || ['', ''])[1].length;
+    for (let i = lines.length - 2; i >= 0; i--) {
+      const line = lines[i];
+      if (!line.trim() || line.trim().startsWith('#')) continue;
+      const indent = (line.match(/^(\s*)/) || ['', ''])[1].length;
+      if (indent < elseIndent) return true; // вышли из блока без нахождения заголовка
+      if (indent === elseIndent) {
+        const trimmed = line.trim();
+        if (/^(?:if|elif)\b/.test(trimmed)) return true;
+        if (/^(?:for|while|try|except)\b/.test(trimmed)) return false;
+      }
+    }
+    return true;
+  }
+
+  /**
    * Чистый лексический поиск токенов в коде (для тестов и статического анализа).
    * Не размечает токены внутри строк, комментариев и чисел.
    *
@@ -83,13 +112,14 @@
     if (!code || typeof code !== 'string') return [];
 
     const results = [];
+    const hasClassDef = /\bclass\s+[a-zA-Z_]\w*/.test(code);
     // 1: Комментарии: #...
-    // 2: Тройные строки: """...""" или '''...'''
+    // 2: Тройные строки: """...""" или '''...''' (включая f-строки)
     // 3: Обычные строки: "..." или '...' (включая f-строки)
     // 4: Числа: 123, 3.14, .5
     // 5: Идентификатор с точкой: \.([a-zA-Z_]\w*)
     // 6: Одиночный идентификатор: \b([a-zA-Z_]\w*)\b
-    const tokenRegex = /(#.*$)|("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$))|(f?"(?:\\.|[^"\n\\])*(?:"|$)|f?'(?:\\.|[^'\n\\])*(?:'|$))|(\b\d+\.\d+\b|\b\d+\b|\.\d+\b)|(\.([a-zA-Z_]\w*))|(\b([a-zA-Z_]\w*)\b)/gm;
+    const tokenRegex = /(#.*$)|([fFrR]{0,2}"""[\s\S]*?(?:"""|$)|[fFrR]{0,2}'''[\s\S]*?(?:'''|$))|([fFrR]{0,2}"(?:\\.|[^"\n\\])*(?:"|$)|[fFrR]{0,2}'(?:\\.|[^'\n\\])*(?:'|$))|(\b\d+\.\d+\b|\b\d+\b|\.\d+\b)|(\.([a-zA-Z_]\w*))|(\b([a-zA-Z_]\w*)\b)/gm;
 
     let match;
     while ((match = tokenRegex.exec(code)) !== null) {
@@ -100,12 +130,34 @@
       const dottedIdent = match[6];
       const bareIdent = match[8];
 
-      // Пропускаем комментарии, строки и числа
-      if (comment || tripleStr || singleStr || num) {
+      // Для f-строк размечаем только префикс f, содержимое строки и обычные строки пропускаем
+      if (tripleStr || singleStr) {
+        const strLit = tripleStr || singleStr;
+        if (/^[fF]/.test(strLit)) {
+          const fCard = lookup('f', false);
+          if (fCard) {
+            results.push({
+              start: match.index,
+              end: match.index + 1,
+              token: 'f',
+              cardId: fCard.id
+            });
+          }
+        }
+        continue;
+      }
+
+      // Пропускаем комментарии и числа
+      if (comment || num) {
         continue;
       }
 
       if (dottedIdent) {
+        if (dottedIdent === 'add' && hasClassDef) continue;
+        if (dottedIdent === 'items') {
+          const after = code.slice(match.index + match[0].length).replace(/^\s+/, '');
+          if (!after.startsWith('(')) continue;
+        }
         const token = '.' + dottedIdent;
         const card = lookup(dottedIdent, true);
         if (card) {
@@ -117,6 +169,8 @@
           });
         }
       } else if (bareIdent) {
+        if (bareIdent === 'f') continue;
+        if (bareIdent === 'else' && !isIfElseContext(code.slice(0, match.index))) continue;
         const token = bareIdent;
         const card = lookup(bareIdent, false);
         if (card) {
@@ -189,7 +243,7 @@
    * Компактный пример для карточки: без пустых строк, максимум MAX_EXAMPLE_LINES строк,
    * выравнивающие пробелы перед комментарием схлопнуты. Полный пример остаётся в данных.
    */
-  const MAX_EXAMPLE_LINES = 5;
+  const MAX_EXAMPLE_LINES = 14;
   function compactExample(code) {
     const lines = String(code || '')
       .split('\n')
@@ -479,6 +533,8 @@
       rootEl.querySelectorAll(selector).forEach((el) => blocks.push(el));
     }
 
+    const hasClassPage = blocks.some((b) => /\bclass\s+[a-zA-Z_]\w*/.test(b.textContent || ''));
+
     blocks.forEach((block) => {
       if (block.dataset && block.dataset.hintsAttached === 'true') {
         return;
@@ -487,28 +543,71 @@
         block.dataset.hintsAttached = 'true';
       }
 
-      // Собираем прямые дочерние узлы в массив (так как будем модифицировать DOM)
-      const childNodes = Array.from(block.childNodes);
+      // Собираем узлы с кодом в массив (так как будем модифицировать DOM).
+      // Обёрнутый код размечаем по детям обёртки, остальное — как раньше, напрямую.
+      const childNodes = [];
+      Array.from(block.childNodes).forEach((child) => {
+        const node = /** @type {HTMLElement} */ (child);
+        if (node.nodeType === 1 && node.classList.contains(OUTPUT_WRAPPER_CLASS)) {
+          return;
+        }
+        if (node.nodeType === 1 && node.classList.contains(EXAMPLE_WRAPPER_CLASS)) {
+          Array.from(node.childNodes).forEach((inner) => childNodes.push(inner));
+        } else {
+          childNodes.push(node);
+        }
+      });
 
+      let codeBefore = '';
       for (let i = 0; i < childNodes.length; i++) {
         const node = childNodes[i];
+        const nodeText = node.textContent || '';
 
         // Пропускаем текстовые узлы
         const nodeEl = /** @type {HTMLElement} */ (node);
-        if (node.nodeType !== 1) continue;
+        if (node.nodeType !== 1) {
+          codeBefore += nodeText;
+          continue;
+        }
 
         // Игнорируем вывод программы и уже размеченные токены
         if (nodeEl.classList.contains('out') || nodeEl.classList.contains('hint-token')) {
+          codeBefore += nodeText;
           continue;
         }
 
         // Игнорируем комментарии и строки
         if (nodeEl.classList.contains('hl-comment') || nodeEl.classList.contains('hl-string')) {
+          codeBefore += nodeText;
           continue;
         }
 
-        const text = (node.textContent || '').trim();
-        if (!text) continue;
+        const text = nodeText.trim();
+        if (!text) {
+          codeBefore += nodeText;
+          continue;
+        }
+
+        // Токен вставляется в реального родителя узла: у обёрнутого кода это .example-code
+        const parent = node.parentNode || block;
+
+        // Префикс f-строки (<span class="hl-fstring-prefix">f</span>)
+        if (nodeEl.classList.contains('hl-fstring-prefix') && text.toLowerCase() === 'f') {
+          const card = lookup('f', false);
+          if (card && !(firstOnly && seenCards.has(card.id))) {
+            seenCards.add(card.id);
+            const wrapper = document.createElement('span');
+            wrapper.className = 'hint-token';
+            wrapper.setAttribute('data-hint', card.id);
+            wrapper.setAttribute('tabindex', '0');
+            wrapper.setAttribute('role', 'button');
+            parent.insertBefore(wrapper, node);
+            wrapper.appendChild(node);
+            bindTokenEvents(wrapper, card);
+          }
+          codeBefore += nodeText;
+          continue;
+        }
 
         // Проверяем, предшествует ли этому узлу точка (метод или атрибут)
         let isPrecededByDot = false;
@@ -531,7 +630,15 @@
         }
 
         if (isPrecededByDot) {
-          const card = lookup(text, true);
+          let skipDot = false;
+          if (text === 'add' && hasClassPage) {
+            skipDot = true;
+          } else if (text === 'items') {
+            const next = childNodes[i + 1];
+            const nextText = next ? (next.textContent || '').trimStart() : '';
+            if (!nextText.startsWith('(')) skipDot = true;
+          }
+          const card = skipDot ? null : lookup(text, true);
           if (card && !(firstOnly && seenCards.has(card.id))) {
             seenCards.add(card.id);
             const wrapper = document.createElement('span');
@@ -540,22 +647,27 @@
             wrapper.setAttribute('tabindex', '0');
             wrapper.setAttribute('role', 'button');
 
-            if (prevDotNode && prevDotNode.parentNode === block) {
+            if (prevDotNode && prevDotNode.parentNode === parent) {
               // Оборачиваем вместе с предшествующей точкой: <span class="hint-token">.get</span>
-              block.insertBefore(wrapper, prevDotNode);
+              parent.insertBefore(wrapper, prevDotNode);
               wrapper.appendChild(prevDotNode);
               wrapper.appendChild(node);
             } else {
-              block.insertBefore(wrapper, node);
+              parent.insertBefore(wrapper, node);
               wrapper.appendChild(node);
             }
 
             bindTokenEvents(wrapper, card);
+            codeBefore += nodeText;
             continue;
           }
         } else {
           // Одиночный токен (ключевое слово, встроенная функция, исключение) НЕ после точки
-          const card = lookup(text, false);
+          let skipBare = text === 'f';
+          if (text === 'else' && !isIfElseContext(codeBefore)) {
+            skipBare = true;
+          }
+          const card = skipBare ? null : lookup(text, false);
           if (card && !(firstOnly && seenCards.has(card.id))) {
             seenCards.add(card.id);
             const wrapper = document.createElement('span');
@@ -564,13 +676,15 @@
             wrapper.setAttribute('tabindex', '0');
             wrapper.setAttribute('role', 'button');
 
-            block.insertBefore(wrapper, node);
+            parent.insertBefore(wrapper, node);
             wrapper.appendChild(node);
 
             bindTokenEvents(wrapper, card);
+            codeBefore += nodeText;
             continue;
           }
         }
+        codeBefore += nodeText;
       }
     });
   }

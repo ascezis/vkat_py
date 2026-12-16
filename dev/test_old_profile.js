@@ -5,7 +5,7 @@
  * 2. Сохранение текущего шага и позиции
  * 3. Сохранение пройденных ID
  * 4. Сохранение черновиков
- * 5. Прямой вход в практикум для прошедших базу
+ * 5. Наличие обеих тем Практикума в каталоге
  */
 
 const fs = require('fs');
@@ -36,7 +36,8 @@ const context = {
     clear: () => sessionStorageStore.clear()
   },
   crypto: globalThis.crypto,
-  CustomEvent: CustomEvent
+  CustomEvent: globalThis.CustomEvent,
+  addEventListener: () => {}
 };
 context.window = context;
 context.globalThis = context;
@@ -50,40 +51,25 @@ function load(rel) {
   vm.runInNewContext(code, context, { filename: rel });
 }
 
-load('content/stages.js');
-load('content/start/01-variables.js');
-load('content/start/02-conditions.js');
-load('content/start/03-loops.js');
-load('content/start/04-functions.js');
-load('content/start/05-lists-dicts.js');
-load('content/start/06-strings.js');
-load('content/core/01-functions.js');
-load('content/core/02-dicts.js');
-load('content/core/03-lists.js');
-load('content/core/04-tuples.js');
-load('content/core/05-strings-adv.js');
-load('content/core/06-loops-adv.js');
-load('content/core/07-nested-structures.js');
-load('content/core/08-exceptions.js');
-load('content/core/11-code-style.js');
-load('content/practice/l2-algorithms.js');
-load('content/practice/l2-io-input.js');
+load('content/manifest.js');
+context.window.VKAT_MANIFEST.content.forEach(load);
+load('app/kernel.js');
 load('app/storage.js');
+load('app/app.js');
 
 // Симулируем старый профиль ученика, который прошёл базу (start) ДО появления var_5 и l2_io_input
 const startTopics = context.window.COURSE_STAGES.find(s => s.id === 'start').topics;
 const allStartTopics = context.window.COURSE_TOPICS.filter(t => startTopics.includes(t.id));
 
-// Собираем все старые ID базы (без var_5)
-const oldCompletedIds = [];
-allStartTopics.forEach(t => {
-  const items = t.tasks || t.items || [];
-  items.forEach(it => {
-    if (it.id !== 'var_5') {
-      oldCompletedIds.push(it.id);
-    }
-  });
-});
+// Снимок прогресса до появления необязательного задания var_5.
+const oldCompletedIds = [
+  'var_1', 'var_2', 'var_3', 'var_4',
+  'cond_1', 'cond_2', 'cond_3', 'cond_4',
+  'loop_1', 'loop_2', 'loop_3', 'loop_4', 'loop_5',
+  'fn_1', 'fn_2', 'fn_3', 'fn_4', 'fn_5',
+  'ld_1', 'ld_2', 'ld_3', 'ld_4',
+  'str_1', 'str_2', 'str_3', 'str_4'
+];
 
 const oldProfileData = {
   schema: 2,
@@ -110,64 +96,44 @@ context.sessionStorage.setItem('vkat_active_profile', profileId);
 
 // Проверяем загрузку через VkatStorage
 async function run() {
-  const loaded = await context.window.VkatStorage.load();
+  const app = context.window.VkatApp;
+  app.state.topics = allStartTopics.map(topic => ({
+    ...topic,
+    stageId: 'start',
+    items: topic.items ?? topic.tasks
+  }));
+  await app.loadStorage();
 
   console.log('=== Проверка обратной совместимости старого профиля ===');
 
   // 1. Пройденные ID сохранены
-  let idsOk = oldCompletedIds.every(id => loaded.completed.includes(id));
+  const idsOk = oldCompletedIds.every(id => app.state.completedTasks.has(id));
   console.log(idsOk ? '  ✓ Все старые пройденные ID сохранены' : '  × ОШИБКА: часть ID потеряна');
 
   // 2. Черновики сохранены
-  let draftsOk = loaded.drafts['var_1'] === 'print("вкат в python")' &&
-                 loaded.drafts['var_4'].includes('int(price_str)') &&
-                 loaded.drafts['cond_1'] === '# мой черновик условий';
+  const draftsOk = Object.entries(oldProfileData.drafts).every(([id, code]) => app.state.codeDrafts[id] === code);
   console.log(draftsOk ? '  ✓ Все черновики задач сохранены без изменений' : '  × ОШИБКА: черновики повреждены');
 
   // 3. Текущий шаг сохранён
-  let posOk = loaded.position.topicId === 'strings' && loaded.position.itemId === 'str_4';
+  const posOk = app.state.topics[app.state.currentTopicIndex]?.id === oldProfileData.position.topicId &&
+    app.getCurrentTask()?.id === oldProfileData.position.itemId;
   console.log(posOk ? '  ✓ Текущая позиция и шаг профиля сохранены' : '  × ОШИБКА: позиция сброшена');
 
   // 4. Проверка вычисления прогресса этапа start
-  // Эмулируем логику app.js
-  const completedSet = new Set(loaded.completed);
-
-  function isGradable(item) {
-    const type = item.type || 'code';
-    return type === 'code' || type === 'predict' || type === 'quiz';
-  }
-  function isRequired(item) {
-    return isGradable(item) && !item.optional && item.tier !== 'star';
-  }
-
-  let totalRequired = 0;
-  let completedRequired = 0;
-
-  allStartTopics.forEach(t => {
-    const items = t.tasks || t.items || [];
-    items.forEach(item => {
-      if (isRequired(item)) {
-        totalRequired++;
-        if (completedSet.has(item.id)) {
-          completedRequired++;
-        }
-      }
-    });
-  });
-
-  const percent = totalRequired > 0 ? Math.round((completedRequired / totalRequired) * 100) : 0;
+  const { completed: completedRequired, total: totalRequired, percent } = app.getStageProgress('start');
   const isBaseCompleted = totalRequired > 0 && completedRequired === totalRequired;
 
   console.log(`  Прогресс базы (start): ${completedRequired} из ${totalRequired} (${percent}%)`);
   console.log(isBaseCompleted ? '  ✓ Базовый этап остаётся 100% ЗАВЕРШЁННЫМ (isCompleted === true)' : '  × ОШИБКА: база потеряла статус завершённой');
 
-  // 5. Прямой вход в Практикум
+  // 5. Обе темы Практикума остаются в каталоге
   const practiceTopics = context.window.COURSE_STAGES.find(s => s.id === 'practice').topics;
   console.log(`  Темы практикума: ${practiceTopics.join(', ')}`);
-  const hasDirectPractice = practiceTopics.includes('l2_algorithms') && practiceTopics.includes('l2_io_input');
-  console.log(hasDirectPractice ? '  ✓ Практикум доступен для прямого входа с новыми темами' : '  × ОШИБКА: практикум не готов');
+  const hasPracticeTopics = ['l2_algorithms', 'l2_io_input'].every(id =>
+    practiceTopics.includes(id) && context.window.COURSE_TOPICS.some(topic => topic.id === id));
+  console.log(hasPracticeTopics ? '  ✓ Обе темы Практикума есть в каталоге' : '  × ОШИБКА: потеряна тема Практикума');
 
-  if (idsOk && draftsOk && posOk && isBaseCompleted && hasDirectPractice) {
+  if (idsOk && draftsOk && posOk && isBaseCompleted && hasPracticeTopics) {
     console.log('\nУСПЕХ: Все 5 критериев обратной совместимости старого профиля соблюдены!');
   } else {
     console.error('\nОШИБКА обратной совместимости!');

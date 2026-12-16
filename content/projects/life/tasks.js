@@ -68,7 +68,9 @@
           { call: 'is_alive([[0, 1], [0, 0]], 2, 0)', returns: false, hidden: true },
           { call: 'is_alive([[0, 1], [0, 0]], 0, 2)', returns: false, hidden: true },
           { call: 'is_alive([[1]], -1, 0)', returns: false },
-          { call: 'is_alive([[1]], 0, -1)', returns: false, hidden: true }
+          { call: 'is_alive([[1]], 0, -1)', returns: false, hidden: true },
+          { call: 'is_alive([[1, 0], [0, 0]], 0, 0)', returns: true, hidden: true },
+          { call: 'is_alive([[0, 0], [0, 1]], 1, 1)', returns: true, hidden: true }
         ],
         hints: [
           'Сначала проверь границы: 0 <= x < len(grid[0]) и 0 <= y < len(grid). Если хоть одно условие нарушено — сразу return False. И только потом читай grid[y][x].',
@@ -91,7 +93,8 @@
           { call: 'count_neighbors([[1, 1, 1], [1, 0, 1], [1, 1, 1]], 1, 1)', returns: 8 },
           { call: 'count_neighbors([[1, 1], [1, 0]], 0, 0)', returns: 2 },
           { call: 'count_neighbors([[1, 0, 1], [0, 1, 0], [1, 0, 1]], 1, 1)', returns: 4, hidden: true },
-          { call: 'count_neighbors([[0, 1], [1, 0]], 0, 0)', returns: 2, hidden: true }
+          { call: 'count_neighbors([[0, 1], [1, 0]], 0, 0)', returns: 2, hidden: true },
+          { call: 'count_neighbors([[1,1,1,1,1],[1,0,1,0,1],[1,1,1,1,1],[1,0,1,0,1],[1,1,1,1,1]], 2, 2)', returns: 4, hidden: true }
         ],
         hints: [
           'Двойной цикл: for dy in range(-1, 2) и for dx in range(-1, 2). Пропусти пару (0, 0) — это сама клетка. Для каждого смещения вызови is_alive(grid, x + dx, y + dy) и прибавь результат к счётчику.',

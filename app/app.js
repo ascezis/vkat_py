@@ -606,6 +606,11 @@
         updateCourseProgress();
       }
     }
+    const skipLink = document.getElementById('skip-link');
+    const activeEl = document.querySelector('.screen.active');
+    if (skipLink && activeEl && activeEl.id) {
+      skipLink.setAttribute('href', '#' + activeEl.id);
+    }
     if (window.VkatConnect) window.VkatConnect.trackScreen(screen);
   }
 
@@ -649,6 +654,24 @@
     if (window.VkatConnect) window.VkatConnect.refreshLocation();
   }
 
+  const completedStagesNotified = new Set();
+
+  function findFirstUncompletedStep(stageId) {
+    const stageTopics = state.topics
+      .map((t, idx) => ({ topic: t, index: idx }))
+      .filter(item => item.topic.stageId === stageId);
+
+    for (const st of stageTopics) {
+      for (let k = 0; k < st.topic.items.length; k++) {
+        const item = st.topic.items[k];
+        if (!isOptional(item) && !state.completedTasks.has(item.id)) {
+          return { topicIndex: st.index, taskIndex: k };
+        }
+      }
+    }
+    return null;
+  }
+
   function nextTask() {
     const currentTopic = state.topics[state.currentTopicIndex];
     if (state.currentTaskIndex + 1 < currentTopic.items.length) {
@@ -663,6 +686,13 @@
           renderTask();
           return;
         }
+      }
+      const pending = findFirstUncompletedStep(currentTopic.stageId);
+      if (pending) {
+        state.currentTopicIndex = pending.topicIndex;
+        state.currentTaskIndex = pending.taskIndex;
+        renderTask();
+        return;
       }
       showFinishScreenForStage(currentTopic.stageId);
     }
@@ -683,22 +713,15 @@
 
     if (stageTopics.length === 0) return;
 
-    for (const st of stageTopics) {
-      for (let k = 0; k < st.topic.items.length; k++) {
-        const item = st.topic.items[k];
-        if (!isOptional(item) && !state.completedTasks.has(item.id)) {
-          state.currentTopicIndex = st.index;
-          state.currentTaskIndex = k;
-          showScreen('lesson');
-          renderTask();
-          return;
-        }
-      }
+    const pending = findFirstUncompletedStep(stageId);
+    if (pending) {
+      state.currentTopicIndex = pending.topicIndex;
+      state.currentTaskIndex = pending.taskIndex;
+    } else {
+      // Если все пройдены — на первый элемент этапа
+      state.currentTopicIndex = stageTopics[0].index;
+      state.currentTaskIndex = 0;
     }
-
-    // Если все пройдены — на первый элемент этапа
-    state.currentTopicIndex = stageTopics[0].index;
-    state.currentTaskIndex = 0;
     showScreen('lesson');
     renderTask();
   }
@@ -725,26 +748,35 @@
       dom.btnFinishNextStage.style.display = 'none';
     }
 
-    dom.btnRestart.onclick = () => {
-      if (confirm(`Повторить этап «${stage.title}»? Прогресс и черновики тем этого этапа будут очищены.`)) {
+    dom.btnRestart.onclick = async () => {
+      if (await window.Vkat.get('modals').confirm(`Повторить этап «${stage.title}»? Прогресс и черновики тем этого этапа будут очищены.`)) {
         restartStage(stageId);
       }
     };
 
-    // Телеметрия CONNECT: этап завершён — полный снапшот vkat-connect/v1
-    if (window.VkatConnect) window.VkatConnect.trackStageComplete(stageId);
+    // Телеметрия CONNECT: этап завершён — отправляется один раз за реальное закрытие этапа
+    if (!findFirstUncompletedStep(stageId) && !completedStagesNotified.has(stageId)) {
+      completedStagesNotified.add(stageId);
+      if (window.VkatConnect) window.VkatConnect.trackStageComplete(stageId);
+    }
 
     showScreen('finish');
   }
 
   function restartStage(stageId) {
+    completedStagesNotified.delete(stageId);
     const stageTopics = state.topics.filter(t => t.stageId === stageId);
+    const stageItemIds = [];
     stageTopics.forEach(topic => {
       topic.items.forEach(item => {
         state.completedTasks.delete(item.id);
         delete state.codeDrafts[item.id];
+        stageItemIds.push(item.id);
       });
     });
+
+    // save() сливает черновики с уже сохранёнными, поэтому удаляем их из хранилища явно
+    if (window.VkatStorage) window.VkatStorage.deleteDrafts(stageItemIds);
 
     const firstTopicIdx = state.topics.findIndex(t => t.stageId === stageId);
     state.currentTopicIndex = firstTopicIdx >= 0 ? firstTopicIdx : 0;
@@ -806,19 +838,8 @@
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        const start = ed.selectionStart;
-        const end = ed.selectionEnd;
-        const val = ed.value;
-        let inserted = false;
-        try {
-          inserted = Boolean(document.execCommand && document.execCommand('insertText', false, '    '));
-        } catch (_) {
-          inserted = false;
-        }
-        if (!inserted) {
-          ed.value = val.substring(0, start) + '    ' + val.substring(end);
-          ed.selectionStart = ed.selectionEnd = start + 4;
-          ed.dispatchEvent(new Event('input', { bubbles: true }));
+        if (window.CodeIntelliSense && typeof window.CodeIntelliSense.applyTabIndent === 'function') {
+          window.CodeIntelliSense.applyTabIndent(ed, e.shiftKey);
         }
         if (dom.highlighter) {
           dom.highlighter.update();
@@ -886,7 +907,33 @@
     window.VkatRenderers.renderSolutionBank(taskId);
   }
 
+  function focusActiveScreenContent() {
+    const activeScreen = document.querySelector('.screen.active');
+    if (!activeScreen) return;
+    const candidates = activeScreen.querySelectorAll('main, #pane-theory, #main-panes, #profiles-view-list, #profiles-view-create, .start-center, .finish-center, #life-intro-view, #pet-intro-view');
+    let target = null;
+    for (const el of candidates) {
+      if (el instanceof HTMLElement && el.offsetParent !== null) {
+        target = el;
+        break;
+      }
+    }
+    if (!target) target = activeScreen;
+    if (target instanceof HTMLElement) {
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.classList.add('skip-target');
+      target.focus();
+    }
+  }
+
   function setupEvents() {
+    const skipLink = document.getElementById('skip-link');
+    if (skipLink) {
+      skipLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        focusActiveScreenContent();
+      });
+    }
     dom.btnStartSolutionBank.addEventListener('click', () => {
       openSolutionBank(catalogPage === catalogPages.advanced ? 'advanced' : 'start');
     });
@@ -958,12 +1005,40 @@
     // Профили — события вынесены в profiles.js
     window.VkatProfiles.setupProfileEvents();
 
+    // Предупреждение о переполнении хранилища (vkat-storage-quota)
+    const quotaModal = document.getElementById('modal-storage-quota');
+    if (quotaModal) {
+      const quotaCloseX = document.getElementById('btn-close-storage-quota-x');
+      const quotaCloseOk = document.getElementById('btn-close-storage-quota-ok');
+      const quotaToProfiles = document.getElementById('btn-storage-quota-profiles');
+      const closeQuotaModal = () => { quotaModal.style.display = 'none'; };
+      if (quotaCloseX) quotaCloseX.addEventListener('click', closeQuotaModal);
+      if (quotaCloseOk) quotaCloseOk.addEventListener('click', closeQuotaModal);
+      if (quotaToProfiles) {
+        quotaToProfiles.addEventListener('click', () => {
+          closeQuotaModal();
+          switchProfile();
+        });
+      }
+      quotaModal.addEventListener('click', (e) => {
+        if (e.target === quotaModal) closeQuotaModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && quotaModal.style.display !== 'none') {
+          closeQuotaModal();
+        }
+      });
+      window.addEventListener('vkat-storage-quota', () => {
+        quotaModal.style.display = 'flex';
+      });
+    }
+
     // Защищённый сброс всех данных (удержание 4 секунды)
     if (dom.versionResetLabel) {
       let resetTimer = null;
       const startReset = () => {
         resetTimer = setTimeout(async () => {
-          if (confirm('Внимание: Выполнить полный сброс ВСЕХ профилей и данных тренажера на этом компьютере?')) {
+          if (await window.Vkat.get('modals').confirm('Внимание: Выполнить полный сброс ВСЕХ профилей и данных тренажера на этом компьютере?')) {
             await window.VkatStorage.resetAll();
             window.location.reload();
           }
@@ -990,7 +1065,13 @@
       if (!window.VkatStorage) return;
       const active = window.VkatStorage.getActiveProfileSync();
       if (active && e.key === (window.VkatStorage.KEYS.PROFILE_PREFIX + active.id)) {
+        // Позицию не перенимаем: вторая вкладка не должна уводить эту с текущего шага,
+        // иначе «Проверить» отправит видимый в редакторе код под id чужого задания.
+        const topicIdx = state.currentTopicIndex;
+        const taskIdx = state.currentTaskIndex;
         loadStorage().then(() => {
+          state.currentTopicIndex = topicIdx;
+          state.currentTaskIndex = taskIdx;
           updateCourseProgress();
           const cur = getCurrentTask();
           if (cur) window.VkatRenderers.renderStepDots(state.topics[state.currentTopicIndex]);
@@ -1076,6 +1157,8 @@
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || (window.location.hash ? window.location.hash.slice(1) : null);
       if (urlScreen && ['start', 'lesson', 'advanced', 'projects', 'pet', 'life', 'sandbox', 'typing', 'profiles', 'finish'].includes(urlScreen)) {
         showScreen(urlScreen);
+        // Экран урока сам не рисует задание: без этого прямая ссылка показывает пустой шаблон
+        if (urlScreen === 'lesson') renderTask();
       } else {
         showScreen('start');
       }

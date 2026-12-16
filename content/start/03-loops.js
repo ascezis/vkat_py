@@ -24,7 +24,8 @@ window.COURSE_TOPICS.push({
       hint: 'Используй range(1, 6), так как правая граница в Python не включается:\nfor i in range(1, 6):\n    print(i)',
       expectedOutput: "1\n2\n3\n4\n5",
       astRequirements: {
-        require_for: true
+        require_for: true,
+        require_calls: ["range"]
       },
       improveTip: "Помни: range(a, b) идёт от a до b - 1. Чтобы включить число 5, правую границу указывают как 6.",
       successMessage: "Вывод совпадает, цикл for использован верно!"
@@ -45,7 +46,8 @@ window.COURSE_TOPICS.push({
       hint: 'range(3, 0, -1) переберёт числа 3, 2, 1:\nfor i in range(3, 0, -1):\n    print(i)',
       expectedOutput: "3\n2\n1",
       astRequirements: {
-        require_for: true
+        require_for: true,
+        require_calls: ["range"]
       },
       improveTip: "Обратный диапазон range(start, stop, -1) удобен для таймеров и анимаций в терминале.",
       successMessage: "Обратный отсчёт выполнен через шаг range!"
@@ -66,8 +68,10 @@ window.COURSE_TOPICS.push({
       hint: 'for i in range(1, 6):\n    total += i\nprint(total)',
       expectedOutput: "15",
       astRequirements: {
-        require_for: true
+        require_for: true,
+        forbid_calls: ["sum"]
       },
+      testCode: 'assert _user_ns.get("total") == 15, "Накопи сумму чисел в переменной total"',
       improveTip: "Следи за отступом print(total): если написать его с отступом, он будет печататься на каждом шаге цикла, а без отступа — только один раз в финале.",
       successMessage: "Сумма в цикле рассчитана точно!"
     },
@@ -89,6 +93,7 @@ window.COURSE_TOPICS.push({
       astRequirements: {
         require_while: true
       },
+      testCode: 'assert _user_ns.get("coins", 10) <= 0, "Цикл while должен уменьшать переменную coins до 0 или меньше"',
       improveTip: "Всегда проверяй, что условие в while когда-нибудь обязательно станет False, чтобы программа не зависла.",
       successMessage: "Цикл while отработал без зависания!"
     },

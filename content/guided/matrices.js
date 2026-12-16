@@ -218,6 +218,21 @@ window.COURSE_TOPICS.push({
             ]
           ],
           "hidden": true
+        },
+        {
+          "call": "transpose([[4,5,6]])",
+          "returns": [
+            [
+              4
+            ],
+            [
+              5
+            ],
+            [
+              6
+            ]
+          ],
+          "hidden": true
         }
       ],
       "hints": [

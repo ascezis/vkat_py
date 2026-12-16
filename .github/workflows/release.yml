@@ -33,7 +33,16 @@ jobs:
         run: node dev/run_js_validation.js
 
       - name: Run Python Evaluation Tests
-        run: python dev/run_tests.py
+        run: python -X utf8 dev/run_tests.py
+
+      - name: Run Alife-System Tests
+        run: python -X utf8 dev/test_alife_system.py
+
+      - name: Run Tamagotchi (Pet) Tests
+        run: python -X utf8 dev/test_pet_system.py
+
+      - name: Type Check (checkJs, zero errors required)
+        run: npx -y -p typescript@5.5.4 tsc -p jsconfig.json --noEmit --pretty false
 
       - name: Resolve Release Tag
         id: resolve_tag
@@ -90,6 +99,12 @@ jobs:
             -x ".git/*" \
             -x ".github/*" \
             -x "dev/*" \
+            -x "docs/*" \
+            -x "mockups/*" \
+            -x "FEATURES/*" \
+            -x "fixes/*" \
+            -x "DICS/*" \
+            -x "contracts/*" \
             -x "AI-PROMPTS/*" \
             -x "ai-prompts/*" \
             -x "CLAUDE/*" \
@@ -99,7 +114,9 @@ jobs:
             -x "patches/*" \
             -x "*.patch" \
             -x ".gitignore" \
-            -x "*.zip"
+            -x "jsconfig.json" \
+            -x "AGENTS.md" \
+            -x "vkat_py-*-standalone.zip"
           echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
 
       - name: Create GitHub Release

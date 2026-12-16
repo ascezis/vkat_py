@@ -310,6 +310,7 @@
 
     // Удаляем объект данных
     storageRemove(KEYS.PROFILE_PREFIX + id);
+    makeupKeys(id).forEach(storageRemove);
 
     // Если это был последний использованный
     if (storageGet(KEYS.LAST_PROFILE) === id) {
@@ -805,6 +806,7 @@
       const profiles = await listProfiles();
       profiles.forEach(p => {
         storageRemove(KEYS.PROFILE_PREFIX + p.id);
+        makeupKeys(p.id).forEach(storageRemove);
       });
       storageRemove(KEYS.PROFILES);
       storageRemove(KEYS.LAST_PROFILE);
@@ -814,6 +816,29 @@
     } catch (e) {
       console.warn('Ошибка resetAll:', e);
     }
+  }
+
+  // Отработки не входят в экспорт профиля и прогресс основного курса.
+  function makeupKeys(profileId) {
+    return Object.keys(window.localStorage).filter(key => key.startsWith('vkat_makeup:' + profileId + ':'));
+  }
+
+  function listMakeups() {
+    const profile = getActiveProfileSync();
+    if (!profile) return [];
+    return makeupKeys(profile.id).map(key => JSON.parse(window.localStorage.getItem(key)));
+  }
+
+  function saveMakeup(profileId, record, previousSequence) {
+    if (getActiveProfileSync()?.id !== profileId) throw new Error('Профиль изменился.');
+    const { assignmentId, revision } = record.assignment;
+    const key = 'vkat_makeup:' + profileId + ':' + assignmentId + ':' + revision;
+    const existing = JSON.parse(window.localStorage.getItem(key));
+    if ((existing?.progress.sequence ?? null) !== previousSequence) {
+      throw new Error('Работа изменена в другой вкладке. Откройте её заново.');
+    }
+    // Одна атомарная запись. Ошибку квоты показывает сам режим отработки.
+    window.localStorage.setItem(key, JSON.stringify(record));
   }
 
   // ─── Настройки приложения и outbox CONNECT ─────────────────────────────────
@@ -897,6 +922,8 @@
 
   // Экспорт публичного API
   window.VkatStorage = {
+    listMakeups,
+    saveMakeup,
     KEYS,
     listProfiles,
     createProfile,

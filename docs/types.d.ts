@@ -420,6 +420,8 @@ interface Window {
 
 /** Минимальный контракт VkatStorage для IntelliSense. */
 interface VkatStorageApi {
+  listMakeups(): Array<Record<string, any>>;
+  saveMakeup(profileId: string, record: Record<string, any>, previousSequence: number | null): void;
   KEYS: Record<string, string>;
   listProfiles(): Promise<ProfileMeta[]>;
   createProfile(name: string, pin?: string): Promise<ProfileMeta>;

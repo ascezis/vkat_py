@@ -94,6 +94,47 @@ body {
   display: flex;
 }
 
+#makeup-library {
+  margin: auto;
+  width: min(520px, 94vw);
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  padding: 0;
+}
+#makeup-library::backdrop { background: rgb(0 0 0 / 75%); }
+#makeup-heading { font-size: 20px; }
+.makeup-files { padding: 20px 24px; }
+#makeup-error:not(:empty) { margin-top: 16px; color: var(--brand-orange); }
+#makeup-list button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+#makeup-list strong { display: block; font-size: 15px; color: var(--text); }
+#screen-lesson:not(.makeup-mode) #makeup-bar,
+#screen-lesson.makeup-mode > .bottombar,
+#screen-lesson.makeup-mode #visual { display: none; }
+#makeup-title { overflow-wrap: anywhere; font-size: 15px; }
+#makeup-title::before { content: '> '; color: var(--brand-orange); }
+#makeup-task {
+  min-width: 0;
+  max-width: min(100%, 360px);
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font: 13px var(--font-mono);
+  padding: 7px;
+}
+#makeup-status { color: var(--text-muted); font: 12px var(--font-mono); }
+#makeup-status.error { color: var(--brand-orange); }
+.makeup-mode .pane { min-width: 0; overflow-wrap: anywhere; }
+.makeup-mode #task-content { white-space: pre-wrap; }
+
 /* ==========================================================================
    ТОПБАР И ПРОГРЕСС
    ========================================================================== */

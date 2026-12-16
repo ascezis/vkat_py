@@ -514,6 +514,8 @@
   }
 
   function showScreen(screen) {
+    const makeups = window.Vkat.get('makeups');
+    if (makeups.task && screen !== 'makeup') makeups.leave();
     // Экран пет-проекта: перед уходом остановить live-режим и сбросить ввод
     const wasLife = dom.screenLife && dom.screenLife.classList.contains('active');
     if (window.VkatLife && wasLife && screen !== 'life') {
@@ -570,6 +572,9 @@
         if (dom.screenProfiles) dom.screenProfiles.classList.add('active');
         dom.topbar.style.display = 'none';
         window.VkatProfiles.renderProfilesScreen();
+      } else if (screen === 'makeup') {
+        dom.screenLesson.classList.add('active', 'makeup-mode');
+        dom.topbar.style.display = 'none';
       } else if (screen === 'lesson') {
         dom.screenLesson.classList.add('active');
         dom.topbar.style.display = 'flex';
@@ -611,12 +616,13 @@
     if (skipLink && activeEl && activeEl.id) {
       skipLink.setAttribute('href', '#' + activeEl.id);
     }
-    if (window.VkatConnect) window.VkatConnect.trackScreen(screen);
+    if (window.VkatConnect && screen !== 'makeup') window.VkatConnect.trackScreen(screen);
   }
 
   // ─── Навигация по заданиям ────────────────────────────────────────────────────
 
   function getCurrentTask() {
+    if (dom.screenLesson?.classList.contains('makeup-mode')) return null;
     const topic = state.topics[state.currentTopicIndex];
     if (!topic || !topic.items) return null;
     return topic.items[state.currentTaskIndex] || null;
@@ -673,6 +679,8 @@
   }
 
   function nextTask() {
+    const makeups = window.Vkat.get('makeups');
+    if (makeups.task) return makeups.next();
     const currentTopic = state.topics[state.currentTopicIndex];
     if (state.currentTaskIndex + 1 < currentTopic.items.length) {
       state.currentTaskIndex++;
@@ -885,6 +893,7 @@
 
   function onEditorChange() {
     const task = getCurrentTask();
+    window.Vkat.get('makeups').edit(dom.editor.value);
     if (task) {
       state.codeDrafts[task.id] = dom.editor.value;
       if (window.VkatStorage) {
@@ -1141,6 +1150,7 @@
     buildCourseStructure();
     setupEditor();
     setupEvents();
+    window.Vkat.get('makeups').init();
     if (window.VkatLife) window.VkatLife.init();
     if (window.VkatPet) window.VkatPet.init();
     if (window.VkatSandbox) window.VkatSandbox.init();

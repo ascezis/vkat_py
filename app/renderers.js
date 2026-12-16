@@ -306,7 +306,7 @@
    * Поля задания: title, tier?, kind?, explanation[], assignment,
    *               starterCode?, example?, hints[], optional?
    */
-  function renderCodeView(task) {
+  function renderCodeView(task, makeupDraft = undefined) {
     if (window.CodeHints && typeof window.CodeHints.close === 'function') {
       window.CodeHints.close();
     }
@@ -359,7 +359,8 @@
     }
 
     dom.taskBox.style.display = 'block';
-    dom.taskContent.innerHTML = `<p>${task.assignment || ''}</p>`;
+    const isMakeup = makeupDraft !== undefined;
+    dom.taskContent.innerHTML = `<p>${isMakeup ? escapeHtml(task.assignment) : task.assignment || ''}</p>`;
 
     // Кнопка "Пропустить" для необязательных заданий (star / optional)
     if (task.optional || task.tier === 'star') {
@@ -384,7 +385,7 @@
     }
 
     // Редактор: подстановка черновика или начального кода
-    const savedCode = state.codeDrafts[task.id];
+    const savedCode = isMakeup ? makeupDraft : state.codeDrafts[task.id];
     dom.editor.value = savedCode !== undefined ? savedCode : (task.starterCode || '');
     if (dom.highlighter) {
       dom.highlighter.update();
@@ -392,7 +393,7 @@
     window.VkatRenderers.updateLineNumbers();
 
     // Лестница подсказок hints[]
-    setupHints(task);
+    setupHints(task, isMakeup);
 
     // Зона результата
     dom.resultBox.classList.remove('visible');
@@ -409,12 +410,12 @@
    * Настраивает лестницу подсказок.
    * hints[] может содержать строки или объекты { text?, code? }.
    */
-  function setupHints(task) {
+  function setupHints(task, isMakeup = false) {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
     const rawHints = task.shortHint ? [task.shortHint] : task.hints || (task.hint ? [{ code: task.hint }] : []);
     const hints = rawHints.map(h => typeof h === 'string' ? { text: h } : h);
-    const hasSolution = state.solutionsByTask.has(task.id);
+    const hasSolution = !isMakeup && state.solutionsByTask.has(task.id);
     dom.lessonSolutionLink.hidden = !hasSolution;
     dom.hintContent.classList.toggle('hint-content-with-solution', hasSolution);
 
@@ -433,9 +434,12 @@
     dom.hintToggle.textContent = showLabel;
 
     dom.hintToggle.onclick = () => {
+      if (isMakeup && !dom.hintContent.classList.contains('visible')) {
+        window.Vkat.get('makeups').openedHint();
+      }
       if (state.revealedHintsCount < hints.length) {
         state.revealedHintsCount++;
-        renderHintsList(hints, state.revealedHintsCount, !hasSolution);
+        renderHintsList(hints, state.revealedHintsCount, !hasSolution, isMakeup);
         dom.hintContent.classList.add('visible');
 
         if (state.revealedHintsCount < hints.length) {
@@ -451,7 +455,7 @@
     };
   }
 
-  function renderHintsList(hints, count, showIndex) {
+  function renderHintsList(hints, count, showIndex, plainText = false) {
     const dom = window.VkatApp.dom;
     let html = '';
     for (let i = 0; i < count; i++) {
@@ -461,7 +465,7 @@
         html += `<div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 4px;">подсказка ${i + 1} из ${hints.length}</div>`;
       }
       if (h.text) {
-        html += `<div>${h.text}</div>`;
+        html += `<div>${plainText ? escapeHtml(h.text) : h.text}</div>`;
       }
       if (h.code) {
         const highlighted = window.PythonHighlighter ? window.PythonHighlighter.highlightCode(h.code) : escapeHtml(h.code);

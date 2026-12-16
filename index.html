@@ -270,6 +270,7 @@
         </div>
         <button id="btn-tree-start" class="btn-tree-toggle" title="Оглавление курса">дерево тем</button>
         <button type="button" id="btn-start-solution-bank" class="btn-tree-toggle">Банк решений</button>
+        <button type="button" id="btn-makeups" class="btn-tree-toggle" aria-haspopup="dialog">Отработки</button>
         <button type="button" id="btn-start-typing" class="btn-tree-toggle btn-typing-nav" title="Отдельный модуль: 15-минутная разминка печати">разминка · печать</button>
       </div>
       <div id="start-user-badge" class="topbar-user" title="Активный профиль">
@@ -310,8 +311,27 @@
     </div>
   </div>
 
+  <dialog id="makeup-library" aria-labelledby="makeup-heading">
+    <div class="topbar">
+      <h2 id="makeup-heading">Отработки</h2>
+      <form method="dialog"><button class="btn-tree-toggle">Закрыть</button></form>
+    </div>
+    <div class="makeup-files">
+      <input type="file" id="makeup-file" accept=".vkat" hidden aria-label="Файл отработки">
+      <button type="button" id="makeup-import" class="btn-primary">Открыть файл .vkat</button>
+      <p id="makeup-error" role="alert"></p>
+      <div id="makeup-list"></div>
+    </div>
+  </dialog>
+
   <!-- ЭКРАН 2: УРОК -->
   <div id="screen-lesson" class="screen">
+    <div id="makeup-bar" class="topbar">
+      <button class="btn-tree-toggle" id="makeup-home">← В главное меню</button>
+      <strong id="makeup-title"></strong>
+      <select id="makeup-task" aria-label="Задание отработки"></select>
+      <span id="makeup-status" role="status"></span>
+    </div>
     <!-- Для теории: полноэкранная панель чтения -->
     <div id="pane-theory" class="pane-theory" style="display: none;">
       <div class="theory-layout">

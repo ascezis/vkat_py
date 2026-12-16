@@ -227,19 +227,26 @@
   async function runCheck() {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
-    const task = window.VkatApp.getCurrentTask();
+    const makeups = window.Vkat.get('makeups');
+    const isMakeup = !!makeups.task;
+    const task = makeups.task || window.VkatApp.getCurrentTask();
     if (!task || state.isChecking) return;
+    const code = dom.editor.value;
+    const isCurrent = () => isMakeup
+      ? makeups.task === task && dom.editor.value === code
+      : !makeups.task;
 
     state.isChecking = true;
     dom.btnRun.disabled = true;
     dom.btnRun.textContent = 'Проверяем...';
 
     try {
-      const code = dom.editor.value;
       const result = await window.CodeChecker.checkSolution(code, task, 7000);
+      if (!isCurrent()) return;
+      if (isMakeup && !result.isSandboxError) makeups.checked(result.passed);
 
       // Телеметрия CONNECT: попытка решения
-      if (window.VkatConnect) {
+      if (!isMakeup && window.VkatConnect) {
         window.VkatConnect.trackCheck(task, {
           passed: result.passed,
           errorText: result.isSyntaxError || result.isRuntimeError || result.failedTest?.type === 'error'
@@ -263,10 +270,12 @@
         dom.errorExplain.style.display = 'none';
 
         // Отмечаем задачу выполненной
-        state.completedTasks.add(task.id);
-        window.VkatApp.saveStorage();
-        window.VkatApp.updateCourseProgress();
-        window.VkatRenderers.renderStepDots(state.topics[state.currentTopicIndex]);
+        if (!isMakeup) {
+          state.completedTasks.add(task.id);
+          window.VkatApp.saveStorage();
+          window.VkatApp.updateCourseProgress();
+          window.VkatRenderers.renderStepDots(state.topics[state.currentTopicIndex]);
+        }
 
         // Консоль
         if (result.stdout && result.stdout.trim().length > 0) {
@@ -286,8 +295,12 @@
         }
 
         // Кнопка перехода к следующему заданию
-        dom.btnNext.style.display = 'inline-block';
-        dom.btnNext.focus();
+        if (!isMakeup || !makeups.complete()) {
+          dom.btnNext.style.display = 'inline-block';
+          dom.btnNext.focus();
+        } else {
+          dom.resultTitle.textContent = 'Все задания отработки решены';
+        }
       } else {
         // Ошибка
         dom.resultMark.className = 'result-mark err';
@@ -318,6 +331,7 @@
       }
     } catch (err) {
       console.error('Ошибка проверки:', err);
+      if (!isCurrent()) return;
       dom.resultBox.classList.remove('console-only');
       dom.resultBox.classList.add('visible');
       dom.resultMark.className = 'result-mark err';

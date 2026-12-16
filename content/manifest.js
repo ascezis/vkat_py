@@ -91,6 +91,8 @@ window.VKAT_MANIFEST = {
     'app/profiles.js',
     'app/renderers.js',
     'app/checkers.js',
+    'app/makeup-contract.js',
+    'app/makeups.js',
     'app/connect.js',
     'app/help.js',
     'app/grid-warp.js',

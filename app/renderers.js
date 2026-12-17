@@ -486,6 +486,23 @@
 
   // ─── Стартовый экран: карточки этапов ────────────────────────────────────────
 
+  // Линейные пиктограммы в цветах терминала. В каждой паре второй контур — акцент.
+  const stageIcons = {
+    start: ['M2 5H42V33H2Z M2 12H42 M7 8.5H10 M13 8.5H16', 'M10 18L15 22L10 26 M19 26H29'],
+    core: ['M3 4H35V29H3Z M3 11H35 M9 33H40V9', 'M16 16L11 20L16 24 M22 16L27 20L22 24'],
+    practice: ['M8 3H36V34H8Z M22 11H31 M22 19H31 M22 27H30', 'M12 10L15 13L19 8 M12 18L15 21L19 16 M12 27H18'],
+    oop: ['M22 13V19 M10 24V19H34V24 M3 24H17V34H3Z M27 24H41V34H27Z', 'M14 3H30V13H14Z'],
+    modules: ['M2 6H17V20H2Z M27 18H42V32H27Z', 'M22 9H34V14 M30 10L34 14L38 10 M22 29H10V24 M6 28L10 24L14 28'],
+    guided: ['M9 4H3V32H9 M35 4H41V32H35 M12 10H15 M21 10H24 M30 10H33 M12 26H15 M21 26H24 M30 26H33', 'M10 18H35']
+  };
+
+  function stageIcon(id) {
+    const [base, accent] = stageIcons[id] || stageIcons.start;
+    return `<svg width="44" height="38" viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="${base}"/><path d="${accent}" stroke="var(--brand-orange)"/>
+    </svg>`;
+  }
+
   function renderStageCards(container, advanced) {
     const state = window.VkatApp.state;
     if (!container) return;
@@ -506,18 +523,21 @@
 
       card.innerHTML = `
         <div class="stage-card-header">
-          <div class="stage-card-title">${stage.title}</div>
-          <div class="stage-card-progress-label">${isCompleted ? '✓ пройдено' : `${progress.completed} из ${progress.total}`}</div>
+          ${stageIcon(stage.id)}
+          <span class="stage-card-meta">${topicsCount} ${pluralize(topicsCount, 'тема', 'темы', 'тем')}</span>
         </div>
+        <h2 class="stage-card-title">${stage.title}</h2>
         <p class="stage-card-desc">${stage.description}</p>
-        <div class="stage-card-meta">
-          <span>${topicsCount} ${pluralize(topicsCount, 'тема', 'темы', 'тем')}</span>
-          <span>${progress.total} ${pluralize(progress.total, 'задание', 'задания', 'заданий')}</span>
+        ${stage.note ? `<details class="stage-info"><summary>Подробнее</summary><p>${stage.note}</p></details>` : ''}
+        <div class="stage-progress">
+          <div class="stage-card-progress-label">
+            <span>${progress.completed} из ${progress.total} ${pluralize(progress.total, 'задания', 'заданий', 'заданий')}</span>
+            <span>${isCompleted ? '✓ Пройдено' : progress.percent + '%'}</span>
+          </div>
+          <div class="stage-track" aria-hidden="true"><div style="width: ${progress.percent}%"></div></div>
         </div>
-        ${stage.note ? `<div class="stage-card-note">${stage.note}</div>` : ''}
         <div class="stage-card-actions">
-          <button class="stage-card-btn" data-stage="${stage.id}">${btnText}</button>
-          <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);">${progress.percent}%</span>
+          <button class="stage-card-btn" data-stage="${stage.id}" aria-label="${btnText} · ${stage.title}">${btnText} →</button>
         </div>
       `;
 
@@ -680,8 +700,8 @@
     const allRemaining = Math.max(0, allRequiredTotal - allRequiredDone);
     if (dom.treeProgressSummary) {
       dom.treeProgressSummary.textContent = allRemaining === 0 && allRequiredTotal > 0
-        ? `пройдено ${allRequiredDone} из ${allRequiredTotal} · всё выполнено`
-        : `пройдено ${allRequiredDone} из ${allRequiredTotal} · осталось ${allRemaining} (${allPercent}%)`;
+        ? `обязательные задания · ${allRequiredDone}/${allRequiredTotal} ✓`
+        : `обязательные · ${allRequiredDone}/${allRequiredTotal} · осталось ${allRemaining}`;
     }
     if (dom.treeOverallFill) {
       dom.treeOverallFill.style.width = `${allPercent}%`;
@@ -689,7 +709,7 @@
     if (dom.btnTreeCurrent) {
       if (currentTopic && currentTopic.items && currentTopic.items[state.currentTaskIndex]) {
         dom.btnTreeCurrent.hidden = false;
-        dom.btnTreeCurrent.textContent = `сейчас: ${currentTopic.title} · ${state.currentTaskIndex + 1}/${currentTopic.items.length}`;
+        dom.btnTreeCurrent.textContent = `${currentTopic.title} · шаг ${state.currentTaskIndex + 1}/${currentTopic.items.length}`;
         dom.btnTreeCurrent.title = 'Прокрутить к текущему заданию';
       } else {
         dom.btnTreeCurrent.hidden = true;
@@ -738,8 +758,9 @@
         const topicEl = document.createElement('div');
         const isCurrentTopic = globalIdx === state.currentTopicIndex;
         const isExpanded = expandedTreeTopics.has(topic.id);
-        const topicDoneCount = topic.items.filter(it => state.completedTasks.has(it.id)).length;
-        const topicTotal = topic.items.length;
+        const required = topic.items.filter(window.VkatApp.isRequired);
+        const topicDoneCount = required.filter(it => state.completedTasks.has(it.id)).length;
+        const topicTotal = required.length;
         const topicPct = topicTotal > 0 ? Math.round((topicDoneCount / topicTotal) * 100) : 0;
         const isTopicAllDone = topicDoneCount === topicTotal && topicTotal > 0;
 
@@ -751,7 +772,7 @@
         row.className = `tree-topic-row${isCurrentTopic ? ' current' : ''}${isTopicAllDone ? ' completed' : ''}`;
         row.setAttribute('aria-expanded', String(isExpanded));
 
-        const badgeText = isTopicAllDone ? `✓ ${topicDoneCount}/${topicTotal}` : `${topicDoneCount}/${topicTotal}`;
+        const badgeText = !topicTotal ? 'теория' : isTopicAllDone ? `✓ ${topicDoneCount}/${topicTotal}` : `${topicDoneCount}/${topicTotal}`;
         row.innerHTML = `
           <span class="tree-topic-left">
             <span class="tree-topic-chevron" aria-hidden="true">${isExpanded ? '▾' : '▸'}</span>

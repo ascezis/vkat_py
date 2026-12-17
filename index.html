@@ -279,36 +279,35 @@
       </div>
     </div>
     <div class="start-center">
-      <div class="kicker">Платформа CONNECT</div>
-      <h1 id="start-heading"><span class="heading-prompt">&gt;</span> <span id="start-typewriter">Пишешь код — сразу видишь результат</span></h1>
-      <div class="modules-carousel">
+      <div class="catalog-header">
+        <div class="kicker" id="catalog-caption" aria-live="polite">Основы Python</div>
+        <nav class="modules-carousel" aria-label="Страницы курса">
         <button type="button" id="btn-modules-prev" class="modules-nav-arrow" disabled>
           <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M11 2.5L4 9L11 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <div class="start-modules-grid">
-          <div id="stage-cards" class="stage-cards"></div>
-        </div>
+          <span id="catalog-page">01 / 03</span>
         <button type="button" id="btn-modules-next" class="modules-nav-arrow" aria-label="Классы и ООП, Модули, Разборы" title="Классы и ООП, Модули, Разборы">
           <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M4 2.5L11 9L4 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
+        </nav>
+      <h1 id="start-heading"><span class="heading-prompt">&gt;</span> <span id="start-typewriter">Пишешь код — сразу видишь результат</span></h1>
       </div>
+      <div id="stage-cards" class="stage-cards"></div>
 
       <!-- Баннер песочницы Python -->
       <div class="start-sandbox-banner" id="start-sandbox-banner">
         <div class="sandbox-banner-text">
-          <span class="sandbox-banner-title">СВОБОДНАЯ ПЕСОЧНИЦА PYTHON</span>
-          <span class="sandbox-banner-desc">Пиши любой код, тестируй идеи, измеряй скорость и решай собственные задачи без ограничений проверки</span>
+          <span class="sandbox-banner-title">Песочница Python</span>
+          <span class="sandbox-banner-desc">Запускай свой код и проверяй идеи без заданий и оценок.</span>
         </div>
-        <button type="button" id="btn-start-sandbox" class="btn-primary" style="white-space: nowrap;">Войти в песочницу →</button>
+        <button type="button" id="btn-start-sandbox" class="btn-primary" style="white-space: nowrap;">Открыть песочницу →</button>
       </div>
 
-      <div class="start-note">прогресс сохраняется на этом устройстве</div>
       <p id="makeup-link-status" class="start-note" role="status" hidden></p>
-      <div id="start-status" class="status-badge">Загрузка Python...</div>
     </div>
     <div class="bottombar">
-      <span id="catalog-caption">python · до классов</span>
-      <span>standalone</span>
+      <span class="start-note">Прогресс сохраняется на этом устройстве</span>
+      <span id="start-status" class="status-badge">Загрузка Python...</span>
     </div>
   </div>
 
@@ -352,7 +351,7 @@
       <div class="theory-layout">
         <div class="theory-wrapper">
           <div class="pane-label">теория</div>
-          <h1 id="theory-title">Заголовок теории</h1>
+          <h1 id="theory-title" tabindex="-1">Заголовок теории</h1>
           <div id="theory-content"></div>
           <div class="theory-footer">
             <button id="btn-theory-next" class="btn-start">Дальше</button>
@@ -370,7 +369,7 @@
       <div class="pane pane-explain">
         <div class="pane-label" id="explain-label">объяснение</div>
         <div class="title-row">
-          <h1 id="explain-title">Заголовок урока</h1>
+          <h1 id="explain-title" tabindex="-1">Заголовок урока</h1>
           <span id="task-badge" class="badge-tier" style="display: none;"></span>
         </div>
         <div id="explain-content">
@@ -1337,7 +1336,7 @@ __STUDENT_CODE__
   </script>
 
   <!-- ДЕРЕВО ОГЛАВЛЕНИЯ КУРСА (ВЫДВИЖНОЙ САЙДБАР) -->
-  <div id="tree-drawer" class="tree-drawer" role="dialog" aria-modal="true" aria-labelledby="tree-drawer-title" aria-hidden="true">
+  <div id="tree-drawer" inert class="tree-drawer" role="dialog" aria-modal="true" aria-labelledby="tree-drawer-title" aria-hidden="true">
     <div class="tree-header">
       <div class="tree-header-top">
         <div class="tree-header-info">

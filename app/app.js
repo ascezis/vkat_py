@@ -398,7 +398,7 @@
   const catalogPages = {
     start: {
       phrases: TYPEWRITER_PHRASES,
-      caption: 'python · до классов',
+      caption: 'Основы Python',
       prev: null,
       next: ['advanced', 'Классы и ООП, Модули, Разборы']
     },
@@ -408,7 +408,7 @@
         'Собирай данные и методы в одном классе',
         'Разбирай матрицы строка за строкой'
       ],
-      caption: 'python · классы и разборы',
+      caption: 'Классы, модули и разборы',
       prev: ['start', 'Главная'],
       next: ['projects', 'Пет-проекты']
     }
@@ -425,9 +425,10 @@
       dom.startTypewriter.textContent = page.phrases[0];
     }
     document.getElementById('catalog-caption').textContent = page.caption;
+    document.getElementById('catalog-page').textContent = page.prev ? '02 / 03' : '01 / 03';
     dom.btnModulesPrev.disabled = !page.prev;
     for (const [button, destination] of [[dom.btnModulesPrev, page.prev], [dom.btnModulesNext, page.next]]) {
-      const label = destination?.[1] || '';
+      const label = destination?.[1] || 'Предыдущая страница';
       button.title = label;
       button.setAttribute('aria-label', label);
     }
@@ -715,7 +716,13 @@
     state.currentTaskIndex = taskIdx;
     showScreen('lesson');
     renderTask();
-    closeTreeDrawer(false);
+    if (dom.treeDrawer?.classList.contains('open')) {
+      closeTreeDrawer(false);
+      // Редактор и прогноз сами получают фокус при отрисовке.
+      const type = getCurrentTask()?.type;
+      if (type === 'theory') dom.theoryTitle.focus({ preventScroll: true });
+      if (type === 'quiz') dom.explainTitle.focus({ preventScroll: true });
+    }
   }
 
   function startOrContinueStage(stageId) {
@@ -818,6 +825,7 @@
   function openTreeDrawer() {
     lastFocusedBeforeTree = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     window.VkatRenderers.renderCourseTree({ ensureCurrent: true });
+    dom.treeDrawer.removeAttribute('inert');
     dom.treeDrawer.classList.add('open');
     dom.treeDrawer.setAttribute('aria-hidden', 'false');
     dom.treeBackdrop.classList.add('open');
@@ -840,6 +848,7 @@
   function closeTreeDrawer(restoreFocus = true) {
     if (!dom.treeDrawer) return;
     dom.treeDrawer.classList.remove('open');
+    dom.treeDrawer.setAttribute('inert', '');
     dom.treeDrawer.setAttribute('aria-hidden', 'true');
     if (dom.treeBackdrop) dom.treeBackdrop.classList.remove('open');
     if (restoreFocus && lastFocusedBeforeTree && lastFocusedBeforeTree.isConnected) {

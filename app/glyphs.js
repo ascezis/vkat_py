@@ -83,6 +83,19 @@
     );
   }
 
+  function squareReturn() {
+    n = 0;
+    return svg(
+      tx(180, 34, 'res = square(4) + 1', 'gT big', mid) +
+      rect(94, 58, 172, 48, 'gm') +
+      tx(180, 88, 'return 4 * 4', 'gT', mid) +
+      path('M180 106 V132 M174 126 L180 132 L186 126', 'gm') +
+      tx(180, 158, 'res = 16 + 1', 'gT big', mid) +
+      path('M24 176 H336', 'gl dash') +
+      tx(180, 204, 'print(res)  →  17', 'gT', mid)
+    );
+  }
+
   function functions() {
     n = 0;
     return svg(
@@ -1204,6 +1217,7 @@
     'conditions':  { draw: conditions, cap: 'if выбирает ветку — выполняется только одна' },
     'loops':       { draw: loops,      cap: 'цикл повторяет блок для каждого элемента' },
     'functions':   { draw: functions,  cap: 'функция: на входе аргументы, на выходе результат' },
+    'l1_fn_t3':    { draw: squareReturn, cap: 'return возвращает 16, а print выводит 17' },
     'l1_functions':{ draw: functions,  cap: 'функция: на входе аргументы, на выходе результат' },
     'lists-dicts': { draw: listsDicts, cap: 'список — по номеру, словарь — по ключу' },
     'l1_lists':    { draw: lists,      cap: 'список — упорядоченный ряд элементов с прямыми и обратными индексами' },

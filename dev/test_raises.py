@@ -45,6 +45,13 @@ class RaisesTests(unittest.TestCase):
         self.assertEqual(result["actual"], actual)
         self.assertIs(result["raised"], raised)
 
+    def test_call_error_before_student_frame_keeps_reason(self):
+        result = self.evaluate("class Hero: pass", [{"call": "Hero().name", "returns": "Ada"}])
+        self.assertEqual(result["type"], "error")
+        self.assertIn("AttributeError", result["error"])
+        self.assertIn("name", result["error"])
+        self.assertNotIn("Traceback", result["error"])
+
     def test_exact_exception_allows_following_test(self):
         code = "def f(x):\n    if x < 0:\n        raise ValueError('x')\n    return x + 1"
         result = self.evaluate(code, [

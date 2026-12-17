@@ -258,7 +258,10 @@
 
       dom.resultBox.classList.remove('console-only');
       dom.resultBox.classList.add('visible');
-      revealResult(dom.resultBox);
+      const trace = document.getElementById('python-trace');
+      trace.hidden = true;
+      trace.removeAttribute('open');
+      dom.improveBox.removeAttribute('open');
 
       if (result.passed) {
         // Успех
@@ -317,8 +320,21 @@
           dom.errorExplain.style.display = 'none';
         }
 
-        // Консоль с трассировкой ошибки
-        if (result.stdout && result.stdout.trim().length > 0) {
+        // Для ошибок Python stdout содержит саму диагностику. Обычный вывод оставляем видимым.
+        const pythonError = result.isRuntimeError || result.isSyntaxError || result.failedTest?.type === 'error';
+        if (result.failedTest?.hidden) {
+          dom.consolePanel.style.display = 'none';
+        } else if (pythonError && result.stdout) {
+          const frames = Array.from(result.stdout.matchAll(/File "<student>", line (\d+)/g));
+          const line = frames.length ? frames[frames.length - 1][1] : '';
+          const reason = result.stdout.trim().split('\n').pop();
+          if (result.isRuntimeError) {
+            dom.resultSub.textContent = (line ? 'Строка ' + line + ' · ' : '') + reason;
+          }
+          trace.querySelector('pre').textContent = result.stdout;
+          trace.hidden = dom.resultSub.textContent.includes(result.stdout.trim());
+          dom.consolePanel.style.display = 'none';
+        } else if (result.stdout && result.stdout.trim().length > 0) {
           dom.consolePanel.style.display = 'block';
           dom.consolePanel.classList.add('err');
           dom.consoleOut.textContent = result.stdout;
@@ -337,6 +353,7 @@
       dom.resultMark.className = 'result-mark err';
       dom.resultMark.textContent = '×';
       dom.resultTitle.className = 'result-title err';
+      document.getElementById('python-trace').hidden = true;
       dom.resultTitle.textContent = 'Ошибка среды выполнения Python';
       dom.resultSub.textContent = err.message || String(err);
       dom.errorExplain.style.display = 'none';
@@ -344,6 +361,7 @@
       dom.improveBox.classList.remove('visible');
       dom.btnNext.style.display = 'none';
     } finally {
+      if (isCurrent()) revealResult(dom.resultBox);
       state.isChecking = false;
       dom.btnRun.disabled = false;
       dom.btnRun.textContent = 'Проверить';

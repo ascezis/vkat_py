@@ -149,6 +149,7 @@
 
     const dom = window.VkatApp.dom;
     dom.paneTheory.style.display = 'block';
+    dom.paneTheory.scrollTop = 0;
     dom.mainPanes.style.display = 'none';
 
     dom.theoryTitle.textContent = task.title;
@@ -194,6 +195,7 @@
     dom.paneTheory.style.display = 'none';
     dom.mainPanes.style.display = 'grid';
     dom.paneCode.style.display = 'none';
+    dom.hintContent.parentElement.hidden = true;
     dom.paneQuiz.style.display = 'none';
     dom.panePredict.style.display = 'block';
 
@@ -253,6 +255,7 @@
     dom.paneTheory.style.display = 'none';
     dom.mainPanes.style.display = 'grid';
     dom.paneCode.style.display = 'none';
+    dom.hintContent.parentElement.hidden = true;
     dom.panePredict.style.display = 'none';
     dom.paneQuiz.style.display = 'block';
 
@@ -319,6 +322,7 @@
     dom.panePredict.style.display = 'none';
     dom.paneQuiz.style.display = 'none';
     dom.paneCode.style.display = 'flex';
+    dom.paneCode.scrollTop = 0;
 
     // Левая панель
     dom.explainLabel.textContent = 'объяснение';
@@ -417,7 +421,7 @@
     const hints = rawHints.map(h => typeof h === 'string' ? { text: h } : h);
     const hasSolution = !isMakeup && state.solutionsByTask.has(task.id);
     dom.lessonSolutionLink.hidden = !hasSolution;
-    dom.hintContent.classList.toggle('hint-content-with-solution', hasSolution);
+    dom.hintContent.parentElement.hidden = !hasSolution && !hints.length;
 
     state.revealedHintsCount = 0;
     dom.hintContent.innerHTML = '';
@@ -430,7 +434,8 @@
     }
 
     dom.hintToggle.style.display = 'inline-block';
-    const showLabel = hasSolution ? 'Показать подсказку' : `показать подсказку (1 из ${hints.length})`;
+    const hideLabel = hints.length === 1 ? 'Скрыть подсказку' : 'Скрыть подсказки';
+    const showLabel = hasSolution ? 'Показать подсказку' : `Показать подсказку (1 из ${hints.length})`;
     dom.hintToggle.textContent = showLabel;
 
     dom.hintToggle.onclick = () => {
@@ -443,15 +448,18 @@
         dom.hintContent.classList.add('visible');
 
         if (state.revealedHintsCount < hints.length) {
-          dom.hintToggle.textContent = `следующая подсказка (${state.revealedHintsCount + 1} из ${hints.length})`;
+          dom.hintToggle.textContent = `Следующая подсказка (${state.revealedHintsCount + 1} из ${hints.length})`;
         } else {
-          dom.hintToggle.textContent = 'скрыть подсказки';
+          dom.hintToggle.textContent = hideLabel;
         }
       } else {
         const isVis = dom.hintContent.classList.toggle('visible');
-        dom.hintToggle.textContent = isVis ? 'скрыть подсказки' : hasSolution ? showLabel : 'показать подсказки';
+        dom.hintToggle.textContent = isVis ? hideLabel : hasSolution ? showLabel : 'Показать подсказки';
       }
-      dom.hintToggle.setAttribute('aria-expanded', String(dom.hintContent.classList.contains('visible')));
+      const expanded = dom.hintContent.classList.contains('visible');
+      dom.hintToggle.setAttribute('aria-expanded', String(expanded));
+      fitVisual();
+      if (expanded) dom.hintContent.lastElementChild?.scrollIntoView({ block: 'nearest' });
     };
   }
 
@@ -460,9 +468,9 @@
     let html = '';
     for (let i = 0; i < count; i++) {
       const h = hints[i];
-      html += `<div style="margin-bottom: 12px; font-size: 13px; line-height: 1.6;">`;
+      html += `<div class="hint-step">`;
       if (showIndex) {
-        html += `<div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); margin-bottom: 4px;">подсказка ${i + 1} из ${hints.length}</div>`;
+        html += `<div class="hint-index">подсказка ${i + 1} из ${hints.length}</div>`;
       }
       if (h.text) {
         html += `<div>${plainText ? escapeHtml(h.text) : h.text}</div>`;

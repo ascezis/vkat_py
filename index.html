@@ -386,6 +386,14 @@
           </div>
         </div>
 
+        <div class="hint-container">
+          <div class="hint-actions">
+            <button id="hint-toggle" class="hint-toggle" type="button" aria-controls="hint-content" aria-expanded="false">показать подсказку</button>
+            <a id="lesson-solution-link" href="#screen-solution-bank" hidden>Полный разбор →</a>
+          </div>
+          <div id="hint-content" class="hint-content"></div>
+        </div>
+
         <!-- Схема к теме (декоративно-поясняющая, см. app/glyphs.js) -->
         <figure id="visual" class="visual" role="img" hidden></figure>
       </div>
@@ -402,13 +410,7 @@
         </div>
 
         <div class="editor-footer">
-          <div class="hint-container">
-            <div class="hint-actions">
-              <button id="hint-toggle" class="hint-toggle" type="button" aria-controls="hint-content" aria-expanded="false">показать подсказку</button>
-              <a id="lesson-solution-link" href="#screen-solution-bank" hidden>Полный разбор →</a>
-            </div>
-            <div id="hint-content" class="hint-content"></div>
-          </div>
+          <span class="check-shortcut">Ctrl + Enter</span>
           <div class="btn-actions">
             <button id="btn-skip" class="btn-skip" style="display: none;">Пропустить</button>
             <button id="btn-run" class="btn-run">Проверить</button>
@@ -429,7 +431,7 @@
         </div>
 
         <!-- Зона результата code -->
-        <div id="result-box" class="result">
+        <div id="result-box" class="result" aria-live="polite">
           <div class="result-row">
             <span id="result-mark" class="result-mark ok">✓</span>
             <div>
@@ -439,19 +441,23 @@
           </div>
 
           <div id="error-explain" class="error-explain" style="display: none;">
-            <div class="error-explain-label">что это значит</div>
             <div id="error-explain-text" class="error-explain-text"></div>
           </div>
+
+          <details id="python-trace" hidden>
+            <summary>Подробности Python</summary>
+            <pre class="out"></pre>
+          </details>
 
           <div id="console-panel" class="console example-output" style="display: none;">
             <div class="example-output-label">Вывод</div>
             <pre id="console-out" class="out"></pre>
           </div>
 
-          <div id="improve-box" class="improve">
-            <div class="improve-label">как сделать лучше</div>
+          <details id="improve-box" class="improve">
+            <summary class="improve-label">Как сделать лучше</summary>
             <div id="improve-content"></div>
-          </div>
+          </details>
         </div>
 
         <!-- Пока проверки не было: «терминал» вместо пустоты -->
@@ -1942,7 +1948,11 @@ def _run_task_tests(tests_json, user_code=None, strict=False):
                     if fn and f"name '{fn}' is not defined" in str(exc):
                         func_not_found = fn
                 if not func_not_found and expected_raise is None:
+                    # Ошибка самого вызова (например, неверная сигнатура) может
+                    # возникнуть до входа в код ученика. Тогда нужен текст исключения.
                     call_err = _clean_tb(_tb_.format_exc())
+                    if '<student>' not in call_err:
+                        call_err = ''.join(_tb_.format_exception_only(type(exc), exc)).strip()
             finally:
                 _sys_.stdout = old_out
                 captured_stdout = buf.getvalue()

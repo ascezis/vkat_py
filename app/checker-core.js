@@ -297,6 +297,8 @@
 
         if (testResult.hidden) {
           subMsg = task.hiddenTestHint || 'Не пройден дополнительный тест. Проверь граничные случаи: ноль, пустая строка, отрицательные числа.';
+        } else if (testResult.type === 'scenario') {
+          subMsg = testResult.error;
         } else if (testResult.type === 'not_found') {
           titleMsg = 'Функция не найдена';
           subMsg = `Функция \`${testResult.func}\` не найдена. Проверь, что она объявлена через def и имя совпадает с условием.`;
@@ -336,7 +338,7 @@
           passed: false,
           title: titleMsg,
           sub: subMsg,
-          stdout: testResult.error || '',
+          stdout: testResult.type === 'scenario' ? '' : testResult.error || '',
           friendlyExplain: friendlyExplain,
           failedTest: {
             call: testResult.call,

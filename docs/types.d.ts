@@ -52,13 +52,21 @@ interface AstRequirements {
   forbid_methods?: string[];
   /** Обязательные вызовы: ['draw_line'] */
   require_calls?: string[];
+  require_imports?: string[];
 }
 
-/**
- * Тест функции в namespace ученика.
- * `call` вычисляется через eval: `"double(7)"`, `"len(count_chars('abca'))"`.
- */
+/** Шаги отработки v2 передаются как данные без выражений Python. */
+type MakeupExpectation = { returns: unknown } | { raises: string } | { as: string; instanceOf: string };
+type MakeupStep =
+  | { create: string; args: unknown[]; as: string }
+  | { subclass: string; base: string }
+  | { on: string; field: string; returns: unknown }
+  | { on: string; set: string; value: unknown }
+  | (({ invoke: string } | { on: string; method: string }) & { args: unknown[] } & MakeupExpectation);
+
 interface TaskTest {
+  steps?: MakeupStep[];
+  /** Выражение из курса или адаптера v1. В файле выдачи поле call запрещено. */
   call?: string;
   /** Ожидаемое возвращаемое значение (float сравнивается с rel_tol=1e-5). */
   returns?: unknown;

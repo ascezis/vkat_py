@@ -80,3 +80,69 @@ for (const [label, change] of Object.entries(invalid)) {
     assert.throws(() => contract.parse(JSON.stringify(input)), /Некорректный файл/);
   });
 }
+
+function v2(type, tests) {
+  const p = packet();
+  p.schemaVersion = p.template.schemaVersion = 2;
+  p.template.topicId = 'lists-dicts';
+  const t = p.template.tasks[0];
+  t.type = type;
+  t.tests = tests;
+  if (type !== 'function') delete t.functionName;
+  return p;
+}
+
+function adapted(p) {
+  return contract.toTask(contract.parse(JSON.stringify(p)).template.tasks[0], true);
+}
+
+test('v2 · функции, кортежи и исключения не превращаются в выражения', () => {
+  const input = v2('function', [
+    { args: [{ $tuple: ['f()'] }], returns: { $tuple: [true] } },
+    { args: [], raises: 'ValueError' }
+  ]);
+  const task = adapted(input);
+  assert.equal(task.tests[0].steps[0].args[0].$tuple[0], 'f()');
+  assert.equal(task.tests[1].steps[0].raises, 'ValueError');
+  assert.ok(task.tests.every(t => !Object.hasOwn(t, 'call')));
+});
+
+test('v2 · пустой stdin сохраняется, вывод строгий', () => {
+  const task = adapted(v2('script', [{ stdin: '', stdout: '' }]));
+  assert.equal(task.stdin, '');
+  assert.equal(task.strictOutput, true);
+});
+
+const create = { create: 'Counter', args: [], as: 'c' };
+const read = { on: 'c', field: 'count', returns: 1 };
+
+test('v2 · разрешённые ссылки и требования AST', () => {
+  const input = v2('scenario', [{ steps: [create, { on: 'c', set: 'count', value: 1 }, read] }]);
+  input.template.tasks[0].astRequirements = { require_calls: ['super'], require_imports: ['math'] };
+  const task = adapted(input);
+  assert.equal(task.tests[0].steps[2].returns, 1);
+  assert.equal(task.astRequirements.require_imports[0], 'math');
+});
+
+for (const [label, steps] of Object.entries({
+  empty: [], noCheck: [create], duplicate: [create, create, read], forward: [read, create],
+  private: [create, { ...read, field: '__dict__' }],
+  expression: [create, { ...read, field: 'count()' }],
+  arbitrary: [{ call: 'print(1)', returns: null }],
+  ambiguous: [{ invoke: 'make', args: [], returns: null, raises: 'ValueError' }],
+  missing: [{ invoke: 'make', args: [{ $ref: 'missing' }], returns: null }],
+  tuple: [{ invoke: 'make', args: [{ $tuple: 2 }], returns: null }]
+})) {
+  test('v2 · отклонить ' + label, () => {
+    assert.throws(() => adapted(v2('scenario', [{ steps }])), /Некорректный файл/);
+  });
+}
+
+test('v2 · неизвестные правила и смешение версий запрещены', () => {
+  const input = v2('script', [{ stdin: '', stdout: '' }]);
+  input.template.tasks[0].astRequirements = { script: true };
+  assert.throws(() => adapted(input));
+  delete input.template.tasks[0].astRequirements;
+  input.schemaVersion = 1;
+  assert.throws(() => adapted(input));
+});

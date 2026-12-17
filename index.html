@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>вкат.py — интерактивный тренажёр по Python</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="app/styles.css?v=3.12.0">
+  <link rel="stylesheet" href="app/styles.css?v=3.13.0">
   <link rel="stylesheet" href="app/pet-art.css">
 </head>
 
@@ -1480,6 +1480,11 @@ def _analyze_ast(code_str, requirements_json):
     if reqs.get("require_raise") and _ast.Raise not in node_types:
         errors.append("В коде должен использоваться оператор raise.")
 
+    for module in reqs.get("require_imports", []):
+        if not any((isinstance(n, _ast.Import) and any(a.name == module for a in n.names)) or
+                   (isinstance(n, _ast.ImportFrom) and not n.level and n.module == module) for n in nodes):
+            errors.append(f"Импортируй модуль {module}.")
+
     forbid_calls = reqs.get("forbid_calls", [])
     if forbid_calls:
         for n in nodes:
@@ -1763,6 +1768,109 @@ def _exec_user_code(code_str, save_user_ns=False, max_iters=1000000, stdin=None)
 
 _checker_mod._exec_user_code = _exec_user_code
 
+def _run_makeup_steps(steps, namespace):
+    """Декларативный тест v2. Объекты живут только внутри одного сценария."""
+    import keyword
+    import re
+    import contextlib
+    import io
+
+    objects = {}
+
+    def name(key):
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", key) or keyword.iskeyword(key):
+            raise ValueError("Недопустимое имя")
+        return key
+
+    def symbol(key):
+        if name(key) not in namespace:
+            raise NameError(f"В решении нет имени {key}")
+        return namespace[key]
+
+    def decode(value):
+        if isinstance(value, list):
+            return [decode(x) for x in value]
+        if isinstance(value, dict):
+            if "$ref" in value:
+                return objects[value["$ref"]]
+            if "$tuple" in value:
+                return tuple(decode(x) for x in value["$tuple"])
+            return {k: decode(v) for k, v in value.items()}
+        return value
+
+    def matches(actual, expected):
+        if type(actual) is not type(expected):
+            return type(actual) is float and type(expected) is int and actual == expected
+        if isinstance(expected, (list, tuple)):
+            return len(actual) == len(expected) and all(matches(a, b) for a, b in zip(actual, expected))
+        if isinstance(expected, dict):
+            return actual.keys() == expected.keys() and all(matches(actual[k], v) for k, v in expected.items())
+        return actual == expected
+
+    def failure(reason):
+        return {"passed": False, "type": "scenario", "error": f"Шаг {index} · {label}: {reason}"}
+
+    with contextlib.redirect_stdout(io.StringIO()):
+        for index, step in enumerate(steps, 1):
+            label = "проверка"
+            try:
+                if "subclass" in step:
+                    label = step["subclass"]
+                    child, parent = symbol(label), symbol(step["base"])
+                    if child is parent or not issubclass(child, parent):
+                        return failure(f"ожидалось наследование от {step['base']}")
+                    continue
+                if "create" in step:
+                    label = step["create"]
+                    cls = symbol(label)
+                    if not isinstance(cls, type):
+                        return failure("ожидался класс")
+                    instance = cls(*decode(step["args"]))
+                    if not isinstance(instance, cls):
+                        return failure("конструктор не вернул экземпляр класса")
+                    objects[step["as"]] = instance
+                    continue
+                if "on" in step:
+                    obj = objects[step["on"]]
+                    label = step["on"] + "." + name(step.get("field") or step.get("set") or step.get("method"))
+                    if "set" in step:
+                        setattr(obj, step["set"], decode(step["value"]))
+                        continue
+                if "field" in step:
+                    actual = getattr(obj, name(step["field"]))
+                else:
+                    if "invoke" in step:
+                        label = step["invoke"]
+                        fn = symbol(label)
+                    else:
+                        fn = getattr(obj, name(step["method"]))
+                    args = decode(step["args"])
+                    if not callable(fn):
+                        return failure("ожидалась функция или метод")
+                    label += "(" + ", ".join(repr(x)[:100] for x in step["args"]) + ")"
+                    try:
+                        actual = fn(*args)
+                    except BaseException as exc:
+                        if "raises" not in step:
+                            raise
+                        if type(exc).__name__ != step["raises"]:
+                            return failure(f"ожидалось {step['raises']}, получено {type(exc).__name__}")
+                        continue
+                    if "raises" in step:
+                        return failure(f"ожидалось исключение {step['raises']}")
+                if "instanceOf" in step:
+                    if type(actual) is not symbol(step["instanceOf"]):
+                        return failure(f"ожидался объект {step['instanceOf']}, получен {type(actual).__name__}")
+                    objects[step["as"]] = actual
+                else:
+                    expected = decode(step["returns"])
+                    if not matches(actual, expected):
+                        return failure(f"ожидалось {repr(expected)[:200]}, получено {repr(actual)[:200]}")
+            except BaseException as exc:
+                return failure(f"{type(exc).__name__}: {exc}")
+    return None
+
+
 def _run_task_tests(tests_json, user_code=None, strict=False):
     """Запускает тесты из JSON в namespace студента или перезапускает код на разных stdin."""
     import sys as _sys_
@@ -1777,7 +1885,17 @@ def _run_task_tests(tests_json, user_code=None, strict=False):
     user_ns = {k: v for k, v in _raw.items() if not k.startswith('_')}
     user_ns['__builtins__'] = _SAFE_BUILTINS
 
-    for t in tests:
+    for test_index, t in enumerate(tests):
+        if "steps" in t:
+            if test_index and user_code is not None:
+                _exec_user_code(user_code, save_user_ns=True)
+                if _checker_mod._runtime_err:
+                    return _json.dumps({"passed": False, "type": "error", "error": _checker_mod._runtime_err})
+            result = _run_makeup_steps(t["steps"], _checker_mod._user_ns)
+            if result:
+                result["error"] = f"Тест {test_index + 1} · " + result["error"]
+                return _json.dumps(result)
+            continue
         call_expr = t.get("call")
         expected_ret = t.get("returns")
         has_expected_ret = "returns" in t
@@ -1935,7 +2053,7 @@ def _match_output_proxy(actual_str, expected_str, strict=False):
        issue #12): контентные скрипты и app-модули в фиксированном порядке.
        document.write даёт parser-вставленные теги — синхронный порядок
        исполнения и совместимость с file:// (как и file://-бутстрап выше). -->
-  <script src="content/manifest.js?v=3.12.0"></script>
+  <script src="content/manifest.js?v=3.13.0"></script>
   <script>
     (function () {
       var m = window.VKAT_MANIFEST;
@@ -1944,7 +2062,7 @@ def _match_output_proxy(actual_str, expected_str, strict=False):
       }
       var all = m.content.concat(m.app);
       for (var i = 0; i < all.length; i++) {
-        document.write('<script src="' + all[i] + '?v=3.12.0"><\/script>');
+        document.write('<script src="' + all[i] + '?v=3.13.0"><\/script>');
       }
     })();
   </script>

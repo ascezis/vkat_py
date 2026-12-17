@@ -1337,19 +1337,28 @@ __STUDENT_CODE__
   </script>
 
   <!-- ДЕРЕВО ОГЛАВЛЕНИЯ КУРСА (ВЫДВИЖНОЙ САЙДБАР) -->
-  <div id="tree-drawer" class="tree-drawer">
+  <div id="tree-drawer" class="tree-drawer" role="dialog" aria-modal="true" aria-labelledby="tree-drawer-title" aria-hidden="true">
     <div class="tree-header">
-      <div class="tree-header-info">
-        <div class="tree-title">вкат.py <span class="tree-slash">/</span> дерево курса</div>
-        <div id="tree-progress-summary" class="tree-progress-summary">пройдено 0 из 0</div>
+      <div class="tree-header-top">
+        <div class="tree-header-info">
+          <div id="tree-drawer-title" class="tree-title">вкат.py <span class="tree-slash">/</span> дерево курса</div>
+          <div id="tree-progress-summary" class="tree-progress-summary">пройдено 0 из 0</div>
+        </div>
+        <button id="btn-tree-close" class="btn-tree-close" type="button" aria-label="Закрыть дерево курса" title="Закрыть (Esc)">✕</button>
       </div>
-      <button id="btn-tree-close" class="btn-tree-close" title="Закрыть (Esc)">✕</button>
+      <div class="tree-overall-bar" aria-hidden="true">
+        <div id="tree-overall-fill" class="tree-overall-fill"></div>
+      </div>
+      <div class="tree-toolbar">
+        <button id="btn-tree-current" class="tree-toolbar-btn tree-toolbar-current" type="button" hidden></button>
+        <button id="btn-tree-toggle-all" class="tree-toolbar-btn" type="button">развернуть все</button>
+      </div>
     </div>
     <div id="tree-body" class="tree-body">
       <!-- Сюда динамически рендерится дерево курса -->
     </div>
     <div class="tree-footer">
-      <span>кликните по заданию для перехода</span>
+      <span>стрелки и Enter для навигации</span>
       <span class="tree-footer-key">Esc</span>
     </div>
   </div>

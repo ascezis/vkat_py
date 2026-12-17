@@ -565,10 +565,104 @@
 
   // ─── Дерево курса (выдвижная панель) ─────────────────────────────────────────
 
-  function renderCourseTree() {
+  const expandedTreeTopics = new Set();
+  let lastAutoExpandedTopicId = null;
+
+  function syncTreeToolbarState(allTopics) {
+    const dom = window.VkatApp.dom;
+    if (!dom.btnTreeToggleAll) return;
+    const allExpanded = allTopics.length > 0 && allTopics.every(t => expandedTreeTopics.has(t.id));
+    dom.btnTreeToggleAll.textContent = allExpanded ? 'свернуть лишние' : 'развернуть все';
+    dom.btnTreeToggleAll.setAttribute('aria-pressed', String(allExpanded));
+  }
+
+  function findNextRecommendedTask(state) {
+    const curTopic = state.topics[state.currentTopicIndex];
+    if (curTopic) {
+      for (let k = state.currentTaskIndex + 1; k < curTopic.items.length; k++) {
+        const it = curTopic.items[k];
+        if (!window.VkatApp.isOptional(it) && !state.completedTasks.has(it.id)) {
+          return it.id;
+        }
+      }
+      for (let t = state.currentTopicIndex + 1; t < state.topics.length; t++) {
+        if (state.topics[t].stageId !== curTopic.stageId) break;
+        for (const it of state.topics[t].items) {
+          if (!window.VkatApp.isOptional(it) && !state.completedTasks.has(it.id)) {
+            return it.id;
+          }
+        }
+      }
+    }
+    for (const t of state.topics) {
+      for (const it of t.items) {
+        if (window.VkatApp.isRequired(it) && !state.completedTasks.has(it.id)) {
+          return it.id;
+        }
+      }
+    }
+    return null;
+  }
+
+  function toggleAllTreeTopics() {
+    const state = window.VkatApp.state;
+    const currentTopic = state.topics[state.currentTopicIndex];
+    const allExpanded = state.topics.length > 0 && state.topics.every(t => expandedTreeTopics.has(t.id));
+    expandedTreeTopics.clear();
+    if (allExpanded) {
+      if (currentTopic) expandedTreeTopics.add(currentTopic.id);
+    } else {
+      state.topics.forEach(t => expandedTreeTopics.add(t.id));
+    }
+    renderCourseTree({ preserveScroll: true });
+  }
+
+  function scrollTreeToCurrent() {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
     if (!dom.treeBody) return;
+    const currentTopic = state.topics[state.currentTopicIndex];
+    if (currentTopic && !expandedTreeTopics.has(currentTopic.id)) {
+      expandedTreeTopics.add(currentTopic.id);
+      renderCourseTree({ preserveScroll: true });
+    }
+    const target = dom.treeBody.querySelector('.tree-task-node.current')
+      || dom.treeBody.querySelector('.tree-topic-row.current');
+    if (target) {
+      const bodyRect = dom.treeBody.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const stageHeader = target.closest('.tree-stage')?.querySelector('.tree-stage-header');
+      const topicRow = target.closest('.tree-topic')?.querySelector('.tree-topic-row');
+      const anchorEl = (stageHeader && (targetRect.bottom - stageHeader.getBoundingClientRect().top) <= dom.treeBody.clientHeight - 24)
+        ? stageHeader
+        : (topicRow && (targetRect.bottom - topicRow.getBoundingClientRect().top) <= dom.treeBody.clientHeight - 24)
+          ? topicRow
+          : null;
+
+      if (anchorEl) {
+        dom.treeBody.scrollTop += (anchorEl.getBoundingClientRect().top - bodyRect.top) - 12;
+      } else {
+        dom.treeBody.scrollTop += (targetRect.top - bodyRect.top) - Math.round(dom.treeBody.clientHeight * 0.45);
+      }
+      if (typeof target.focus === 'function') {
+        target.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function renderCourseTree(options = {}) {
+    const dom = window.VkatApp.dom;
+    const state = window.VkatApp.state;
+    if (!dom.treeBody) return;
+
+    const prevScrollTop = options.preserveScroll ? dom.treeBody.scrollTop : 0;
+    const currentTopic = state.topics[state.currentTopicIndex];
+
+    // При смене текущей темы (или первом открытии) гарантированно раскрываем текущую тему
+    if (currentTopic && (options.ensureCurrent || lastAutoExpandedTopicId !== currentTopic.id || expandedTreeTopics.size === 0)) {
+      expandedTreeTopics.add(currentTopic.id);
+      lastAutoExpandedTopicId = currentTopic.id;
+    }
 
     // Общий подсчет обязательных элементов курса
     let allRequiredTotal = 0;
@@ -583,13 +677,30 @@
     });
 
     const allPercent = allRequiredTotal > 0 ? Math.round((allRequiredDone / allRequiredTotal) * 100) : 0;
+    const allRemaining = Math.max(0, allRequiredTotal - allRequiredDone);
     if (dom.treeProgressSummary) {
-      dom.treeProgressSummary.textContent = `пройдено ${allRequiredDone} из ${allRequiredTotal} (${allPercent}%)`;
+      dom.treeProgressSummary.textContent = allRemaining === 0 && allRequiredTotal > 0
+        ? `пройдено ${allRequiredDone} из ${allRequiredTotal} · всё выполнено`
+        : `пройдено ${allRequiredDone} из ${allRequiredTotal} · осталось ${allRemaining} (${allPercent}%)`;
     }
+    if (dom.treeOverallFill) {
+      dom.treeOverallFill.style.width = `${allPercent}%`;
+    }
+    if (dom.btnTreeCurrent) {
+      if (currentTopic && currentTopic.items && currentTopic.items[state.currentTaskIndex]) {
+        dom.btnTreeCurrent.hidden = false;
+        dom.btnTreeCurrent.textContent = `сейчас: ${currentTopic.title} · ${state.currentTaskIndex + 1}/${currentTopic.items.length}`;
+        dom.btnTreeCurrent.title = 'Прокрутить к текущему заданию';
+      } else {
+        dom.btnTreeCurrent.hidden = true;
+      }
+    }
+    syncTreeToolbarState(state.topics);
 
-    dom.treeBody.innerHTML = '<div class="tree-root-label">вкат-py/курс/</div>';
+    const nextTaskId = findNextRecommendedTask(state);
+    dom.treeBody.innerHTML = '';
 
-    state.stages.forEach(stage => {
+    state.stages.forEach((stage, stageIndex) => {
       const stageTopics = state.topics
         .map((t, idx) => ({ topic: t, globalIdx: idx }))
         .filter(item => item.topic.stageId === stage.id);
@@ -597,43 +708,72 @@
       if (stageTopics.length === 0) return;
 
       const progress = window.VkatApp.getStageProgress(stage.id);
+      const stageDone = progress.total > 0 && progress.completed === progress.total;
+      const stageRemaining = Math.max(0, progress.total - progress.completed);
+      const isCurrentStage = Boolean(currentTopic && currentTopic.stageId === stage.id);
+
+      const stageSection = document.createElement('section');
+      stageSection.className = `tree-stage${stageIndex === 0 ? ' is-first' : ''}${isCurrentStage ? ' is-current' : ''}${stageDone ? ' is-done' : ''}`;
+      stageSection.setAttribute('aria-label', stage.title);
 
       const stageHeader = document.createElement('div');
       stageHeader.className = 'tree-stage-header';
+      const stageMetaText = stageDone
+        ? `✓ ${progress.completed}/${progress.total}`
+        : progress.completed > 0
+          ? `${progress.completed}/${progress.total} · ост. ${stageRemaining}`
+          : `0/${progress.total}`;
       stageHeader.innerHTML = `
-        <span>${stage.title}</span>
-        <span class="tree-stage-progress">${progress.completed}/${progress.total}</span>
+        <div class="tree-stage-head-row">
+          <span class="tree-stage-name">${escapeHtml(stage.title)}</span>
+          <span class="tree-stage-progress">${stageMetaText}</span>
+        </div>
+        <div class="tree-progress-bar" aria-hidden="true">
+          <div class="tree-progress-fill" style="width: ${progress.percent}%"></div>
+        </div>
       `;
-      dom.treeBody.appendChild(stageHeader);
+      stageSection.appendChild(stageHeader);
 
-      stageTopics.forEach(({ topic, globalIdx }, tIdx) => {
+      stageTopics.forEach(({ topic, globalIdx }) => {
         const topicEl = document.createElement('div');
-        topicEl.className = 'tree-topic';
-
+        const isCurrentTopic = globalIdx === state.currentTopicIndex;
+        const isExpanded = expandedTreeTopics.has(topic.id);
         const topicDoneCount = topic.items.filter(it => state.completedTasks.has(it.id)).length;
-        const isTopicAllDone = topicDoneCount === topic.items.length && topic.items.length > 0;
-        const isLastTopic = tIdx === stageTopics.length - 1;
+        const topicTotal = topic.items.length;
+        const topicPct = topicTotal > 0 ? Math.round((topicDoneCount / topicTotal) * 100) : 0;
+        const isTopicAllDone = topicDoneCount === topicTotal && topicTotal > 0;
 
-        const row = document.createElement('div');
-        row.className = 'tree-topic-row';
+        topicEl.className = `tree-topic${isCurrentTopic ? ' current' : ''}${isTopicAllDone ? ' completed' : ''}${isExpanded ? ' expanded' : ''}`;
+        topicEl.dataset.topicId = topic.id;
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = `tree-topic-row${isCurrentTopic ? ' current' : ''}${isTopicAllDone ? ' completed' : ''}`;
+        row.setAttribute('aria-expanded', String(isExpanded));
+
+        const badgeText = isTopicAllDone ? `✓ ${topicDoneCount}/${topicTotal}` : `${topicDoneCount}/${topicTotal}`;
         row.innerHTML = `
-          <div class="tree-topic-left">
-            <span style="color: var(--text-dim);">${isLastTopic ? '└──' : '├──'}</span>
-            <span>${topic.title.toLowerCase()}</span>
-          </div>
-          <span class="tree-topic-badge ${isTopicAllDone ? 'completed' : ''}">${isTopicAllDone ? '✓ ' : ''}${topicDoneCount}/${topic.items.length}</span>
+          <span class="tree-topic-left">
+            <span class="tree-topic-chevron" aria-hidden="true">${isExpanded ? '▾' : '▸'}</span>
+            <span class="tree-topic-name">${escapeHtml(topic.title)}</span>
+          </span>
+          <span class="tree-topic-right">
+            <span class="tree-topic-meter" aria-hidden="true"><span class="tree-topic-meter-fill" style="width: ${topicPct}%"></span></span>
+            <span class="tree-topic-badge ${isTopicAllDone ? 'completed' : ''}">${badgeText}</span>
+          </span>
         `;
 
         const tasksContainer = document.createElement('div');
         tasksContainer.className = 'tree-tasks-container';
+        tasksContainer.hidden = !isExpanded;
 
         topic.items.forEach((task, kIdx) => {
           const isDone = state.completedTasks.has(task.id);
-          const isCurrent = globalIdx === state.currentTopicIndex && kIdx === state.currentTaskIndex;
-          const isLastTask = kIdx === topic.items.length - 1;
+          const isCurrent = isCurrentTopic && kIdx === state.currentTaskIndex;
+          const isNext = !isCurrent && !isDone && task.id === nextTaskId;
           const type = task.type || 'code';
 
-          let iconChar = isDone ? '✓' : (isCurrent ? '●' : '○');
+          const iconChar = isDone ? '✓' : (isCurrent ? '●' : '○');
           let typeTag = '';
           if (type === 'theory') {
             typeTag = '<span class="tree-item-type-tag">теория</span>';
@@ -645,13 +785,20 @@
             typeTag = '<span class="tree-item-type-tag">★</span>';
           }
 
-          const taskNode = document.createElement('div');
-          taskNode.className = `tree-task-node ${isCurrent ? 'current' : ''} ${isDone ? 'completed' : ''}`;
+          const stateTag = isCurrent
+            ? '<span class="tree-item-state-tag is-current">сейчас</span>'
+            : isNext
+              ? '<span class="tree-item-state-tag is-next">далее</span>'
+              : '';
+
+          const taskNode = document.createElement('button');
+          taskNode.type = 'button';
+          taskNode.className = `tree-task-node${isCurrent ? ' current' : ''}${isDone ? ' completed' : ''}${isNext ? ' next' : ''}`;
+          if (isCurrent) taskNode.setAttribute('aria-current', 'step');
           taskNode.innerHTML = `
-            <span class="tree-task-branch">${isLastTask ? '└──' : '├──'}</span>
-            <span class="tree-task-icon ${isDone ? 'done' : (isCurrent ? 'current' : 'pending')}">${iconChar}</span>
-            <span class="tree-task-title">${kIdx + 1}. ${task.title}</span>
-            ${typeTag}
+            <span class="tree-task-icon ${isDone ? 'done' : (isCurrent ? 'current' : 'pending')}" aria-hidden="true">${iconChar}</span>
+            <span class="tree-task-title"><span class="tree-task-num">${kIdx + 1}.</span> ${escapeHtml(task.title)}</span>
+            <span class="tree-task-tags">${stateTag}${typeTag}</span>
           `;
 
           taskNode.addEventListener('click', () => {
@@ -661,63 +808,91 @@
           tasksContainer.appendChild(taskNode);
         });
 
+        row.addEventListener('click', () => {
+          const nowExpanded = !expandedTreeTopics.has(topic.id);
+          if (nowExpanded) expandedTreeTopics.add(topic.id);
+          else expandedTreeTopics.delete(topic.id);
+          row.setAttribute('aria-expanded', String(nowExpanded));
+          const chevron = row.querySelector('.tree-topic-chevron');
+          if (chevron) chevron.textContent = nowExpanded ? '▾' : '▸';
+          topicEl.classList.toggle('expanded', nowExpanded);
+          tasksContainer.hidden = !nowExpanded;
+          syncTreeToolbarState(state.topics);
+        });
+
         topicEl.appendChild(row);
         topicEl.appendChild(tasksContainer);
-        dom.treeBody.appendChild(topicEl);
+        stageSection.appendChild(topicEl);
       });
+
+      dom.treeBody.appendChild(stageSection);
     });
 
-    // Пет-проект №1: Тамагочи
-    if (window.PET_MODULE) {
-      const pm = window.PET_MODULE;
-      const petHeader = document.createElement('div');
-      petHeader.className = 'tree-stage-header';
-      petHeader.innerHTML = `
-        <div class="tree-stage-title" style="color: var(--brand-orange); cursor: pointer;">
-          <span>● ${pm.title}</span>
-          <span class="tree-stage-progress">${pm.steps.length} шага</span>
-        </div>
-      `;
-      petHeader.addEventListener('click', () => {
-        dom.treeDrawer.classList.remove('open');
-        dom.treeBackdrop.classList.remove('open');
-        window.VkatApp.showScreen('pet');
-      });
-      dom.treeBody.appendChild(petHeader);
-    }
+    // Практика и инструменты (пет-проекты и песочница)
+    const extrasSection = document.createElement('section');
+    extrasSection.className = 'tree-stage tree-extras';
+    extrasSection.setAttribute('aria-label', 'Проекты и песочница');
 
-    // Пет-проект №2 (продвинутый): Alife-System
-    if (window.LIFE_MODULE) {
-      const lm = window.LIFE_MODULE;
-      const lifeHeader = document.createElement('div');
-      lifeHeader.className = 'tree-stage-header';
-      lifeHeader.innerHTML = `
-        <div class="tree-stage-title" style="color: var(--brand-orange); cursor: pointer;">
-          <span>★ ${lm.title}</span>
-          <span class="tree-stage-progress">${lm.steps.length} шага</span>
-        </div>
-      `;
-      lifeHeader.addEventListener('click', () => {
-        dom.treeDrawer.classList.remove('open');
-        dom.treeBackdrop.classList.remove('open');
-        window.VkatApp.showScreen('projects');
-      });
-      dom.treeBody.appendChild(lifeHeader);
-    }
-    const sandboxHeader = document.createElement('div');
-    sandboxHeader.className = 'tree-stage-header';
-    sandboxHeader.innerHTML = `
-      <div class="tree-stage-title" style="cursor: pointer;">
-        <span>// Песочница Python</span>
-        <span class="tree-stage-progress">свободный код</span>
+    const extrasHeader = document.createElement('div');
+    extrasHeader.className = 'tree-stage-header';
+    extrasHeader.innerHTML = `
+      <div class="tree-stage-head-row">
+        <span class="tree-stage-name">Проекты и песочница</span>
+        <span class="tree-stage-progress">отдельно</span>
       </div>
     `;
-    sandboxHeader.addEventListener('click', () => {
-      dom.treeDrawer.classList.remove('open');
-      dom.treeBackdrop.classList.remove('open');
+    extrasSection.appendChild(extrasHeader);
+
+    if (window.PET_MODULE) {
+      const pm = window.PET_MODULE;
+      const petBtn = document.createElement('button');
+      petBtn.type = 'button';
+      petBtn.className = 'tree-extra-item';
+      petBtn.innerHTML = `
+        <span class="tree-extra-name"><span class="tree-extra-mark" aria-hidden="true">●</span> ${escapeHtml(pm.title)}</span>
+        <span class="tree-stage-progress">${pm.steps.length} шага</span>
+      `;
+      petBtn.addEventListener('click', () => {
+        window.VkatApp.closeTreeDrawer(false);
+        window.VkatApp.showScreen('pet');
+      });
+      extrasSection.appendChild(petBtn);
+    }
+
+    if (window.LIFE_MODULE) {
+      const lm = window.LIFE_MODULE;
+      const lifeBtn = document.createElement('button');
+      lifeBtn.type = 'button';
+      lifeBtn.className = 'tree-extra-item';
+      lifeBtn.innerHTML = `
+        <span class="tree-extra-name"><span class="tree-extra-mark" aria-hidden="true">★</span> ${escapeHtml(lm.title)}</span>
+        <span class="tree-stage-progress">${lm.steps.length} шага</span>
+      `;
+      lifeBtn.addEventListener('click', () => {
+        window.VkatApp.closeTreeDrawer(false);
+        window.VkatApp.showScreen('projects');
+      });
+      extrasSection.appendChild(lifeBtn);
+    }
+
+    const sandboxBtn = document.createElement('button');
+    sandboxBtn.type = 'button';
+    sandboxBtn.className = 'tree-extra-item';
+    sandboxBtn.innerHTML = `
+      <span class="tree-extra-name"><span class="tree-extra-mark is-muted" aria-hidden="true">//</span> Песочница Python</span>
+      <span class="tree-stage-progress">свободный код</span>
+    `;
+    sandboxBtn.addEventListener('click', () => {
+      window.VkatApp.closeTreeDrawer(false);
       window.VkatApp.showScreen('sandbox');
     });
-    dom.treeBody.appendChild(sandboxHeader);
+    extrasSection.appendChild(sandboxBtn);
+
+    dom.treeBody.appendChild(extrasSection);
+
+    if (options.preserveScroll) {
+      dom.treeBody.scrollTop = prevScrollTop;
+    }
   }
 
   // ─── SVG-схема темы ───────────────────────────────────────────────────────────
@@ -851,6 +1026,8 @@
     renderStageCards,
     renderStepDots,
     renderCourseTree,
+    toggleAllTreeTopics,
+    scrollTreeToCurrent,
     renderVisual,
     fitVisual,
     updateLineNumbers

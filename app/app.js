@@ -166,6 +166,9 @@
     dom.treeBackdrop = document.getElementById('tree-backdrop');
     dom.treeBody = document.getElementById('tree-body');
     dom.treeProgressSummary = document.getElementById('tree-progress-summary');
+    dom.treeOverallFill = document.getElementById('tree-overall-fill');
+    dom.btnTreeCurrent = document.getElementById('btn-tree-current');
+    dom.btnTreeToggleAll = document.getElementById('btn-tree-toggle-all');
     dom.btnTreeToggle = document.getElementById('btn-tree-toggle');
     dom.btnTreeStart = document.getElementById('btn-tree-start');
     dom.btnTreeClose = document.getElementById('btn-tree-close');
@@ -712,7 +715,7 @@
     state.currentTaskIndex = taskIdx;
     showScreen('lesson');
     renderTask();
-    closeTreeDrawer();
+    closeTreeDrawer(false);
   }
 
   function startOrContinueStage(stageId) {
@@ -798,21 +801,51 @@
 
   // ─── Дерево курса ─────────────────────────────────────────────────────────────
 
-  function openTreeDrawer() {
-    window.VkatRenderers.renderCourseTree();
-    dom.treeDrawer.classList.add('open');
-    dom.treeBackdrop.classList.add('open');
-    setTimeout(() => {
-      const activeNode = dom.treeBody.querySelector('.tree-task-node.current');
-      if (activeNode) {
-        activeNode.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      }
-    }, 100);
+  let lastFocusedBeforeTree = null;
+
+  function getTreeNavItems() {
+    if (!dom.treeBody) return [];
+    return Array.from(dom.treeBody.querySelectorAll('.tree-topic-row, .tree-task-node, .tree-extra-item'))
+      .filter(el => el instanceof HTMLElement && !el.closest('[hidden]'));
   }
 
-  function closeTreeDrawer() {
+  function getTreeFocusableElements() {
+    if (!dom.treeDrawer) return [];
+    return Array.from(dom.treeDrawer.querySelectorAll('button:not([hidden]):not([disabled])'))
+      .filter(el => el instanceof HTMLElement && !el.closest('[hidden]'));
+  }
+
+  function openTreeDrawer() {
+    lastFocusedBeforeTree = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    window.VkatRenderers.renderCourseTree({ ensureCurrent: true });
+    dom.treeDrawer.classList.add('open');
+    dom.treeDrawer.setAttribute('aria-hidden', 'false');
+    dom.treeBackdrop.classList.add('open');
+
+    const focusCurrent = () => {
+      if (!dom.treeDrawer.classList.contains('open')) return;
+      if (typeof window.VkatRenderers.scrollTreeToCurrent === 'function') {
+        window.VkatRenderers.scrollTreeToCurrent();
+      } else {
+        const activeNode = dom.treeBody.querySelector('.tree-task-node.current');
+        if (activeNode instanceof HTMLElement) activeNode.focus({ preventScroll: true });
+      }
+      if (!dom.treeDrawer.contains(document.activeElement) && dom.btnTreeClose) {
+        dom.btnTreeClose.focus({ preventScroll: true });
+      }
+    };
+    requestAnimationFrame(focusCurrent);
+  }
+
+  function closeTreeDrawer(restoreFocus = true) {
+    if (!dom.treeDrawer) return;
     dom.treeDrawer.classList.remove('open');
-    dom.treeBackdrop.classList.remove('open');
+    dom.treeDrawer.setAttribute('aria-hidden', 'true');
+    if (dom.treeBackdrop) dom.treeBackdrop.classList.remove('open');
+    if (restoreFocus && lastFocusedBeforeTree && lastFocusedBeforeTree.isConnected) {
+      lastFocusedBeforeTree.focus();
+    }
+    lastFocusedBeforeTree = null;
   }
 
   // ─── Редактор кода ────────────────────────────────────────────────────────────
@@ -980,8 +1013,80 @@
     });
     dom.btnModulesNext.addEventListener('click', () => showScreen(catalogPage.next[0]));
     if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => showScreen('advanced'));
-    if (dom.btnTreeClose) dom.btnTreeClose.addEventListener('click', closeTreeDrawer);
-    if (dom.treeBackdrop) dom.treeBackdrop.addEventListener('click', closeTreeDrawer);
+    if (dom.btnTreeClose) dom.btnTreeClose.addEventListener('click', () => closeTreeDrawer(true));
+    if (dom.treeBackdrop) dom.treeBackdrop.addEventListener('click', () => closeTreeDrawer(true));
+    if (dom.btnTreeCurrent) {
+      dom.btnTreeCurrent.addEventListener('click', () => {
+        if (typeof window.VkatRenderers.scrollTreeToCurrent === 'function') {
+          window.VkatRenderers.scrollTreeToCurrent();
+        }
+      });
+    }
+    if (dom.btnTreeToggleAll) {
+      dom.btnTreeToggleAll.addEventListener('click', () => {
+        if (typeof window.VkatRenderers.toggleAllTreeTopics === 'function') {
+          window.VkatRenderers.toggleAllTreeTopics();
+        }
+      });
+    }
+    if (dom.treeDrawer) {
+      dom.treeDrawer.addEventListener('keydown', (e) => {
+        if (!dom.treeDrawer.classList.contains('open')) return;
+        if (e.key === 'Tab') {
+          const focusables = getTreeFocusableElements();
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !dom.treeDrawer.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+          return;
+        }
+
+        const active = document.activeElement;
+        if (!dom.treeBody || !(active instanceof HTMLElement) || !dom.treeBody.contains(active)) return;
+        const items = getTreeNavItems();
+        const idx = items.indexOf(active);
+        if (idx === -1) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = items[Math.min(items.length - 1, idx + 1)];
+          if (next) next.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          const prev = items[Math.max(0, idx - 1)];
+          if (prev) prev.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          if (items[0]) items[0].focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          if (items[items.length - 1]) items[items.length - 1].focus();
+        } else if (e.key === 'ArrowRight' && active.classList.contains('tree-topic-row')) {
+          e.preventDefault();
+          if (active.getAttribute('aria-expanded') !== 'true') {
+            active.click();
+          } else {
+            const firstTask = active.closest('.tree-topic')?.querySelector('.tree-task-node');
+            if (firstTask instanceof HTMLElement) firstTask.focus();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (active.classList.contains('tree-task-node')) {
+            e.preventDefault();
+            const topicRow = active.closest('.tree-topic')?.querySelector('.tree-topic-row');
+            if (topicRow instanceof HTMLElement) topicRow.focus();
+          } else if (active.classList.contains('tree-topic-row') && active.getAttribute('aria-expanded') === 'true') {
+            e.preventDefault();
+            active.click();
+          }
+        }
+      });
+    }
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -994,7 +1099,7 @@
           return;
         }
         if (dom.treeDrawer && dom.treeDrawer.classList.contains('open')) {
-          closeTreeDrawer();
+          closeTreeDrawer(true);
         }
       }
     });
@@ -1211,6 +1316,8 @@
     renderTask,
     nextTask,
     selectTask,
+    openTreeDrawer,
+    closeTreeDrawer,
     startOrContinueStage,
 
     // Прогресс

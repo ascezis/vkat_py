@@ -347,6 +347,25 @@
     return svg(inner, 240);
   }
 
+  // На витрине показываем три фигуры без подробных подписей из урока.
+  function lifePreview() {
+    n = 0;
+    const pattern = (x, label, rows) => {
+      let cells = '';
+      rows.forEach((row, y) => {
+        for (let i = 0; i < row.length; i++) {
+          if (row[i] === '1') cells += rect(x + (i - row.length / 2) * 16, 48 + (y - rows.length / 2) * 16, 13, 13, 'gf');
+        }
+      });
+      return cells + tx(x, 100, label, 'gT', mid);
+    };
+    return svg(
+      pattern(64, 'Блок', ['11', '11']) +
+      pattern(180, 'Мигалка', ['111']) +
+      pattern(296, 'Глайдер', ['010', '001', '111']), 122
+    );
+  }
+
   function lifePatterns() {
     n = 0;
     // 1. Блок (натюрморт 2x2)
@@ -1257,6 +1276,7 @@
     'lifeNeighbors': { draw: lifeNeighbors, cap: 'окрестность Мура: 8 направлений вокруг клетки (dx, dy)' },
     'lifeRules':     { draw: lifeRules,     cap: 'правило B3/S23: рождение ровно при 3, жизнь при 2 или 3' },
     'lifeConway':    { draw: lifeConway,    cap: 'Джон Х. Конвей (1937–2020): математик Кембриджа, придумал «Жизнь» в 1970 году' },
+    'lifePreview':   { draw: lifePreview, cap: 'Блок, мигалка и глайдер' },
     'lifePatterns':  { draw: lifePatterns,  cap: 'архетипы Alife-System: натюрморты, осцилляторы и космические корабли' },
     'l2_io_input':   { draw: ioStream,      cap: 'потоковый ввод: передача строк через stdin в input() и вывод через print()' },
     'l2_io_t1':      { draw: ioStream,      cap: 'архитектура stdin: строки поступают из входного потока последовательно' },

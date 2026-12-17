@@ -546,6 +546,18 @@
     const wasAdvanced = wasCatalog && catalogPage === catalogPages.advanced;
     const wasProjects = dom.screenProjects && dom.screenProjects.classList.contains('active');
 
+    const catalogOrigin = wasProjects ? 'projects' : wasAdvanced ? 'advanced' : 'start';
+
+    // У трёх страниц каталога общие кнопки, профиль и статус Python.
+    // Переносим сами узлы, сохраняя их обработчики и текущие значения.
+    if (dom.screenProjects && wasProjects !== (screen === 'projects')) {
+      const from = wasProjects ? dom.screenProjects : dom.screenStart;
+      const to = wasProjects ? dom.screenStart : dom.screenProjects;
+      to.prepend(from.querySelector('.topbar'));
+      to.querySelector('.start-center').appendChild(from.querySelector('.start-sandbox-banner'));
+      to.appendChild(from.querySelector('.bottombar'));
+    }
+
     if (dom.screenProfiles) dom.screenProfiles.classList.remove('active');
     dom.screenStart.classList.remove('active');
     dom.screenLesson.classList.remove('active');
@@ -592,7 +604,10 @@
         dom.topbar.style.display = 'none';
         if (window.VkatPet) window.VkatPet.renderCard();
         if (window.VkatLife) window.VkatLife.renderStartCard();
-        if (wasAdvanced) animateScreenSlide(dom.screenProjects, 'screen-slide-right');
+        if (wasAdvanced) {
+          animateScreenSlide(dom.screenProjects, 'screen-slide-right');
+          dom.btnProjectsBack.focus({ preventScroll: true });
+        }
       } else if (screen === 'life') {
         dom.screenLife.classList.add('active');
         dom.topbar.style.display = 'none';
@@ -605,11 +620,11 @@
       } else if (screen === 'sandbox') {
         if (dom.screenSandbox) dom.screenSandbox.classList.add('active');
         dom.topbar.style.display = 'none';
-        if (window.VkatSandbox) window.VkatSandbox.enter(wasLesson ? 'lesson' : wasAdvanced ? 'advanced' : 'start');
+        if (window.VkatSandbox) window.VkatSandbox.enter(wasLesson ? 'lesson' : catalogOrigin);
       } else if (screen === 'typing') {
         if (dom.screenTyping) dom.screenTyping.classList.add('active');
         dom.topbar.style.display = 'none';
-        if (window.VkatTyping) window.VkatTyping.enter(wasLesson ? 'lesson' : wasAdvanced ? 'advanced' : wasSandbox ? 'sandbox' : 'start');
+        if (window.VkatTyping) window.VkatTyping.enter(wasLesson ? 'lesson' : wasSandbox ? 'sandbox' : catalogOrigin);
       } else if (screen === 'finish') {
         dom.screenFinish.classList.add('active');
         dom.topbar.style.display = 'flex';
@@ -955,7 +970,8 @@
   function openSolutionBank(returnScreen, taskId = null) {
     solutionBankReturnScreen = returnScreen;
     dom.btnSolutionBack.hidden = returnScreen === 'start';
-    dom.btnSolutionBack.textContent = returnScreen === 'lesson' ? '← К заданию' : '← К модулям';
+    dom.btnSolutionBack.textContent = returnScreen === 'lesson' ? '← К заданию'
+      : returnScreen === 'projects' ? '← К пет-проектам' : '← К модулям';
     showScreen('solution-bank');
     window.VkatRenderers.renderSolutionBank(taskId);
   }
@@ -988,7 +1004,8 @@
       });
     }
     dom.btnStartSolutionBank.addEventListener('click', () => {
-      openSolutionBank(catalogPage === catalogPages.advanced ? 'advanced' : 'start');
+      const inProjects = dom.screenProjects.classList.contains('active');
+      openSolutionBank(inProjects ? 'projects' : catalogPage === catalogPages.advanced ? 'advanced' : 'start');
     });
     dom.lessonSolutionLink.addEventListener('click', event => {
       event.preventDefault();
@@ -1021,7 +1038,10 @@
       if (catalogPage.prev) showScreen(catalogPage.prev[0]);
     });
     dom.btnModulesNext.addEventListener('click', () => showScreen(catalogPage.next[0]));
-    if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => showScreen('advanced'));
+    if (dom.btnProjectsBack) dom.btnProjectsBack.addEventListener('click', () => {
+      showScreen('advanced');
+      dom.btnModulesNext.focus({ preventScroll: true });
+    });
     if (dom.btnTreeClose) dom.btnTreeClose.addEventListener('click', () => closeTreeDrawer(true));
     if (dom.treeBackdrop) dom.treeBackdrop.addEventListener('click', () => closeTreeDrawer(true));
     if (dom.btnTreeCurrent) {

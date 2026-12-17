@@ -915,22 +915,19 @@
         '<path class="project-art-mouth" d="M153 117q6 7 12 0"/><ellipse class="project-art-cheek" cx="119" cy="116" rx="6" ry="3"/><ellipse class="project-art-cheek" cx="199" cy="116" rx="6" ry="3"/></svg>' +
       '</div>' +
       '<div class="stage-card-header">' +
-        '<div class="stage-card-title">Тамагочи</div>' +
-        '<div class="stage-card-progress-label">сюжет ' + n + '/' + total + ' · словарь ' + dictionaryDone + '/' + dictionaryTotal + '</div>' +
+        '<h2 class="stage-card-title">Тамагочи</h2>' +
+        '<span class="stage-card-meta">Первый проект</span>' +
       '</div>' +
-      '<p class="stage-card-desc">' + escapeHtml(S.module.description) + '</p>' +
-      '<div class="stage-card-meta">' +
-        '<span>1 тема</span>' +
-        '<span>' + total + ' сюжетных задания</span>' +
-        '<span>' + dictionaryTotal + ' опыта со словарём</span>' +
+      '<p class="stage-card-desc">Напиши код для питомца Байта. Научи его есть, играть и засыпать по расписанию.</p>' +
+      '<p class="projects-note">' + (n ? 'Словарь Байта · ' + dictionaryDone + ' из ' + dictionaryTotal : 'Словарь Байта откроется после первого шага.') + '</p>' +
+      '<div class="stage-progress">' +
+        '<div class="stage-card-progress-label"><span>Шаги · ' + n + ' из ' + total + '</span>' +
+          '<span>' + (done ? '✓ Пройдено' : percent + '%') + '</span></div>' +
+        '<div class="stage-track" aria-hidden="true"><div style="width: ' + percent + '%"></div></div>' +
       '</div>' +
-      '<div class="stage-card-note">' + (n
-        ? 'Словарь Байта открыт: три задания на ключи и значения и свободная песочница.'
-        : 'Пройди первый сюжетный шаг, чтобы вылупить Байта и открыть словарные задания и песочницу.') + '</div>' +
       '<div class="stage-card-actions">' +
-        '<button type="button" class="stage-card-btn" id="btn-pet-open">' + btnText + '</button>' +
+        '<button type="button" class="stage-card-btn" id="btn-pet-open" aria-label="' + btnText + ' · Тамагочи">' + btnText + ' →</button>' +
         '<button type="button" class="stage-card-btn pet-card-lab-btn" id="btn-pet-open-dictionary"' + (n ? '' : ' disabled title="Откроется после первого сюжетного задания"') + '>Словарь Байта →</button>' +
-        '<span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);">' + percent + '%</span>' +
       '</div>';
 
     const btn = document.getElementById('btn-pet-open');

@@ -839,19 +839,24 @@
 
   <!-- ЭКРАН 4: ВИТРИНА ПЕТ-ПРОЕКТОВ -->
   <div id="screen-projects" class="screen">
-    <header class="life-header">
-      <div class="life-header-left">
-        <button type="button" id="btn-projects-back" class="btn-ghost-sm">← Классы и ООП, Модули, Разборы</button>
-        <h1 class="life-header-title">Пет-проекты</h1>
+    <main class="start-center">
+      <div class="catalog-header">
+        <div class="kicker">Пет-проекты</div>
+        <nav class="modules-carousel" aria-label="Страницы курса">
+          <button type="button" id="btn-projects-back" class="modules-nav-arrow" aria-label="Классы, модули и разборы" title="Классы, модули и разборы">
+            <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M11 2.5L4 9L11 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span>03 / 03</span>
+          <button type="button" class="modules-nav-arrow" disabled aria-label="Следующая страница">
+            <svg viewBox="0 0 15 18" fill="none" aria-hidden="true"><path d="M4 2.5L11 9L4 15.5" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </nav>
+        <h1 tabindex="-1"><span class="heading-prompt" aria-hidden="true">&gt;</span> От задач к своим программам</h1>
       </div>
-    </header>
-    <main class="projects-center">
-      <div class="kicker">витрина пет-проектов</div>
-      <!-- Проект №1: Тамагочи; id нужен валидатору, рендерит pet-renderer.js -->
-      <div id="pet-start-card" class="stage-card project-hero"></div>
-      <!-- Проект №2 (продвинутый); id нужен валидатору, рендерит life-renderer.js -->
-      <div id="life-start-card" class="stage-card project-hero"></div>
-      <div class="projects-note">следующий пет-проект появится на этой полке</div>
+      <div class="stage-cards project-cards">
+        <article id="pet-start-card" class="stage-card project-hero"></article>
+        <article id="life-start-card" class="stage-card project-hero"></article>
+      </div>
     </main>
   </div>
 

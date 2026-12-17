@@ -1451,25 +1451,25 @@
     const btnText = n === 0 ? 'Начать' : (done ? 'Повторить' : 'Продолжить');
     const percent = total > 0 ? Math.round((n / total) * 100) : 0;
     const glyph = (window.Glyphs && typeof window.Glyphs.render === 'function')
-      ? window.Glyphs.render('lifePatterns')
+      ? window.Glyphs.render('lifePreview')
       : '';
 
     host.className = 'stage-card project-hero';
     host.innerHTML =
-      '<figure class="visual">' + glyph + '</figure>' +
+      '<figure class="visual" aria-label="Фигуры клеточного автомата">' + glyph + '</figure>' +
       '<div class="stage-card-header">' +
-        '<div class="stage-card-title">Alife-System</div>' +
-        '<div class="stage-card-progress-label">' + (done ? '✓ пройдено' : n + ' из ' + total) + '</div>' +
+        '<h2 class="stage-card-title">Alife-System</h2>' +
+        '<span class="stage-card-meta">Продвинутый</span>' +
       '</div>' +
-      '<p class="stage-card-desc">' + escapeHtml(S.module.description) + '</p>' +
-      '<div class="stage-card-meta">' +
-        '<span>1 тема</span>' +
-        '<span>' + total + ' задания</span>' +
+      '<p class="stage-card-desc">Собери клеточный автомат. Задай правила рождения и выживания клеток и наблюдай за колонией.</p>' +
+      '<p class="projects-note">Пригодится тема «Вложенные структуры данных».</p>' +
+      '<div class="stage-progress">' +
+        '<div class="stage-card-progress-label"><span>Шаги · ' + n + ' из ' + total + '</span>' +
+          '<span>' + (done ? '✓ Пройдено' : percent + '%') + '</span></div>' +
+        '<div class="stage-track" aria-hidden="true"><div style="width: ' + percent + '%"></div></div>' +
       '</div>' +
-      '<div class="stage-card-note">★ Продвинутый (после Тамагочи): клеточные автоматы B3/S23 и интерактивная песочница.</div>' +
       '<div class="stage-card-actions">' +
-        '<button type="button" class="stage-card-btn" id="btn-life-open">' + btnText + '</button>' +
-        '<span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);">' + percent + '%</span>' +
+        '<button type="button" class="stage-card-btn" id="btn-life-open" aria-label="' + btnText + ' · Alife-System">' + btnText + ' →</button>' +
       '</div>';
 
     const btn = document.getElementById('btn-life-open');

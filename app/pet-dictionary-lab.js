@@ -73,12 +73,6 @@
   const revealedHints = {};
   let hintsVisible = true;
 
-  function animateEl(el, cls) {
-    if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
-      window.VkatApp.animate(el, cls, [cls], 240);
-    }
-  }
-
   function renderHints(animateNew = false) {
     const hints = current.hints || [];
     const count = revealedHints[current.id] || 0;
@@ -109,7 +103,7 @@
     }
     dom.hintList.hidden = count === 0 || !hintsVisible;
     if (animateNew && !dom.hintList.hidden && !wasHidden && dom.hintList.lastElementChild) {
-      animateEl(dom.hintList.lastElementChild, 'is-new');
+      window.VkatApp?.animate?.(dom.hintList.lastElementChild, 'is-new');
     }
     dom.hintToggle.setAttribute('aria-expanded', String(!dom.hintList.hidden));
     dom.hintToggle.textContent = count === hints.length
@@ -143,7 +137,7 @@
   function message(value, error) {
     dom.feedback.textContent = value;
     dom.feedback.classList.toggle('error', Boolean(error));
-    if (value) animateEl(dom.feedback, 'motion-reveal');
+    if (value) window.VkatApp?.animate?.(dom.feedback, 'motion-reveal');
   }
   function updateOptions() {
     for (const button of dom.options.querySelectorAll('button')) {
@@ -175,7 +169,7 @@
     dom.run.textContent = task === free ? 'Запустить на Байта' : 'Проверить опыт';
     message('');
     updateOptions();
-    if (!dom.view.hidden) animateEl(dom.title?.parentElement, 'motion-panel-in');
+    if (!dom.view.hidden) window.VkatApp?.animate?.(dom.title?.parentElement, 'motion-panel-in');
     if (window.VkatConnect) window.VkatConnect.refreshLocation();
   }
   function show(dictionary) {
@@ -191,9 +185,9 @@
       snapshot = structuredClone(api.getModel());
       dom.reset.hidden = false;
       select(current);
-      animateEl(dom.view, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.view, 'motion-panel-in');
     } else {
-      animateEl(dom.lesson, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.lesson, 'motion-panel-in');
     }
     dom.panel.scrollTop = 0;
     if (window.VkatConnect) window.VkatConnect.refreshLocation();

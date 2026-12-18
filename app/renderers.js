@@ -27,36 +27,14 @@
 
   // ─── Утилиты ──────────────────────────────────────────────────────────────────
 
-  let hintCloseTimer = null;
-  let hintCloseCleanup = null;
   let lastBankViewKey = null;
-
-  function cancelHintClose(hintContent) {
-    if (hintCloseTimer) {
-      clearTimeout(hintCloseTimer);
-      hintCloseTimer = null;
-    }
-    if (hintCloseCleanup && hintContent && typeof hintContent.removeEventListener === 'function') {
-      hintContent.removeEventListener('animationend', hintCloseCleanup);
-    }
-    hintCloseCleanup = null;
-    if (hintContent && hintContent.classList) {
-      hintContent.classList.remove('is-closing');
-    }
-  }
-
-  function animateEl(el, cls, fallbackMs = 240) {
-    if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
-      window.VkatApp.animate(el, cls, [cls], fallbackMs);
-    }
-  }
 
   function animateTaskTransition(rightPane) {
     const dom = window.VkatApp.dom;
     if (!dom.screenLesson || dom.screenLesson.classList.contains('screen-enter')) return;
     const explainPane = dom.mainPanes ? dom.mainPanes.querySelector('.pane-explain') : null;
-    animateEl(explainPane, 'motion-panel-in', 240);
-    animateEl(rightPane, 'motion-panel-in', 240);
+    window.VkatApp?.animate?.(explainPane, 'motion-panel-in');
+    window.VkatApp?.animate?.(rightPane, 'motion-panel-in');
   }
 
   function escapeHtml(str) {
@@ -142,8 +120,8 @@
         dom.solutionBankList.append(card);
       }
       if (shouldAnimateBank) {
-        animateEl(dom.solutionBankTitle?.parentElement, 'motion-panel-in', 240);
-        animateEl(dom.solutionBankList, 'motion-panel-in', 240);
+        window.VkatApp?.animate?.(dom.solutionBankTitle?.parentElement, 'motion-panel-in');
+        window.VkatApp?.animate?.(dom.solutionBankList, 'motion-panel-in');
       }
       return;
     }
@@ -166,8 +144,8 @@
         dom.solutionBankList.append(button);
       }
       if (shouldAnimateBank) {
-        animateEl(dom.solutionBankTitle?.parentElement, 'motion-panel-in', 240);
-        animateEl(dom.solutionBankList, 'motion-panel-in', 240);
+        window.VkatApp?.animate?.(dom.solutionBankTitle?.parentElement, 'motion-panel-in');
+        window.VkatApp?.animate?.(dom.solutionBankList, 'motion-panel-in');
       }
       return;
     }
@@ -189,8 +167,8 @@
       dom.solutionBankArticle.append(back);
     }
     if (shouldAnimateBank) {
-      animateEl(dom.solutionBankTitle?.parentElement, 'motion-panel-in', 240);
-      animateEl(dom.solutionBankArticle, 'motion-panel-in', 240);
+      window.VkatApp?.animate?.(dom.solutionBankTitle?.parentElement, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.solutionBankArticle, 'motion-panel-in');
     }
   }
 
@@ -250,7 +228,7 @@
       window.CodeHints.attach(dom.theoryContent);
     }
     if (dom.screenLesson && !dom.screenLesson.classList.contains('screen-enter')) {
-      animateEl(dom.paneTheory.querySelector('.theory-layout'), 'motion-panel-in', 240);
+      window.VkatApp?.animate?.(dom.paneTheory.querySelector('.theory-layout'), 'motion-panel-in');
     }
   }
 
@@ -503,7 +481,7 @@
     dom.hintContent.parentElement.hidden = !hasSolution && !hints.length;
 
     state.revealedHintsCount = 0;
-    cancelHintClose(dom.hintContent);
+    window.VkatApp?.clearAnimation?.(dom.hintContent);
     dom.hintContent.innerHTML = '';
     dom.hintContent.classList.remove('visible');
     dom.hintToggle.setAttribute('aria-expanded', 'false');
@@ -519,7 +497,7 @@
     dom.hintToggle.textContent = showLabel;
 
     dom.hintToggle.onclick = () => {
-      cancelHintClose(dom.hintContent);
+      window.VkatApp?.clearAnimation?.(dom.hintContent);
       if (isMakeup && !dom.hintContent.classList.contains('visible')) {
         window.Vkat.get('makeups').openedHint();
       }
@@ -529,7 +507,7 @@
         renderHintsList(hints, state.revealedHintsCount, !hasSolution, isMakeup);
         dom.hintContent.classList.add('visible');
         if (wasVisible && dom.hintContent.lastElementChild) {
-          animateEl(dom.hintContent.lastElementChild, 'is-new', 240);
+          window.VkatApp?.animate?.(dom.hintContent.lastElementChild, 'is-new');
         }
 
         if (state.revealedHintsCount < hints.length) {
@@ -545,18 +523,7 @@
         } else {
           dom.hintContent.classList.remove('visible');
           dom.hintToggle.textContent = hasSolution ? showLabel : 'Показать подсказки';
-          const reduce = window.VkatApp && typeof window.VkatApp.prefersReducedMotion === 'function' && window.VkatApp.prefersReducedMotion();
-          if (!reduce) {
-            dom.hintContent.classList.add('is-closing');
-            const finishClose = (e) => {
-              if (e && e.target !== dom.hintContent) return;
-              cancelHintClose(dom.hintContent);
-              fitVisual();
-            };
-            hintCloseCleanup = finishClose;
-            dom.hintContent.addEventListener('animationend', finishClose);
-            hintCloseTimer = setTimeout(() => finishClose(null), 150);
-          }
+          window.VkatApp?.animate?.(dom.hintContent, 'is-closing', fitVisual);
         }
       }
       const expanded = dom.hintContent.classList.contains('visible');
@@ -950,7 +917,7 @@
           if (chevron) chevron.textContent = nowExpanded ? '▾' : '▸';
           topicEl.classList.toggle('expanded', nowExpanded);
           tasksContainer.hidden = !nowExpanded;
-          if (nowExpanded) animateEl(tasksContainer, 'is-expanding', 180);
+          if (nowExpanded) window.VkatApp?.animate?.(tasksContainer, 'is-expanding');
           syncTreeToolbarState(state.topics);
         });
 

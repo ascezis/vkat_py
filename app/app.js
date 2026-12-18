@@ -506,7 +506,6 @@
   // ─── Навигация экранов и система движения ────────────────────────────────────
 
   const motionHandles = new WeakMap();
-  const SCREEN_ANIM_CLASSES = ['screen-enter', 'screen-slide-right', 'screen-slide-left'];
   let currentScreen = null;
 
   function prefersReducedMotion() {
@@ -514,66 +513,37 @@
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  /**
-   * Запускает CSS-анимацию по классу и безопасно снимает её после завершения.
-   * Повторный вызов отменяет предыдущую анимацию без конфликта таймеров.
-   *
-   * @param {Element | null | undefined} el
-   * @param {string} cls
-   * @param {string[]} [conflictClasses]
-   * @param {number} [fallbackMs]
-   */
-  function triggerAnimation(el, cls, conflictClasses, fallbackMs = 340) {
-    if (!el || !el.classList) return;
-    const prev = motionHandles.get(el);
-    if (prev) {
-      if (prev.timer) clearTimeout(prev.timer);
-      if (prev.cleanup && typeof el.removeEventListener === 'function') {
-        el.removeEventListener('animationend', prev.cleanup);
-      }
-      motionHandles.delete(el);
+  function clearAnimation(el) {
+    const active = motionHandles.get(el);
+    if (!active) return;
+    motionHandles.delete(el);
+    el.classList.remove(active.cls);
+  }
+
+  // Один временный класс на элемент. Браузер отслеживает длительность из CSS,
+  // включая отмену при скрытии экрана или смене prefers-reduced-motion.
+  function triggerAnimation(el, cls, onFinish = null) {
+    clearAnimation(el);
+    if (!el?.getAnimations || prefersReducedMotion()) {
+      onFinish?.();
+      return;
     }
-    const list = Array.isArray(conflictClasses) ? conflictClasses : [cls];
-    for (let i = 0; i < list.length; i++) {
-      el.classList.remove(list[i]);
-    }
-    if (prefersReducedMotion()) return;
-    void /** @type {HTMLElement} */ (el).offsetWidth; // перезапуск при повторном входе
+    // Применить снятие предыдущего класса перед повторным запуском.
+    el.getAnimations();
     el.classList.add(cls);
-    const cleanup = (e) => {
-      if (e && e.target !== el) return;
-      const cur = motionHandles.get(el);
-      if (cur && cur.timer) clearTimeout(cur.timer);
-      if (typeof el.removeEventListener === 'function') {
-        el.removeEventListener('animationend', cleanup);
-      }
-      motionHandles.delete(el);
+    const animation = el.getAnimations().find(a => a.animationName?.startsWith('motion-'));
+    if (!animation) {
       el.classList.remove(cls);
+      onFinish?.();
+      return;
+    }
+    motionHandles.set(el, { cls, animation });
+    const finish = () => {
+      if (motionHandles.get(el)?.animation !== animation) return;
+      clearAnimation(el);
+      onFinish?.();
     };
-    const timer = setTimeout(() => cleanup(null), fallbackMs);
-    motionHandles.set(el, { timer, cleanup });
-    if (typeof el.addEventListener === 'function') {
-      el.addEventListener('animationend', cleanup);
-    }
-  }
-
-  function clearAnimation(el, classes) {
-    if (!el || !el.classList) return;
-    const prev = motionHandles.get(el);
-    if (prev) {
-      if (prev.timer) clearTimeout(prev.timer);
-      if (prev.cleanup && typeof el.removeEventListener === 'function') {
-        el.removeEventListener('animationend', prev.cleanup);
-      }
-      motionHandles.delete(el);
-    }
-    for (let i = 0; i < classes.length; i++) {
-      el.classList.remove(classes[i]);
-    }
-  }
-
-  function animateScreenSlide(el, cls) {
-    triggerAnimation(el, cls, SCREEN_ANIM_CLASSES, 360);
+    animation.finished.then(finish, finish);
   }
 
   function showScreen(screen) {
@@ -634,7 +604,7 @@
       const sEl = screenEls[i];
       if (!sEl) continue;
       sEl.classList.remove('active');
-      clearAnimation(sEl, SCREEN_ANIM_CLASSES);
+      clearAnimation(sEl);
     }
 
     updateProfileBadges();
@@ -649,10 +619,10 @@
       startTypewriter();
       if (state.gridWarp) state.gridWarp.resume();
       if (wasStart && screen === 'advanced') {
-        animateScreenSlide(dom.screenStart, 'screen-slide-right');
+        triggerAnimation(dom.screenStart, 'screen-slide-right');
         didSlide = true;
       } else if ((wasAdvanced && screen === 'start') || wasProjects) {
-        animateScreenSlide(dom.screenStart, 'screen-slide-left');
+        triggerAnimation(dom.screenStart, 'screen-slide-left');
         didSlide = true;
       }
       enteredScreen = dom.screenStart;
@@ -686,7 +656,7 @@
         if (window.VkatPet) window.VkatPet.renderCard();
         if (window.VkatLife) window.VkatLife.renderStartCard();
         if (wasAdvanced) {
-          animateScreenSlide(dom.screenProjects, 'screen-slide-right');
+          triggerAnimation(dom.screenProjects, 'screen-slide-right');
           didSlide = true;
           dom.btnProjectsBack.focus({ preventScroll: true });
         }
@@ -721,7 +691,7 @@
     }
 
     if (!didSlide && enteredScreen && prevScreen !== screen) {
-      triggerAnimation(enteredScreen, 'screen-enter', SCREEN_ANIM_CLASSES, 360);
+      triggerAnimation(enteredScreen, 'screen-enter');
     }
     currentScreen = screen;
 
@@ -1452,6 +1422,7 @@
 
     // Система движения
     animate: triggerAnimation,
+    clearAnimation,
     prefersReducedMotion
   };
 

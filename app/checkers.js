@@ -27,12 +27,6 @@
   // На ноутбуках 1366×768 результат проверки оказывался ниже видимой области панели.
   // Показываем блок целиком, если он помещается (иначе — хотя бы строку результата),
   // чтобы кнопки «Проверить / Следующее» остались на виду.
-  function animateEl(el, cls) {
-    if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
-      window.VkatApp.animate(el, cls, [cls], 240);
-    }
-  }
-
   function revealResult(box) {
     if (!box || !box.scrollIntoView) return;
     const pane = box.closest('.pane');
@@ -213,7 +207,7 @@
       dom.errorExplain.style.display = 'none';
       dom.improveBox.classList.remove('visible');
       dom.resultBox.classList.add('visible', 'console-only');
-      animateEl(dom.resultBox, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.resultBox, 'motion-panel-in');
       revealResult(dom.resultBox);
       if (dom.btnExec) {
         dom.btnExec.disabled = false;
@@ -265,7 +259,7 @@
 
       dom.resultBox.classList.remove('console-only');
       dom.resultBox.classList.add('visible');
-      animateEl(dom.resultBox, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.resultBox, 'motion-panel-in');
       const trace = document.getElementById('python-trace');
       trace.hidden = true;
       trace.removeAttribute('open');
@@ -275,7 +269,7 @@
         // Успех
         dom.resultMark.className = 'result-mark ok';
         dom.resultMark.textContent = '✓';
-        animateEl(dom.resultMark, 'motion-play');
+        window.VkatApp?.animate?.(dom.resultMark, 'motion-play');
         dom.resultTitle.className = 'result-title';
         dom.resultTitle.textContent = result.title;
         dom.resultSub.textContent = result.sub;
@@ -309,7 +303,7 @@
         // Кнопка перехода к следующему заданию
         if (!isMakeup || !makeups.complete()) {
           dom.btnNext.style.display = 'inline-block';
-          animateEl(dom.btnNext, 'motion-reveal');
+          window.VkatApp?.animate?.(dom.btnNext, 'motion-reveal');
           dom.btnNext.focus();
         } else {
           dom.resultTitle.textContent = 'Все задания отработки решены';
@@ -318,7 +312,7 @@
         // Ошибка
         dom.resultMark.className = 'result-mark err';
         dom.resultMark.textContent = '×';
-        animateEl(dom.resultMark, 'motion-play');
+        window.VkatApp?.animate?.(dom.resultMark, 'motion-play');
         dom.resultTitle.className = 'result-title err';
         dom.resultTitle.textContent = result.title;
         dom.resultSub.textContent = result.sub;
@@ -327,7 +321,7 @@
         if (result.friendlyExplain) {
           dom.errorExplain.style.display = 'block';
           dom.errorExplainText.textContent = result.friendlyExplain;
-          animateEl(dom.errorExplain, 'motion-reveal');
+          window.VkatApp?.animate?.(dom.errorExplain, 'motion-reveal');
         } else {
           dom.errorExplain.style.display = 'none';
         }
@@ -362,10 +356,10 @@
       if (!isCurrent()) return;
       dom.resultBox.classList.remove('console-only');
       dom.resultBox.classList.add('visible');
-      animateEl(dom.resultBox, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.resultBox, 'motion-panel-in');
       dom.resultMark.className = 'result-mark err';
       dom.resultMark.textContent = '×';
-      animateEl(dom.resultMark, 'motion-play');
+      window.VkatApp?.animate?.(dom.resultMark, 'motion-play');
       dom.resultTitle.className = 'result-title err';
       document.getElementById('python-trace').hidden = true;
       dom.resultTitle.textContent = 'Ошибка среды выполнения Python';
@@ -413,7 +407,7 @@
       state.codeDrafts[task.id] = dom.predictInput.value;
 
       dom.predictResultBox.classList.add('visible');
-      animateEl(dom.predictResultBox, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.predictResultBox, 'motion-panel-in');
       revealResult(dom.predictResultBox);
 
       const matchRes = fuzzyPredictMatch(userVal, actualVal);
@@ -436,7 +430,7 @@
 
         dom.predictResultMark.className = 'result-mark ok';
         dom.predictResultMark.textContent = '✓';
-        animateEl(dom.predictResultMark, 'motion-play');
+        window.VkatApp?.animate?.(dom.predictResultMark, 'motion-play');
         dom.predictResultTitle.className = 'result-title';
         dom.predictResultTitle.textContent = matchRes.tip ? 'Ответ засчитан' : 'Ответ совпал';
 
@@ -447,13 +441,13 @@
         dom.predictResultSub.textContent = subMsg;
         dom.predictExplainContent.textContent = task.explain || '';
         dom.btnPredictNext.style.display = 'inline-block';
-        animateEl(dom.btnPredictNext, 'motion-reveal');
+        window.VkatApp?.animate?.(dom.btnPredictNext, 'motion-reveal');
         dom.btnPredictNext.focus();
       } else {
         // Ошибка: задание не засчитывается, перейти дальше нельзя
         dom.predictResultMark.className = 'result-mark err';
         dom.predictResultMark.textContent = '×';
-        animateEl(dom.predictResultMark, 'motion-play');
+        window.VkatApp?.animate?.(dom.predictResultMark, 'motion-play');
         dom.predictResultTitle.className = 'result-title err';
         dom.predictResultTitle.textContent = 'Ответ отличается от фактического вывода';
 
@@ -476,10 +470,10 @@
     } catch (err) {
       console.error('Ошибка в predict:', err);
       dom.predictResultBox.classList.add('visible');
-      animateEl(dom.predictResultBox, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.predictResultBox, 'motion-panel-in');
       dom.predictResultMark.className = 'result-mark err';
       dom.predictResultMark.textContent = '×';
-      animateEl(dom.predictResultMark, 'motion-play');
+      window.VkatApp?.animate?.(dom.predictResultMark, 'motion-play');
       dom.predictResultTitle.className = 'result-title err';
       dom.predictResultTitle.textContent = 'Ошибка при проверке';
       dom.predictResultSub.textContent = err.message || String(err);
@@ -522,13 +516,13 @@
     }
 
     dom.quizResultBox.classList.add('visible');
-    animateEl(dom.quizResultBox, 'motion-panel-in');
+    window.VkatApp?.animate?.(dom.quizResultBox, 'motion-panel-in');
     revealResult(dom.quizResultBox);
 
     if (isCorrect) {
       dom.quizResultMark.className = 'result-mark ok';
       dom.quizResultMark.textContent = '✓';
-      animateEl(dom.quizResultMark, 'motion-play');
+      window.VkatApp?.animate?.(dom.quizResultMark, 'motion-play');
       dom.quizResultTitle.className = 'result-title';
       dom.quizResultTitle.textContent = 'Верно!';
       dom.quizResultSub.textContent = 'Правильный вариант выбран.';
@@ -540,12 +534,12 @@
       window.VkatRenderers.renderStepDots(state.topics[state.currentTopicIndex]);
 
       dom.btnQuizNext.style.display = 'inline-block';
-      animateEl(dom.btnQuizNext, 'motion-reveal');
+      window.VkatApp?.animate?.(dom.btnQuizNext, 'motion-reveal');
       dom.btnQuizNext.focus();
     } else {
       dom.quizResultMark.className = 'result-mark err';
       dom.quizResultMark.textContent = '×';
-      animateEl(dom.quizResultMark, 'motion-play');
+      window.VkatApp?.animate?.(dom.quizResultMark, 'motion-play');
       dom.quizResultTitle.className = 'result-title err';
       dom.quizResultTitle.textContent = 'Неверно';
       dom.quizResultSub.textContent = 'Подумай ещё и выбери другой вариант ответа.';

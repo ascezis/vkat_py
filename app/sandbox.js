@@ -400,9 +400,7 @@ for t in tests:
       S.dom.termOutput.style.display = 'block';
       S.dom.termOutput.className = 'terminal-output ' + (type || '');
       S.dom.termOutput.textContent = content;
-      if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
-        window.VkatApp.animate(S.dom.termOutput, 'motion-reveal', ['motion-reveal'], 180);
-      }
+      window.VkatApp?.animate?.(S.dom.termOutput, 'motion-reveal');
       // Подсчёт строк вывода
       const lines = content ? content.replace(/\n$/, '').split('\n').length : 0;
       if (S.dom.termLines) {

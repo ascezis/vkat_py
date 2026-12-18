@@ -337,12 +337,6 @@
     });
   }
 
-  function animateEl(el, cls) {
-    if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
-      window.VkatApp.animate(el, cls, [cls], 240);
-    }
-  }
-
   function setStep(i, force) {
     if (i < 0 || i >= S.module.steps.length) return;
     const n = completedStepsCount();
@@ -350,7 +344,7 @@
     S.currentStepIndex = i;
     renderStepPanel();
     const card = S.dom.editorPanel ? S.dom.editorPanel.querySelector('.life-task-card') : null;
-    animateEl(card, 'motion-panel-in');
+    window.VkatApp?.animate?.(card, 'motion-panel-in');
     if (window.VkatConnect) window.VkatConnect.refreshLocation();
   }
 
@@ -400,14 +394,14 @@
       renderHintsList(hints, S.revealedHints[step.id]);
       S.dom.hintContent.style.display = 'flex';
       if (wasHidden) {
-        animateEl(S.dom.hintContent, 'motion-reveal');
+        window.VkatApp?.animate?.(S.dom.hintContent, 'motion-reveal');
       } else if (S.dom.hintContent.lastElementChild) {
-        animateEl(S.dom.hintContent.lastElementChild, 'is-new');
+        window.VkatApp?.animate?.(S.dom.hintContent.lastElementChild, 'is-new');
       }
     } else {
       const isVis = S.dom.hintContent.style.display !== 'none';
       S.dom.hintContent.style.display = isVis ? 'none' : 'flex';
-      if (isVis === false) animateEl(S.dom.hintContent, 'motion-reveal');
+      if (isVis === false) window.VkatApp?.animate?.(S.dom.hintContent, 'motion-reveal');
     }
     updateHintButton();
     if (S.dom.hintContent.style.display !== 'none') {
@@ -529,8 +523,8 @@
       html += '<pre class="life-fb-console">' + escapeHtml(result.stdout) + '</pre>';
     }
     fb.innerHTML = html;
-    animateEl(fb, 'motion-panel-in');
-    animateEl(fb.querySelector('.life-fb-mark'), 'motion-play');
+    window.VkatApp?.animate?.(fb, 'motion-panel-in');
+    window.VkatApp?.animate?.(fb.querySelector('.life-fb-mark'), 'motion-play');
     showFeedback();
   }
 
@@ -578,8 +572,8 @@
       html += '<div class="life-fb-explain">Пет-проект пройден полностью! Байт живёт по твоим часам — загляни на сцену.</div>';
     }
     fb.innerHTML = html;
-    animateEl(fb, 'motion-panel-in');
-    animateEl(fb.querySelector('.life-fb-mark'), 'motion-play');
+    window.VkatApp?.animate?.(fb, 'motion-panel-in');
+    window.VkatApp?.animate?.(fb.querySelector('.life-fb-mark'), 'motion-play');
     showFeedback();
     const nextBtn = document.getElementById('btn-pet-next-step');
     if (nextBtn) nextBtn.addEventListener('click', () => setStep(S.currentStepIndex + 1));
@@ -806,8 +800,8 @@
           '<div class="life-fb-sub">' + escapeHtml(sandboxHint) + '</div></div></div>' +
           '<pre class="life-fb-console">' + escapeHtml(result.stdout || '(пустой вывод)') + '</pre>';
       }
-      animateEl(fb, 'motion-panel-in');
-      animateEl(fb.querySelector('.life-fb-mark'), 'motion-play');
+      window.VkatApp?.animate?.(fb, 'motion-panel-in');
+      window.VkatApp?.animate?.(fb.querySelector('.life-fb-mark'), 'motion-play');
       showFeedback();
     } finally {
       S.isChecking = false;

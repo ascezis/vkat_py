@@ -21,12 +21,6 @@
 
   // ─── Вспомогательные утилиты ────────────────────────────────────────────────
 
-  function animateEl(el, cls) {
-    if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
-      window.VkatApp.animate(el, cls, [cls], 240);
-    }
-  }
-
   function escapeHtml(str) {
     if (!str) return '';
     return str
@@ -92,7 +86,7 @@
     if (dom.profilesViewList) dom.profilesViewList.style.display = 'flex';
     if (dom.profilesViewCreate) dom.profilesViewCreate.style.display = 'none';
     if (wasHidden && dom.screenProfiles && !dom.screenProfiles.classList.contains('screen-enter')) {
-      animateEl(dom.profilesViewList, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.profilesViewList, 'motion-panel-in');
     }
     if (!dom.profilesGrid) return;
 
@@ -172,7 +166,7 @@
     if (dom.profilesViewList) dom.profilesViewList.style.display = 'none';
     if (dom.profilesViewCreate) dom.profilesViewCreate.style.display = 'flex';
     if (wasHidden && dom.screenProfiles && !dom.screenProfiles.classList.contains('screen-enter')) {
-      animateEl(dom.profilesViewCreate, 'motion-panel-in');
+      window.VkatApp?.animate?.(dom.profilesViewCreate, 'motion-panel-in');
     }
 
     if (dom.createProfileHeading) {
@@ -270,7 +264,7 @@
     } catch (err) {
       if (dom.pinErrorAlert) {
         dom.pinErrorAlert.textContent = 'Неверный PIN-код';
-        animateEl(dom.pinErrorAlert, 'motion-reveal');
+        window.VkatApp?.animate?.(dom.pinErrorAlert, 'motion-reveal');
       }
       if (dom.inputModalPin) dom.inputModalPin.value = '';
       updatePinDots('');

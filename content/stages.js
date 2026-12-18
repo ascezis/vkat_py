@@ -72,7 +72,7 @@ window.COURSE_STAGES = [
     id: 'modules',
     title: 'Модули',
     description: 'Подключай готовый код из стандартной библиотеки Python и узнай, как программы делятся на файлы.',
-    topics: ['modules_import'],
+    topics: ['modules_import', 'stdlib_practice'],
     finish: {
       title: 'Модули пройдены!',
       text: 'Ты умеешь подключать модули стандартной библиотеки. В VS Code можно применить тот же приём, чтобы связать свои файлы.'

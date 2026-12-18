@@ -66,6 +66,7 @@ window.VKAT_MANIFEST = {
     'content/practice/l2-io-input.js',
     // Раздел «Модули» (modules)
     'content/modules/mod-01-modules.js',
+    'content/modules/mod-02-stdlib.js',
     // База конструкций и подсказки по коду в теории
     'content/cheatsheet.js',
     // Витрина пет-проектов (вне COURSE_TOPICS/COURSE_STAGES)

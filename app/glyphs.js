@@ -1178,6 +1178,48 @@
     );
   }
 
+  function stdlibPractice() {
+    n = 0;
+    return svg(
+      rect(20, 20, 150, 44, "gm") +
+      tx(95, 40, "random", "gT", mid) +
+      tx(95, 57, "случай", "gt", mid) +
+      rect(190, 20, 150, 44, "gm") +
+      tx(265, 40, "math", "gT", mid) +
+      tx(265, 57, "вычисления", "gt", mid) +
+      rect(20, 76, 150, 44, "gm") +
+      tx(95, 96, "statistics", "gT", mid) +
+      tx(95, 113, "среднее, медиана", "gt", mid) +
+      rect(190, 76, 150, 44, "gm") +
+      tx(265, 96, "string", "gT", mid) +
+      tx(265, 113, "наборы символов", "gt", mid) +
+      rect(105, 132, 150, 44, "gm") +
+      tx(180, 152, "collections", "gT", mid) +
+      tx(180, 169, "Counter", "gt", mid),
+      190
+    );
+  }
+
+  function stdlibShuffle() {
+    n = 0;
+    return svg(
+      rect(20, 30, 140, 40, "gm") +
+      tx(90, 55, "[1, 2, 3]", "gT", mid) +
+      path("M90 72 V100 M84 92 L90 100 L96 92", "gm") +
+      tx(124, 92, "shuffle", "gt", mid) +
+      rect(20, 102, 140, 40, "gm") +
+      tx(90, 127, "[3, 1, 2]", "gT", mid) +
+      rect(200, 30, 140, 40, "gm") +
+      tx(270, 55, "[1, 2, 3]", "gT", mid) +
+      path("M270 72 V100 M264 92 L270 100 L276 92", "gm") +
+      tx(310, 92, "sample(2)", "gt", mid) +
+      rect(200, 102, 140, 40, "gm") +
+      tx(270, 127, "новый [2, 3]", "gT", mid) +
+      tx(90, 160, "результат: None", "gt", mid),
+      170
+    );
+  }
+
   function moduleNameShadowing() {
     n = 0;
     return svg(
@@ -1195,6 +1237,8 @@
 
   const REGISTRY = {
     modules_import: { draw: importModule, cap: "import подключает готовый файл с кодом, а имена берутся через точку" },
+    stdlib_practice: { draw: stdlibPractice, cap: "Каждый модуль стандартной библиотеки отвечает за свой набор задач" },
+    stdlib_t1: { draw: stdlibShuffle, cap: "shuffle меняет сам список и ничего не возвращает, sample создаёт новый" },
     modules_t3: { draw: moduleNameShadowing, cap: "Файл random.py рядом с программой закрывает стандартный модуль" },
     oop_summary: { draw: libraryClassRelations, cap: "Book хранится в Library, EBook наследует от Book" },
     oop_sum_t1: { draw: classDesignQuestions, cap: "Четыре вопроса перед первой строкой кода" },

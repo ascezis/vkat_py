@@ -75,7 +75,14 @@
       }
     }
 
-    dom.solutionBankTitle.textContent = solution?.title || current?.topic.title || 'Банк решений';
+    const title = solution?.title || current?.topic.title || 'Банк решений';
+    const task = current?.tasks.find(item => item.id === taskId);
+    const context = solution ? task?.title !== title && task?.title
+      : state.stages.find(stage => stage.id === current?.topic.stageId)?.title;
+    const contextLabel = document.getElementById('solution-bank-context');
+    contextLabel.textContent = context || '';
+    contextLabel.hidden = !context;
+    dom.solutionBankTitle.textContent = title;
     dom.solutionBankCount.textContent = solution ? '' : current ? countLabel(current.tasks.length)
       : topics.length + ' ' + pluralize(topics.length, 'тема', 'темы', 'тем') + ' · ' + countLabel(state.solutionsByTask.size);
     dom.solutionBankList.replaceChildren();
@@ -102,23 +109,39 @@
     if (!solution) {
       dom.solutionBankList.classList.add('solution-task-list');
       for (const task of current.tasks) {
-        const button = bankButton(task.title, () => renderSolutionBank(task.id));
+        const button = bankButton('', () => renderSolutionBank(task.id));
+        const lessonStep = current.topic.items.indexOf(task) + 1;
+        const stepLabel = document.createElement('span');
+        stepLabel.className = 'solution-task-step';
+        stepLabel.textContent = 'Шаг ' + lessonStep;
+        const taskTitle = document.createElement('strong');
+        taskTitle.textContent = task.title;
         const arrow = document.createElement('span');
         arrow.setAttribute('aria-hidden', 'true');
+        arrow.className = 'solution-task-arrow';
         arrow.textContent = '→';
-        button.append(arrow);
+        button.append(stepLabel, taskTitle, arrow);
         dom.solutionBankList.append(button);
       }
       return;
     }
 
     dom.solutionBankArticle.innerHTML = `
-      <p class="solution-intro">${escapeHtml(solution.intro)}</p>
-      <ol class="solution-steps">
-        ${solution.steps.map(step => `<li><h2>${escapeHtml(step.title)}</h2><p>${escapeHtml(step.text)}</p></li>`).join('')}
-      </ol>
-      <h2>Решение целиком</h2>
-      <div class="example">${renderCodeExample(solution)}</div>`;
+      <div class="solution-explanation">
+        <p class="solution-intro">${escapeHtml(solution.intro)}</p>
+        <ol class="solution-steps">
+          ${solution.steps.map(step => `<li><h2>${escapeHtml(step.title)}</h2><p>${escapeHtml(step.text)}</p></li>`).join('')}
+        </ol>
+      </div>
+      <section class="solution-code" aria-labelledby="solution-code-title">
+        <h2 id="solution-code-title">Решение целиком</h2>
+        <div class="example">${renderCodeExample(solution)}</div>
+      </section>`;
+    if (current) {
+      const back = bankButton('← К задачам темы', () => renderSolutionBank(null, current.topic.id));
+      back.className = 'btn-ghost-sm solution-topic-back';
+      dom.solutionBankArticle.append(back);
+    }
   }
 
   function pluralize(n, one, two, five) {

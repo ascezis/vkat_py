@@ -58,15 +58,10 @@ window.COURSE_TOPICS.push({
           "returns": 80
         }
       ],
-      "hints": [
-        "Атрибут создаётся присваиванием через точку: объект, точка, имя атрибута, знак равно, значение.",
-        {
-          "code": "class Hero:\n    pass\n\nhero = Hero()\nhero.name = ___\nhero.health = ___"
-        },
-        {
-          "code": "class Hero:\n    pass\n\nhero = Hero()\nhero.name = \"Мира\"\nhero.health = 80"
-        }
-      ]
+      "shortHint": {
+        "text": "Запиши атрибут прямо на объекте <code>hero</code> через точку, а здоровье задай числом.",
+        "code": "hero.name = ___\nhero.health = ___"
+      }
     },
     {
       "id": "oop_obj_p1",
@@ -158,15 +153,10 @@ window.COURSE_TOPICS.push({
           "returns": false
         }
       ],
-      "hints": [
-        "Посмотри на строку, где появляется <code>second</code>. Создаётся ли там новый объект?",
-        {
-          "code": "second = ___"
-        },
-        {
-          "code": "class Hero:\n    pass\n\nfirst = Hero()\nfirst.health = 100\n\nsecond = Hero()\nsecond.health = 50\n\nprint(first.health)\nprint(second.health)"
-        }
-      ],
+      "shortHint": {
+        "text": "Присваивание <code>second = first</code> не создаёт второго персонажа. Чтобы появился новый объект, вызови класс со скобками.",
+        "code": "second = ___()"
+      },
       "kind": "fix",
       "expectedOutput": "100\n50"
     },
@@ -185,15 +175,10 @@ window.COURSE_TOPICS.push({
     hero.health = 50
     take_damage(hero, damage)
     assert hero.health == expected, "Проверь здоровье после получения урона."`,
-      "hints": [
-        "Сначала вычти урон из атрибута, потом проверь, не стало ли значение отрицательным.",
-        {
-          "code": "def take_damage(hero, damage):\n    hero.health -= ___\n    if hero.health < ___:\n        hero.health = ___"
-        },
-        {
-          "code": "class Hero:\n    pass\n\ndef take_damage(hero, damage):\n    hero.health -= damage\n    if hero.health < 0:\n        hero.health = 0"
-        }
-      ]
+      "shortHint": {
+        "text": "Уменьши атрибут <code>hero.health</code> на <code>damage</code> прямо у переданного объекта, а затем не дай здоровью уйти ниже нуля.",
+        "code": "hero.health -= ___"
+      }
     },
     {
       "id": "oop_obj_c3",
@@ -224,15 +209,10 @@ window.COURSE_TOPICS.push({
           "hidden": true
         }
       ],
-      "hints": [
-        "Внутри функции создай объект, заполни два атрибута из параметров и верни его через <code>return</code>.",
-        {
-          "code": "class Monster:\n    ___\n\ndef create_monster(name, health):\n    monster = ___\n    monster.name = ___\n    monster.health = ___\n    return ___"
-        },
-        {
-          "code": "class Monster:\n    pass\n\ndef create_monster(name, health):\n    monster = Monster()\n    monster.name = name\n    monster.health = health\n    return monster"
-        }
-      ]
+      "shortHint": {
+        "text": "Объяви пустой класс <code>Monster</code>, а внутри <code>create_monster</code> создавай новый экземпляр при каждом вызове, задавай атрибуты и возвращай объект.",
+        "code": "monster = Monster()\nmonster.name = ___"
+      }
     },
     {
       "id": "oop_obj_s1",
@@ -251,15 +231,10 @@ first.health = 70
 assert strongest([first, second]) is first, "При равном здоровье верни первого."
 first.health = 0
 assert strongest([first]) is first, "Проверь список из одного персонажа."`,
-      "hints": [
-        "Запомни первый объект как лучший и заменяй его, только если у следующего здоровье строго больше.",
-        {
-          "code": "def strongest(heroes):\n    best = heroes[0]\n    for hero in heroes:\n        if ___:\n            best = ___\n    return best"
-        },
-        {
-          "code": "class Hero:\n    pass\n\ndef strongest(heroes):\n    best = heroes[0]\n    for hero in heroes:\n        if hero.health > best.health:\n            best = hero\n    return best"
-        }
-      ],
+      "shortHint": {
+        "text": "Возьми первого персонажа из <code>heroes</code> за начального лидера, затем в цикле проверяй атрибут <code>health</code>. При равенстве должен остаться первый.",
+        "code": "if hero.health ___ best.health:"
+      },
       "optional": true
     }
   ]

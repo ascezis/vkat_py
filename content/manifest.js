@@ -32,6 +32,7 @@ window.VKAT_MANIFEST = {
     'content/solutions/l1-nested-structures.js',
     'content/solutions/l1-exceptions.js',
     'content/solutions/l1-code-style.js',
+    'content/solutions/oop-class-objects.js',
     // Раздел 1 «Начало» (start)
     'content/start/01-variables.js',
     'content/start/02-conditions.js',

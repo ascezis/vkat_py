@@ -503,21 +503,81 @@
     }
   }
 
-  // ─── Навигация экранов ────────────────────────────────────────────────────────
+  // ─── Навигация экранов и система движения ────────────────────────────────────
+
+  const motionHandles = new WeakMap();
+  const SCREEN_ANIM_CLASSES = ['screen-enter', 'screen-slide-right', 'screen-slide-left'];
+  let currentScreen = null;
+
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /**
+   * Запускает CSS-анимацию по классу и безопасно снимает её после завершения.
+   * Повторный вызов отменяет предыдущую анимацию без конфликта таймеров.
+   *
+   * @param {Element | null | undefined} el
+   * @param {string} cls
+   * @param {string[]} [conflictClasses]
+   * @param {number} [fallbackMs]
+   */
+  function triggerAnimation(el, cls, conflictClasses, fallbackMs = 340) {
+    if (!el || !el.classList) return;
+    const prev = motionHandles.get(el);
+    if (prev) {
+      if (prev.timer) clearTimeout(prev.timer);
+      if (prev.cleanup && typeof el.removeEventListener === 'function') {
+        el.removeEventListener('animationend', prev.cleanup);
+      }
+      motionHandles.delete(el);
+    }
+    const list = Array.isArray(conflictClasses) ? conflictClasses : [cls];
+    for (let i = 0; i < list.length; i++) {
+      el.classList.remove(list[i]);
+    }
+    if (prefersReducedMotion()) return;
+    void /** @type {HTMLElement} */ (el).offsetWidth; // перезапуск при повторном входе
+    el.classList.add(cls);
+    const cleanup = (e) => {
+      if (e && e.target !== el) return;
+      const cur = motionHandles.get(el);
+      if (cur && cur.timer) clearTimeout(cur.timer);
+      if (typeof el.removeEventListener === 'function') {
+        el.removeEventListener('animationend', cleanup);
+      }
+      motionHandles.delete(el);
+      el.classList.remove(cls);
+    };
+    const timer = setTimeout(() => cleanup(null), fallbackMs);
+    motionHandles.set(el, { timer, cleanup });
+    if (typeof el.addEventListener === 'function') {
+      el.addEventListener('animationend', cleanup);
+    }
+  }
+
+  function clearAnimation(el, classes) {
+    if (!el || !el.classList) return;
+    const prev = motionHandles.get(el);
+    if (prev) {
+      if (prev.timer) clearTimeout(prev.timer);
+      if (prev.cleanup && typeof el.removeEventListener === 'function') {
+        el.removeEventListener('animationend', prev.cleanup);
+      }
+      motionHandles.delete(el);
+    }
+    for (let i = 0; i < classes.length; i++) {
+      el.classList.remove(classes[i]);
+    }
+  }
 
   function animateScreenSlide(el, cls) {
-    // Направленный вход соседнего экрана.
-    // Класс снимается по факту анимации; таймер — страховка (reduced-motion гасит анимации).
-    if (!el) return;
-    el.classList.remove(cls);
-    void el.offsetWidth; // перезапуск при повторном входе
-    el.classList.add(cls);
-    const done = () => el.classList.remove(cls);
-    el.addEventListener('animationend', done, { once: true });
-    setTimeout(done, 450);
+    triggerAnimation(el, cls, SCREEN_ANIM_CLASSES, 360);
   }
 
   function showScreen(screen) {
+    const prevScreen = currentScreen;
     const makeups = window.Vkat.get('makeups');
     if (makeups.task && screen !== 'makeup') makeups.leave();
     // Экран пет-проекта: перед уходом остановить live-режим и сбросить ввод
@@ -558,18 +618,28 @@
       to.appendChild(from.querySelector('.bottombar'));
     }
 
-    if (dom.screenProfiles) dom.screenProfiles.classList.remove('active');
-    dom.screenStart.classList.remove('active');
-    dom.screenLesson.classList.remove('active');
-    dom.screenSolutionBank.classList.remove('active');
-    dom.screenFinish.classList.remove('active');
-    if (dom.screenProjects) dom.screenProjects.classList.remove('active');
-    if (dom.screenLife) dom.screenLife.classList.remove('active');
-    if (dom.screenPet) dom.screenPet.classList.remove('active');
-    if (dom.screenSandbox) dom.screenSandbox.classList.remove('active');
-    if (dom.screenTyping) dom.screenTyping.classList.remove('active');
+    const screenEls = [
+      dom.screenProfiles,
+      dom.screenStart,
+      dom.screenLesson,
+      dom.screenSolutionBank,
+      dom.screenFinish,
+      dom.screenProjects,
+      dom.screenLife,
+      dom.screenPet,
+      dom.screenSandbox,
+      dom.screenTyping
+    ];
+    for (let i = 0; i < screenEls.length; i++) {
+      const sEl = screenEls[i];
+      if (!sEl) continue;
+      sEl.classList.remove('active');
+      clearAnimation(sEl, SCREEN_ANIM_CLASSES);
+    }
 
     updateProfileBadges();
+    let enteredScreen = null;
+    let didSlide = false;
 
     if (screen === 'start' || screen === 'advanced') {
       selectCatalogPage(catalogPages[screen]);
@@ -578,8 +648,14 @@
       window.VkatRenderers.renderStageCards(dom.stageCards, screen === 'advanced');
       startTypewriter();
       if (state.gridWarp) state.gridWarp.resume();
-      if (wasStart && screen === 'advanced') animateScreenSlide(dom.screenStart, 'screen-slide-right');
-      if ((wasAdvanced && screen === 'start') || wasProjects) animateScreenSlide(dom.screenStart, 'screen-slide-left');
+      if (wasStart && screen === 'advanced') {
+        animateScreenSlide(dom.screenStart, 'screen-slide-right');
+        didSlide = true;
+      } else if ((wasAdvanced && screen === 'start') || wasProjects) {
+        animateScreenSlide(dom.screenStart, 'screen-slide-left');
+        didSlide = true;
+      }
+      enteredScreen = dom.screenStart;
       makeups.openLink();
     } else {
       stopTypewriter();
@@ -589,15 +665,20 @@
         if (dom.screenProfiles) dom.screenProfiles.classList.add('active');
         dom.topbar.style.display = 'none';
         window.VkatProfiles.renderProfilesScreen();
+        enteredScreen = dom.screenProfiles;
       } else if (screen === 'makeup') {
-        dom.screenLesson.classList.add('active', 'makeup-mode');
+        dom.screenLesson.classList.add('active');
+        dom.screenLesson.classList.add('makeup-mode');
         dom.topbar.style.display = 'none';
+        enteredScreen = dom.screenLesson;
       } else if (screen === 'lesson') {
         dom.screenLesson.classList.add('active');
         dom.topbar.style.display = 'flex';
+        enteredScreen = dom.screenLesson;
       } else if (screen === 'solution-bank') {
         dom.screenSolutionBank.classList.add('active');
         dom.topbar.style.display = 'none';
+        enteredScreen = dom.screenSolutionBank;
       } else if (screen === 'projects') {
         // Витрина пет-проектов: карточки рендерятся заново ради свежего прогресса
         if (dom.screenProjects) dom.screenProjects.classList.add('active');
@@ -606,31 +687,44 @@
         if (window.VkatLife) window.VkatLife.renderStartCard();
         if (wasAdvanced) {
           animateScreenSlide(dom.screenProjects, 'screen-slide-right');
+          didSlide = true;
           dom.btnProjectsBack.focus({ preventScroll: true });
         }
+        enteredScreen = dom.screenProjects;
       } else if (screen === 'life') {
         dom.screenLife.classList.add('active');
         dom.topbar.style.display = 'none';
         if (window.VkatLife) window.VkatLife.enter();
+        enteredScreen = dom.screenLife;
       } else if (screen === 'pet') {
         // Терариум: сцена питомца + редактор решения
         if (dom.screenPet) dom.screenPet.classList.add('active');
         dom.topbar.style.display = 'none';
         if (window.VkatPet) window.VkatPet.enter();
+        enteredScreen = dom.screenPet;
       } else if (screen === 'sandbox') {
         if (dom.screenSandbox) dom.screenSandbox.classList.add('active');
         dom.topbar.style.display = 'none';
         if (window.VkatSandbox) window.VkatSandbox.enter(wasLesson ? 'lesson' : catalogOrigin);
+        enteredScreen = dom.screenSandbox;
       } else if (screen === 'typing') {
         if (dom.screenTyping) dom.screenTyping.classList.add('active');
         dom.topbar.style.display = 'none';
         if (window.VkatTyping) window.VkatTyping.enter(wasLesson ? 'lesson' : wasSandbox ? 'sandbox' : catalogOrigin);
+        enteredScreen = dom.screenTyping;
       } else if (screen === 'finish') {
         dom.screenFinish.classList.add('active');
         dom.topbar.style.display = 'flex';
         updateCourseProgress();
+        enteredScreen = dom.screenFinish;
       }
     }
+
+    if (!didSlide && enteredScreen && prevScreen !== screen) {
+      triggerAnimation(enteredScreen, 'screen-enter', SCREEN_ANIM_CLASSES, 360);
+    }
+    currentScreen = screen;
+
     const skipLink = document.getElementById('skip-link');
     const activeEl = document.querySelector('.screen.active');
     if (skipLink && activeEl && activeEl.id) {
@@ -1354,7 +1448,11 @@
     updateCourseProgress,
     isRequired,
     isOptional,
-    isGradable
+    isGradable,
+
+    // Система движения
+    animate: triggerAnimation,
+    prefersReducedMotion
   };
 
   window.addEventListener('DOMContentLoaded', startApp);

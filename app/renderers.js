@@ -27,6 +27,38 @@
 
   // ─── Утилиты ──────────────────────────────────────────────────────────────────
 
+  let hintCloseTimer = null;
+  let hintCloseCleanup = null;
+  let lastBankViewKey = null;
+
+  function cancelHintClose(hintContent) {
+    if (hintCloseTimer) {
+      clearTimeout(hintCloseTimer);
+      hintCloseTimer = null;
+    }
+    if (hintCloseCleanup && hintContent && typeof hintContent.removeEventListener === 'function') {
+      hintContent.removeEventListener('animationend', hintCloseCleanup);
+    }
+    hintCloseCleanup = null;
+    if (hintContent && hintContent.classList) {
+      hintContent.classList.remove('is-closing');
+    }
+  }
+
+  function animateEl(el, cls, fallbackMs = 240) {
+    if (window.VkatApp && typeof window.VkatApp.animate === 'function') {
+      window.VkatApp.animate(el, cls, [cls], fallbackMs);
+    }
+  }
+
+  function animateTaskTransition(rightPane) {
+    const dom = window.VkatApp.dom;
+    if (!dom.screenLesson || dom.screenLesson.classList.contains('screen-enter')) return;
+    const explainPane = dom.mainPanes ? dom.mainPanes.querySelector('.pane-explain') : null;
+    animateEl(explainPane, 'motion-panel-in', 240);
+    animateEl(rightPane, 'motion-panel-in', 240);
+  }
+
   function escapeHtml(str) {
     if (!str) return '';
     return str
@@ -93,6 +125,12 @@
     window.scrollTo(0, 0);
     dom.solutionBankTitle.focus({ preventScroll: true });
 
+    const nextBankKey = solution ? ('sol:' + taskId) : current ? ('topic:' + current.topic.id) : 'root';
+    const shouldAnimateBank = dom.screenSolutionBank &&
+      !dom.screenSolutionBank.classList.contains('screen-enter') &&
+      lastBankViewKey !== nextBankKey;
+    lastBankViewKey = nextBankKey;
+
     if (!current) {
       dom.solutionBankList.classList.remove('solution-task-list');
       for (const { topic, tasks } of topics) {
@@ -102,6 +140,10 @@
           <span class="solution-topic-body"><strong>${escapeHtml(topic.title)}</strong>
           <span class="solution-topic-meta">${countLabel(tasks.length)}<span aria-hidden="true">→</span></span></span>`;
         dom.solutionBankList.append(card);
+      }
+      if (shouldAnimateBank) {
+        animateEl(dom.solutionBankTitle?.parentElement, 'motion-panel-in', 240);
+        animateEl(dom.solutionBankList, 'motion-panel-in', 240);
       }
       return;
     }
@@ -123,6 +165,10 @@
         button.append(stepLabel, taskTitle, arrow);
         dom.solutionBankList.append(button);
       }
+      if (shouldAnimateBank) {
+        animateEl(dom.solutionBankTitle?.parentElement, 'motion-panel-in', 240);
+        animateEl(dom.solutionBankList, 'motion-panel-in', 240);
+      }
       return;
     }
 
@@ -141,6 +187,10 @@
       const back = bankButton('← К задачам темы', () => renderSolutionBank(null, current.topic.id));
       back.className = 'btn-ghost-sm solution-topic-back';
       dom.solutionBankArticle.append(back);
+    }
+    if (shouldAnimateBank) {
+      animateEl(dom.solutionBankTitle?.parentElement, 'motion-panel-in', 240);
+      animateEl(dom.solutionBankArticle, 'motion-panel-in', 240);
     }
   }
 
@@ -198,6 +248,9 @@
 
     if (window.CodeHints && typeof window.CodeHints.attach === 'function') {
       window.CodeHints.attach(dom.theoryContent);
+    }
+    if (dom.screenLesson && !dom.screenLesson.classList.contains('screen-enter')) {
+      animateEl(dom.paneTheory.querySelector('.theory-layout'), 'motion-panel-in', 240);
     }
   }
 
@@ -259,6 +312,7 @@
     dom.btnPredictCheck.textContent = 'Проверить';
 
     requestAnimationFrame(() => dom.predictInput.focus());
+    animateTaskTransition(dom.panePredict);
   }
 
   // ─── Рендер: Quiz (проверочный вопрос) ───────────────────────────────────────
@@ -323,6 +377,7 @@
     dom.btnQuizNext.style.display = 'none';
     dom.btnQuizCheck.disabled = false;
     dom.btnQuizCheck.textContent = 'Проверить';
+    animateTaskTransition(dom.paneQuiz);
   }
 
   // ─── Рендер: Code (редактор кода) ────────────────────────────────────────────
@@ -429,6 +484,7 @@
     dom.btnNext.style.display = 'none';
 
     requestAnimationFrame(() => dom.editor.focus());
+    animateTaskTransition(dom.paneCode);
   }
 
   // ─── Подсказки ────────────────────────────────────────────────────────────────
@@ -447,6 +503,7 @@
     dom.hintContent.parentElement.hidden = !hasSolution && !hints.length;
 
     state.revealedHintsCount = 0;
+    cancelHintClose(dom.hintContent);
     dom.hintContent.innerHTML = '';
     dom.hintContent.classList.remove('visible');
     dom.hintToggle.setAttribute('aria-expanded', 'false');
@@ -462,13 +519,18 @@
     dom.hintToggle.textContent = showLabel;
 
     dom.hintToggle.onclick = () => {
+      cancelHintClose(dom.hintContent);
       if (isMakeup && !dom.hintContent.classList.contains('visible')) {
         window.Vkat.get('makeups').openedHint();
       }
       if (state.revealedHintsCount < hints.length) {
+        const wasVisible = dom.hintContent.classList.contains('visible');
         state.revealedHintsCount++;
         renderHintsList(hints, state.revealedHintsCount, !hasSolution, isMakeup);
         dom.hintContent.classList.add('visible');
+        if (wasVisible && dom.hintContent.lastElementChild) {
+          animateEl(dom.hintContent.lastElementChild, 'is-new', 240);
+        }
 
         if (state.revealedHintsCount < hints.length) {
           dom.hintToggle.textContent = `Следующая подсказка (${state.revealedHintsCount + 1} из ${hints.length})`;
@@ -476,8 +538,26 @@
           dom.hintToggle.textContent = hideLabel;
         }
       } else {
-        const isVis = dom.hintContent.classList.toggle('visible');
-        dom.hintToggle.textContent = isVis ? hideLabel : hasSolution ? showLabel : 'Показать подсказки';
+        const willShow = !dom.hintContent.classList.contains('visible');
+        if (willShow) {
+          dom.hintContent.classList.add('visible');
+          dom.hintToggle.textContent = hideLabel;
+        } else {
+          dom.hintContent.classList.remove('visible');
+          dom.hintToggle.textContent = hasSolution ? showLabel : 'Показать подсказки';
+          const reduce = window.VkatApp && typeof window.VkatApp.prefersReducedMotion === 'function' && window.VkatApp.prefersReducedMotion();
+          if (!reduce) {
+            dom.hintContent.classList.add('is-closing');
+            const finishClose = (e) => {
+              if (e && e.target !== dom.hintContent) return;
+              cancelHintClose(dom.hintContent);
+              fitVisual();
+            };
+            hintCloseCleanup = finishClose;
+            dom.hintContent.addEventListener('animationend', finishClose);
+            hintCloseTimer = setTimeout(() => finishClose(null), 150);
+          }
+        }
       }
       const expanded = dom.hintContent.classList.contains('visible');
       dom.hintToggle.setAttribute('aria-expanded', String(expanded));
@@ -578,31 +658,40 @@
   function renderStepDots(topic) {
     const dom = window.VkatApp.dom;
     const state = window.VkatApp.state;
-    dom.stepDots.innerHTML = '';
-    (topic.items || []).forEach((item, idx) => {
-      const dot = document.createElement('span');
+    const items = topic.items || [];
+    const canReuse = dom.stepDots.dataset &&
+      dom.stepDots.dataset.topicId === topic.id &&
+      dom.stepDots.children.length === items.length;
+    if (!canReuse) {
+      dom.stepDots.innerHTML = '';
+      if (dom.stepDots.dataset) dom.stepDots.dataset.topicId = topic.id;
+    }
+    items.forEach((item, idx) => {
+      const dot = canReuse ? /** @type {HTMLElement} */ (dom.stepDots.children[idx]) : document.createElement('span');
       const isDone = state.completedTasks.has(item.id);
       const isCurrent = idx === state.currentTaskIndex;
       const type = item.type || 'code';
 
-      if (isDone) dot.classList.add('done');
-      if (isCurrent) dot.classList.add('current');
+      dot.classList.toggle('done', isDone);
+      dot.classList.toggle('current', isCurrent);
 
-      if (type === 'theory') {
-        dot.classList.add('theory-dot');
-        dot.title = `Теория: ${item.title}`;
-      } else if (item.tier === 'star') {
-        dot.classList.add('star-dot');
-        dot.title = `★ ${item.title}`;
-      } else {
-        dot.title = item.title;
+      if (!canReuse) {
+        if (type === 'theory') {
+          dot.classList.add('theory-dot');
+          dot.title = `Теория: ${item.title}`;
+        } else if (item.tier === 'star') {
+          dot.classList.add('star-dot');
+          dot.title = `★ ${item.title}`;
+        } else {
+          dot.title = item.title;
+        }
+
+        dot.addEventListener('click', () => {
+          window.VkatApp.selectTask(state.currentTopicIndex, idx);
+        });
+
+        dom.stepDots.appendChild(dot);
       }
-
-      dot.addEventListener('click', () => {
-        window.VkatApp.selectTask(state.currentTopicIndex, idx);
-      });
-
-      dom.stepDots.appendChild(dot);
     });
   }
 
@@ -861,6 +950,7 @@
           if (chevron) chevron.textContent = nowExpanded ? '▾' : '▸';
           topicEl.classList.toggle('expanded', nowExpanded);
           tasksContainer.hidden = !nowExpanded;
+          if (nowExpanded) animateEl(tasksContainer, 'is-expanding', 180);
           syncTreeToolbarState(state.topics);
         });
 

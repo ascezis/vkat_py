@@ -538,6 +538,7 @@ for t in tests:
     }
     if (S.dom.stdinEditor && p.stdin !== undefined) {
       S.dom.stdinEditor.value = p.stdin;
+      if (S.dom.stdinPanel) S.dom.stdinPanel.toggleAttribute('open', Boolean(p.stdin));
       if (window.VkatStorage) {
         window.VkatStorage.saveDraftDebounced(SANDBOX_STDIN_DRAFT_KEY, p.stdin);
       }
@@ -728,6 +729,9 @@ for t in tests:
         } else if (!saved || !saved.trim()) {
           S.dom.stdinEditor.value = PRESETS.empty.stdin || '';
         }
+      }
+      if (S.dom.stdinPanel && S.dom.stdinEditor) {
+        S.dom.stdinPanel.toggleAttribute('open', Boolean(S.dom.stdinEditor.value));
       }
       updateLineNumbers();
       if (S.highlighter) S.highlighter.update();

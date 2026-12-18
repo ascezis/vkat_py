@@ -551,14 +551,8 @@
     <header class="sandbox-header">
       <div class="sandbox-header-left">
         <button type="button" id="btn-sandbox-back" class="btn-ghost-sm" title="Вернуться назад">← Назад</button>
-        <h1 class="sandbox-header-title">ПЕСОЧНИЦА PYTHON</h1>
-        <span class="sandbox-env-badge">PYTHON 3.12 • PYODIDE WORKER</span>
-      </div>
-      <div class="sandbox-header-right">
-        <button type="button" id="btn-sandbox-run" class="sandbox-btn sandbox-btn-primary" title="Выполнить код (Ctrl+Enter)">▶ Запустить</button>
-        <button type="button" id="btn-sandbox-stop" class="sandbox-btn sandbox-btn-danger" style="display: none;" title="Прервать выполнение">⏹ Стоп</button>
-        <button type="button" id="btn-sandbox-clear-out" class="sandbox-btn sandbox-btn-ghost" title="Очистить терминал">Очистить вывод</button>
-        <button type="button" id="btn-sandbox-reset" class="sandbox-btn sandbox-btn-ghost" title="Сбросить код к шаблону">Сбросить код</button>
+        <h1 class="sandbox-header-title"><span class="heading-prompt" aria-hidden="true">&gt;</span> Песочница Python</h1>
+        <span class="sandbox-env-badge">Python 3.12</span>
       </div>
     </header>
 
@@ -567,7 +561,7 @@
       <section class="sandbox-editor-panel">
         <div class="sandbox-editor-toolbar">
           <div class="sandbox-preset-group">
-            <span class="sandbox-toolbar-label">// ШАБЛОН:</span>
+            <span class="sandbox-toolbar-label">Шаблон</span>
             <div class="sandbox-menu" id="sandbox-preset-menu">
               <button type="button" id="sandbox-preset-btn" class="sandbox-menu-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="sandbox-preset-list">
                 <span id="sandbox-preset-current" class="sandbox-menu-current">Чистый скрипт</span>
@@ -586,6 +580,7 @@
             </div>
           </div>
           <div class="sandbox-editor-actions">
+            <button type="button" id="btn-sandbox-reset" class="sandbox-tool-btn" title="Сбросить код к шаблону">Сбросить код</button>
             <button type="button" id="btn-sandbox-copy" class="sandbox-tool-btn" title="Скопировать код в буфер">Скопировать</button>
             <button type="button" id="btn-sandbox-download" class="sandbox-tool-btn" title="Сохранить файл .py">Скачать .py</button>
           </div>
@@ -600,16 +595,19 @@
           </div>
         </div>
 
-        <!-- Панель ввода stdin в песочнице -->
-        <div id="sandbox-stdin-panel" class="sandbox-stdin-panel">
-          <div class="sandbox-stdin-header">
-            <span class="sandbox-stdin-title">// ВВОД ПРОГРАММЫ (STDIN ДЛЯ INPUT):</span>
-          </div>
-          <textarea id="sandbox-stdin-editor" class="sandbox-stdin-editor" spellcheck="false" aria-label="Ввод программы в песочнице (stdin)" placeholder="Введи строки для input()..."></textarea>
-        </div>
+        <details id="sandbox-stdin-panel" class="sandbox-stdin-panel">
+          <summary>Ввод для input()</summary>
+          <label for="sandbox-stdin-editor">Одна строка на каждый вызов input()</label>
+          <textarea id="sandbox-stdin-editor" class="sandbox-stdin-editor" spellcheck="false" placeholder="Например, имя или число"></textarea>
+        </details>
 
         <div class="sandbox-editor-footer">
-          <span class="sandbox-editor-hint">Ctrl + Enter — быстрый запуск • Tab — 4 пробела</span>
+          <div class="sandbox-run-actions">
+            <button type="button" id="btn-sandbox-run" class="sandbox-btn sandbox-btn-primary" title="Выполнить код (Ctrl+Enter)">Запустить</button>
+            <button type="button" id="btn-sandbox-stop" class="sandbox-btn sandbox-btn-danger" style="display: none;" title="Прервать выполнение">Остановить</button>
+            <a class="sandbox-jump" href="#sandbox-console-heading">К выводу ↓</a>
+            <kbd>Ctrl + Enter</kbd>
+          </div>
           <span class="sandbox-editor-status">
             <button type="button" id="btn-sandbox-undo" class="sandbox-tool-btn" hidden>Вернуть прежний код</button>
             <span class="sandbox-save-status" id="sandbox-save-status">сохранено локально</span>
@@ -618,10 +616,14 @@
       </section>
 
       <!-- Правая колонка: терминал вывода -->
-      <section class="sandbox-terminal-panel">
+      <section class="sandbox-terminal-panel" aria-labelledby="sandbox-console-heading">
+        <div class="sandbox-console-title">
+          <h2 id="sandbox-console-heading" tabindex="-1">Вывод</h2>
+          <button type="button" id="btn-sandbox-clear-out" class="sandbox-tool-btn" title="Очистить терминал">Очистить</button>
+        </div>
         <div class="sandbox-terminal-header">
-          <div class="sandbox-term-left">
-            <span id="sandbox-term-dot" class="terminal-dot ready"></span>
+          <div class="sandbox-term-left" role="status">
+            <span id="sandbox-term-dot" class="terminal-dot ready" aria-hidden="true"></span>
             <span id="sandbox-term-status" class="term-status-text">Готов к запуску</span>
           </div>
           <div class="sandbox-term-right">
@@ -632,8 +634,7 @@
 
         <div class="sandbox-terminal-body" id="sandbox-terminal-body">
           <div id="sandbox-terminal-welcome" class="terminal-welcome-msg">
-            <div class="welcome-line">// Терминал Python 3.12 (Pyodide Worker)</div>
-            <div class="welcome-line">// Нажми «Запустить» или нажми Ctrl+Enter, чтобы увидеть вывод.</div>
+            <p class="welcome-line"><span aria-hidden="true">&gt;</span> Здесь появится вывод программы.</p>
           </div>
           <pre id="sandbox-terminal-output" class="sandbox-terminal-output" style="display: none;"></pre>
         </div>

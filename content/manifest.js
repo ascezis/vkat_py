@@ -67,6 +67,7 @@ window.VKAT_MANIFEST = {
     // Раздел «Модули» (modules)
     'content/modules/mod-01-modules.js',
     'content/modules/mod-02-stdlib.js',
+    'content/modules/mod-03-choose.js',
     // База конструкций и подсказки по коду в теории
     'content/cheatsheet.js',
     // Витрина пет-проектов (вне COURSE_TOPICS/COURSE_STAGES)

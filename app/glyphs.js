@@ -1178,6 +1178,39 @@
     );
   }
 
+  function stdlibChoose() {
+    n = 0;
+    return svg(
+      rect(95, 10, 170, 34, "gm") +
+      tx(180, 32, "задача", "gT", mid) +
+      path("M180 44 V60 M174 52 L180 60 L186 52", "gm") +
+      rect(95, 62, 170, 34, "gm") +
+      tx(180, 84, "модуль", "gT", mid) +
+      path("M180 96 V112 M174 104 L180 112 L186 104", "gm") +
+      rect(95, 114, 170, 34, "gm") +
+      tx(180, 136, "функция", "gT", mid) +
+      path("M180 148 V160 M174 152 L180 160 L186 152", "gm") +
+      rect(95, 160, 170, 26, "gm") +
+      tx(180, 178, "проверка", "gt", mid),
+      190
+    );
+  }
+
+  function moduleImportErrors() {
+    n = 0;
+    return svg(
+      rect(20, 16, 320, 36, "gm") +
+      tx(180, 39, "import mathh: нет модуля", "gt", mid) +
+      rect(20, 60, 320, 36, "gm") +
+      tx(180, 83, "from math import sqroot: нет имени", "gt", mid) +
+      rect(20, 104, 320, 36, "gm") +
+      tx(180, 127, "math.sqroot(4): нет атрибута", "gt", mid) +
+      rect(20, 148, 320, 36, "gm") +
+      tx(180, 171, "sqrt(4): не подключено", "gt", mid),
+      190
+    );
+  }
+
   function stdlibPractice() {
     n = 0;
     return svg(
@@ -1237,6 +1270,8 @@
 
   const REGISTRY = {
     modules_import: { draw: importModule, cap: "import подключает готовый файл с кодом, а имена берутся через точку" },
+    stdlib_choose: { draw: stdlibChoose, cap: "От задачи к модулю и функции, затем проверка на маленьком примере" },
+    choose_t2: { draw: moduleImportErrors, cap: "Где именно не нашлось имя: модуль, имя в модуле или подключение" },
     stdlib_practice: { draw: stdlibPractice, cap: "Каждый модуль стандартной библиотеки отвечает за свой набор задач" },
     stdlib_t1: { draw: stdlibShuffle, cap: "shuffle меняет сам список и ничего не возвращает, sample создаёт новый" },
     modules_t3: { draw: moduleNameShadowing, cap: "Файл random.py рядом с программой закрывает стандартный модуль" },

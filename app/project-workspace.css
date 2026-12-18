@@ -40,6 +40,7 @@
   padding: 12px 16px;
   color: var(--text-muted);
   font-size: 13px;
+  transition: color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
 }
 .life-intro-tabs .intro-tab-btn:hover { color: var(--text); }
 .life-intro-tabs .intro-tab-btn.active { color: var(--text); border-color: var(--brand-orange); }
@@ -123,6 +124,7 @@
   border: 0;
   background: transparent;
   color: var(--text);
+  transition: color var(--motion-fast) var(--ease-out);
 }
 .project-explanation summary::marker, .pet-stdin-row summary::marker { color: var(--brand-orange); }
 .life-hint-box .life-btn::before { content: "+ "; color: var(--brand-orange); margin-right: 8px; }

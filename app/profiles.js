@@ -276,15 +276,16 @@
 
   // ─── Быстрый гостевой вход ────────────────────────────────────────────────────
 
+  async function selectGuestProfile() {
+    const profiles = await window.VkatStorage.listProfiles();
+    const guest = profiles.find(p => p.name.toLowerCase() === 'гость' && !p.pinHash)
+      || await window.VkatStorage.createProfile('Гость');
+    await window.VkatStorage.selectProfile(guest.id);
+  }
+
   async function startAsGuest() {
     try {
-      const profiles = await window.VkatStorage.listProfiles();
-      // Ищем гостевой профиль строго без PIN-кода (чтобы быстрый вход никогда не блокировался)
-      let guest = profiles.find(p => p.name.toLowerCase() === 'гость' && !p.pinHash);
-      if (!guest) {
-        guest = await window.VkatStorage.createProfile('Гость');
-      }
-      await window.VkatStorage.selectProfile(guest.id);
+      await selectGuestProfile();
       await window.VkatApp.loadStorage();
       notifyConnectSession();
       window.VkatApp.showScreen('start');
@@ -425,7 +426,8 @@
     openPinModal,
     closePinModal,
     closeProfileHelp,
-    setupProfileEvents
+    setupProfileEvents,
+    selectGuestProfile
   };
 
   window.Vkat.define('profiles', window.VkatProfiles);

@@ -11,6 +11,7 @@
     LAST_PROFILE: 'vkat_last_profile',
     PROFILE_PREFIX: 'vkat_p:',
     ACTIVE_TAB_PROFILE: 'vkat_active_profile',
+    PERSONAL_MAKEUP_LINK: 'vkat_makeup_personal_link',
     LEGACY_BACKUP: 'vkat_legacy_backup',
     // Настройки приложения (единый JSON-ключ, доступ через getSetting/setSetting)
     SETTINGS: 'vkat_settings',
@@ -938,6 +939,8 @@
 
   // Экспорт публичного API
   window.VkatStorage = {
+    readPersonalMakeupLink: () => sessionGet(KEYS.PERSONAL_MAKEUP_LINK),
+    writePersonalMakeupLink: key => sessionSet(KEYS.PERSONAL_MAKEUP_LINK, key),
     listMakeups,
     saveMakeup,
     getMakeupCredentials,

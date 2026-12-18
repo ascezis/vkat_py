@@ -549,6 +549,7 @@
   function showScreen(screen) {
     const prevScreen = currentScreen;
     const makeups = window.Vkat.get('makeups');
+    if (makeups.isPersonalLink && screen !== 'makeup' && screen !== 'makeup-entry') return;
     if (makeups.task && screen !== 'makeup') makeups.leave();
     // Экран пет-проекта: перед уходом остановить live-режим и сбросить ввод
     const wasLife = dom.screenLife && dom.screenLife.classList.contains('active');
@@ -590,6 +591,7 @@
 
     const screenEls = [
       dom.screenProfiles,
+      document.getElementById('screen-makeup-entry'),
       dom.screenStart,
       dom.screenLesson,
       dom.screenSolutionBank,
@@ -626,7 +628,7 @@
         didSlide = true;
       }
       enteredScreen = dom.screenStart;
-      makeups.openLink();
+      makeups.resumeProfileSync();
     } else {
       stopTypewriter();
       if (state.gridWarp) state.gridWarp.pause();
@@ -636,6 +638,10 @@
         dom.topbar.style.display = 'none';
         window.VkatProfiles.renderProfilesScreen();
         enteredScreen = dom.screenProfiles;
+      } else if (screen === 'makeup-entry') {
+        enteredScreen = document.getElementById('screen-makeup-entry');
+        enteredScreen.classList.add('active');
+        dom.topbar.style.display = 'none';
       } else if (screen === 'makeup') {
         dom.screenLesson.classList.add('active');
         dom.screenLesson.classList.add('makeup-mode');
@@ -700,7 +706,7 @@
     if (skipLink && activeEl && activeEl.id) {
       skipLink.setAttribute('href', '#' + activeEl.id);
     }
-    if (window.VkatConnect && screen !== 'makeup') window.VkatConnect.trackScreen(screen);
+    if (window.VkatConnect && screen !== 'makeup' && screen !== 'makeup-entry') window.VkatConnect.trackScreen(screen);
   }
 
   // ─── Навигация по заданиям ────────────────────────────────────────────────────
@@ -1350,7 +1356,8 @@
     buildCourseStructure();
     setupEditor();
     setupEvents();
-    window.Vkat.get('makeups').init();
+    const makeups = window.Vkat.get('makeups');
+    makeups.init();
     if (window.VkatLife) window.VkatLife.init();
     if (window.VkatPet) window.VkatPet.init();
     if (window.VkatSandbox) window.VkatSandbox.init();
@@ -1362,7 +1369,9 @@
 
     const activeProfile = window.VkatStorage ? window.VkatStorage.getActiveProfileSync() : null;
 
-    if (activeProfile) {
+    if (makeups.isPersonalLink) {
+      makeups.openPersonalAssignment();
+    } else if (activeProfile) {
       await loadStorage();
       const urlScreen = new URLSearchParams(window.location.search).get('screen') || (window.location.hash ? window.location.hash.slice(1) : null);
       if (urlScreen && ['start', 'lesson', 'advanced', 'projects', 'pet', 'life', 'sandbox', 'typing', 'profiles', 'finish'].includes(urlScreen)) {

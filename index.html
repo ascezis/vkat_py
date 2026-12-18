@@ -304,7 +304,6 @@
         <button type="button" id="btn-start-sandbox" class="btn-primary" style="white-space: nowrap;">Открыть песочницу →</button>
       </div>
 
-      <p id="makeup-link-status" class="start-note" role="status" hidden></p>
     </div>
     <div class="bottombar">
       <span class="start-note">Прогресс сохраняется на этом устройстве</span>
@@ -327,6 +326,14 @@
       <button type="button" id="makeup-import" class="btn-start" autofocus>Открыть файл .vkat</button>
     </div>
   </dialog>
+
+  <main id="screen-makeup-entry" class="screen" aria-labelledby="makeup-entry-title">
+    <div class="profiles-center">
+      <h1 id="makeup-entry-title">Отработка</h1>
+      <p id="makeup-link-status" class="start-sub" role="status"></p>
+      <button type="button" class="btn-start" id="makeup-retry" hidden>Попробовать снова</button>
+    </div>
+  </main>
 
   <!-- ЭКРАН 2: УРОК -->
   <div id="screen-lesson" class="screen">

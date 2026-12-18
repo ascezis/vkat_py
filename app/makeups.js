@@ -18,7 +18,7 @@
   const byId = id => document.getElementById(id);
   const recordKey = assignment => assignment.assignmentId + ':' + assignment.revision;
 
-  async function openLink() {
+  function resumeProfileSync() {
     const profile = window.VkatStorage.getActiveProfileSync();
     if (!profile) return;
     const savedKeys = window.VkatStorage.getMakeupCredentials(profile.id);
@@ -32,24 +32,26 @@
         // Ошибка чтения профиля отображается при открытии списка отработок.
       }
     }
+  }
+
+  async function openPersonalAssignment() {
     if (!linkKey) return;
     const key = linkKey;
-    linkKey = null;
     const request = ++linkRequest;
     const status = byId('makeup-link-status');
-    status.hidden = false;
+    const retry = byId('makeup-retry');
+    retry.hidden = true;
     status.textContent = 'Загружаем выданную отработку…';
+    window.VkatApp.showScreen('makeup-entry');
     try {
-      const response = await fetch('/api/v1/assignment', {
-        headers: { Authorization: 'Bearer ' + key },
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!response.ok) throw new Error('Ссылка недоступна. Запроси новую ссылку или файл .vkat.');
-      const body = await response.text();
-      if (new Blob([body]).size > contract.maxBytes) throw new Error('Комплект превышает 2 МиБ.');
-      const assignment = contract.parse(body);
+      if (!window.VkatStorage.getActiveProfileSync()) await window.VkatProfiles.selectGuestProfile();
+      const profile = window.VkatStorage.getActiveProfileSync();
+      const savedKeys = window.VkatStorage.getMakeupCredentials(profile.id);
+      const records = window.VkatStorage.listMakeups();
+      const saved = records.find(record => savedKeys[recordKey(record.assignment)] === key);
+      const assignment = await fetchAssignment(key, saved);
       if (request !== linkRequest || window.VkatStorage.getActiveProfileSync()?.id !== profile.id) return;
-      const previous = window.VkatStorage.listMakeups().find(record =>
+      const previous = records.find(record =>
         recordKey(record.assignment) === recordKey(assignment));
       if (previous && !contract.samePacket(previous.assignment, assignment)) {
         throw new Error('У этой выдачи уже есть другой комплект. Уточни ссылку у преподавателя.');
@@ -59,14 +61,33 @@
       credentials.set(profile.id + ':' + recordKey(assignment), key);
       window.VkatStorage.saveMakeupCredential(profile.id, recordKey(assignment), key);
       queue(profile.id, record, true);
-      status.hidden = true;
       openRecord(record);
     } catch (error) {
       if (request !== linkRequest) return;
       status.textContent = error instanceof TypeError || error.name === 'TimeoutError'
         ? 'Сервер отработок недоступен. Попроси файл .vkat или открой ссылку ещё раз позже.'
         : error.message;
+      retry.hidden = false;
     }
+  }
+
+  async function fetchAssignment(key, saved) {
+    let response;
+    try {
+      response = await fetch('/api/v1/assignment', {
+        headers: { Authorization: 'Bearer ' + key },
+        signal: AbortSignal.timeout(10000)
+      });
+    } catch (error) {
+      if (saved && (error instanceof TypeError || error.name === 'TimeoutError')) return saved.assignment;
+      throw error;
+    }
+    if (response.status === 503 && saved) return saved.assignment;
+    if (response.status === 401 && saved?.report) return saved.assignment;
+    if (!response.ok) throw new Error('Ссылка недоступна. Запроси новую ссылку или файл .vkat.');
+    const body = await response.text();
+    if (new Blob([body]).size > contract.maxBytes) throw new Error('Комплект превышает 2 МиБ.');
+    return contract.parse(body);
   }
 
   function credentialFor(profileId, assignment) {
@@ -184,6 +205,7 @@
     dialog.close();
     session = { record, profileId: window.VkatStorage.getActiveProfileSync().id };
     const { assignment } = record;
+    byId('makeup-home').hidden = Boolean(linkKey);
     byId('makeup-title').textContent = assignment.template.title;
     byId('makeup-student').textContent = assignment.studentLabel + ' · раунд ' + assignment.revision;
     window.VkatApp.showScreen('makeup');
@@ -425,18 +447,22 @@
     const fragment = /^#makeup=([A-Za-z0-9_-]{43})$/.exec(window.location.hash);
     if (!fragment || !/^https?:$/.test(window.location.protocol)) return false;
     linkKey = fragment[1];
+    window.VkatStorage.writePersonalMakeupLink(linkKey);
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     return true;
   }
 
   function init() {
     sync.init(syncChanged);
-    readLink();
+    if (!readLink() && /^https?:$/.test(window.location.protocol)) {
+      const savedKey = window.VkatStorage.readPersonalMakeupLink();
+      if (savedKey && /^[A-Za-z0-9_-]{43}$/.test(savedKey)) linkKey = savedKey;
+    }
     window.addEventListener('hashchange', () => {
-      if (!readLink() || !window.VkatStorage.getActiveProfileSync()) return;
-      if (session && !save()) return;
-      window.VkatApp.showScreen('start');
+      if (!readLink()) return;
+      openPersonalAssignment();
     });
+    byId('makeup-retry').addEventListener('click', openPersonalAssignment);
     const input = /** @type {HTMLInputElement} */ (byId('makeup-file'));
     byId('btn-makeups').addEventListener('click', showLibrary);
     byId('makeup-import').addEventListener('click', () => input.click());
@@ -467,5 +493,9 @@
     window.addEventListener('pagehide', () => { if (session) save(); });
   }
 
-  window.Vkat.define('makeups', { init, openLink, leave, edit, checked, openedHint, complete, next, get task() { return task; } });
+  window.Vkat.define('makeups', {
+    init, resumeProfileSync, openPersonalAssignment, leave, edit, checked, openedHint, complete, next,
+    get isPersonalLink() { return Boolean(linkKey); },
+    get task() { return task; }
+  });
 })(window);

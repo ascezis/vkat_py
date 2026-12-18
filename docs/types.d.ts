@@ -431,6 +431,8 @@ interface VkatStorageApi {
   listMakeups(): Array<Record<string, any>>;
   saveMakeup(profileId: string, record: Record<string, any>, previousSequence: number | null): void;
   getMakeupCredentials(profileId: string): Record<string, string>;
+  readPersonalMakeupLink(): string | null;
+  writePersonalMakeupLink(key: string): void;
   saveMakeupCredential(profileId: string, key: string, credential: string): void;
   KEYS: Record<string, string>;
   listProfiles(): Promise<ProfileMeta[]>;

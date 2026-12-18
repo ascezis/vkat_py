@@ -191,10 +191,19 @@ body {
   background: var(--bg);
 }
 #makeup-home { grid-area: home; justify-self: start; }
+#makeup-home[hidden] { display: none; }
 @media (min-width: 861px) {
   #makeup-bar:has(#makeup-task-picker[hidden]) {
     grid-template-columns: auto minmax(0, 1fr) minmax(120px, 180px);
     grid-template-areas: 'home context progress';
+  }
+  #makeup-bar:has(#makeup-home[hidden]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(120px, 180px);
+    grid-template-areas: 'context task progress';
+  }
+  #makeup-bar:has(#makeup-home[hidden]):has(#makeup-task-picker[hidden]) {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 180px);
+    grid-template-areas: 'context progress';
   }
 }
 .makeup-context { grid-area: context; display: grid; gap: 4px; overflow-wrap: anywhere; }
@@ -253,6 +262,12 @@ body {
   }
   #makeup-bar:has(#makeup-task-picker[hidden]) {
     grid-template-areas: 'home home' 'context progress';
+  }
+  #makeup-bar:has(#makeup-home[hidden]) {
+    grid-template-areas: 'context progress' 'task task';
+  }
+  #makeup-bar:has(#makeup-home[hidden]):has(#makeup-task-picker[hidden]) {
+    grid-template-areas: 'context progress';
   }
 }
 @media (max-width: 480px) {

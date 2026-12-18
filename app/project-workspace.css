@@ -1,0 +1,198 @@
+/* Общие элементы терариума и лаборатории. */
+.life-header-title::before, .intro-title::before {
+  content: "> ";
+  color: var(--brand-orange);
+  font-family: var(--font-mono);
+}
+.life-header-title { font-size: 18px; }
+.life-header .btn-ghost-sm { font-size: 12px; min-height: 32px; }
+.life-header-right { flex-shrink: 1; }
+#screen-life .life-hud { flex-wrap: wrap; height: auto; gap: 6px; }
+#screen-life .hud-left { flex-wrap: wrap; gap: 4px 12px; }
+#life-sparkline { margin-left: auto; }
+.life-dot.done:not(.current) { border-bottom-color: var(--brand-orange); }
+.life-pattern-toast { min-width: 0; overflow-wrap: anywhere; }
+.project-intro-active .life-header :is(.life-step-badge,.life-step-dots,.life-pattern-toast) {
+  display: none !important;
+}
+:is(#screen-life,#screen-pet) :is(button,summary):focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 3px;
+}
+
+/* Введение */
+@media (min-width: 901px) and (max-height: 820px) {
+  .life-intro-view { padding-block: 16px; }
+  .life-intro-view .life-intro-container { gap: 18px; }
+  #screen-pet .pet-lesson-view:not(:has([aria-expanded="true"])) .life-code-wrapper {
+    height: clamp(210px, 100dvh - 500px, 268px);
+  }
+  #screen-pet .pet-lesson-view:has([aria-expanded="true"]) .life-code-wrapper {
+    height: clamp(210px, 100dvh - 545px, 268px);
+  }
+}
+.life-intro-container { max-width: 1064px; gap: 28px; }
+.life-intro-tabs { padding: 0; gap: 6px; }
+.life-intro-tabs .intro-tab-btn {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 12px 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.life-intro-tabs .intro-tab-btn:hover { color: var(--text); }
+.life-intro-tabs .intro-tab-btn.active { color: var(--text); border-color: var(--brand-orange); }
+.intro-kicker, .intro-box-title { font-size: 12px; color: var(--text-muted); }
+.intro-slide .intro-title, #pet-intro-view .intro-slide .intro-title {
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.25;
+  margin: 8px 0 22px;
+}
+.intro-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(28px, 4vw, 64px);
+}
+.intro-content { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+#pet-intro-view .intro-content p { margin: 0 0 14px; max-width: none; line-height: 1.6; }
+.intro-content code { font: 14px var(--font-mono); color: var(--text); }
+.intro-box, .intro-interactive-moore, .intro-demo-container, .roadmap-item {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+.intro-box { border-left: 2px solid var(--brand-orange); padding: 14px 18px; }
+.intro-box-formula { font-size: 13px; gap: 6px; }
+.intro-box .intro-box-desc { margin-bottom: 0; }
+.pet-initial-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; }
+.pet-initial-stats b { color: var(--text); font-family: var(--font-mono); }
+#pet-intro-view .intro-visual {
+  background: radial-gradient(var(--border) .8px, transparent 1px) center / 16px 16px var(--bg-panel-alt);
+  padding: 24px 12px;
+  border: 1px solid var(--border);
+}
+.intro-visual .glyph { width: min(100%, 380px); }
+.intro-footer { margin-top: 16px; flex-wrap: wrap; }
+#pet-intro-view .intro-footer button { margin: 0; }
+.intro-footer button { min-height: 40px; height: auto; }
+.intro-footer button:first-child:not(:only-child) { margin-right: auto; }
+.intro-demo-actions, .moore-widget-header { flex-wrap: wrap; gap: 8px; }
+.intro-demo-canvas-row { min-width: 0; }
+#life-demo-canvas { max-width: 100%; height: auto; }
+@media (min-width: 901px) {
+  #life-intro-slides [data-slide="3"] .intro-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(520px, 1.5fr);
+    gap: 0 24px;
+    align-content: start;
+    grid-template-rows: auto 1fr;
+  }
+  .intro-slide .intro-demo-container { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .intro-demo-actions .life-btn { padding-inline: 9px; }
+  .intro-rules-list li { margin-bottom: 14px; }
+  .intro-demo-canvas-row #life-demo-canvas { width: 44%; height: auto; }
+}
+
+/* Условие, подсказки и редактор */
+:is(#screen-life,#screen-pet) .life-editor-panel {
+  padding: 18px clamp(18px, 2.1vw, 36px);
+  gap: 14px;
+}
+.pet-lesson-view, .pet-dictionary-view { gap: 14px; }
+:is(#screen-life,#screen-pet) .life-task-card {
+  background: none;
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+:is(#screen-life,#screen-pet) .life-task-card h2 {
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+.life-task-desc { line-height: 1.55; overflow-wrap: anywhere; }
+.life-task-desc li { margin-bottom: 4px; }
+.life-task-desc p, .life-task-desc ul { margin-block: 6px; }
+.project-explanation, .life-hint-box { margin-top: 6px; }
+.project-explanation summary, .pet-stdin-row summary, .life-hint-box .life-btn {
+  width: fit-content;
+  cursor: pointer;
+  font: 13px/1.5 var(--font-mono);
+  padding: 5px 0;
+  height: auto;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+.project-explanation summary::marker, .pet-stdin-row summary::marker { color: var(--brand-orange); }
+.life-hint-box .life-btn::before { content: "+ "; color: var(--brand-orange); margin-right: 8px; }
+.life-hint-box .life-btn[aria-expanded=true]::before { content: "− "; }
+.life-hint-box .life-btn:hover:not(:disabled), .project-explanation summary:hover, .pet-stdin-row summary:hover {
+  background: none;
+  color: var(--brand-orange);
+}
+.life-hint-item { border-left: 2px solid var(--brand-orange); overflow-wrap: anywhere; }
+.life-hint-content { margin: 6px 0 0; }
+.life-hint-item, .life-feedback-msg, .pet-dictionary-feedback { scroll-margin-block: 14px; }
+.life-hint-meta { color: var(--text-muted); }
+.life-glyph-slot:empty { display: none; }
+:is(#screen-life,#screen-pet) .life-code-wrapper {
+  height: clamp(210px, 31vh, 360px);
+  min-height: 210px;
+  flex: none;
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+:is(#screen-life,#screen-pet) .life-code-wrapper:focus-within { border-color: var(--text-muted); }
+:is(#screen-life,#screen-pet) .life-action-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0;
+}
+:is(#screen-life,#screen-pet) .life-action-buttons {
+  align-self: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.life-action-buttons .life-btn { height: 42px; }
+.life-feedback-msg { order: 1; overflow-wrap: anywhere; }
+.life-feedback-msg:empty { display: none; }
+#screen-pet .pet-stdin-row { display: block; padding: 6px 0; }
+.pet-stdin-row label { display: block; margin: 8px 0; }
+.pet-dictionary-hints { padding-top: 6px; margin-top: 10px; }
+.pet-dictionary-task { padding: 14px 18px; }
+.pet-dictionary-actions { justify-content: flex-end; }
+#screen-pet .life-canvas-panel { padding-block: 16px; }
+.pet-dictionary-options button { padding: 9px 12px; }
+.pet-dictionary-head, .pet-dictionary-hint-head { flex-wrap: wrap; gap: 6px; }
+.pet-dictionary-task { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .life-header { height: auto; min-height: 56px; padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
+  .life-header-left, .life-header-right { flex-wrap: wrap; gap: 8px; max-width: 100%; }
+  #screen-pet .life-step-dots { display: inline-flex; }
+  .life-intro-view { padding: 16px; }
+  .intro-pair { grid-template-columns: 1fr; gap: 12px; }
+  .life-intro-tabs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 2px; }
+  .life-intro-tabs .intro-tab-btn { padding: 10px 4px; font-size: 12px; white-space: normal; }
+  .intro-demo-canvas-row, .moore-grid-wrapper { flex-wrap: wrap; }
+  .intro-demo-info { min-width: 0; }
+  .intro-content { overflow-wrap: anywhere; }
+  .intro-demo-container, .intro-interactive-moore { padding: 12px; }
+  .life-controls-bar { gap: 8px; }
+  :is(#screen-life,#screen-pet) .life-editor-panel { padding: 16px; min-width: 0; }
+  .life-action-buttons .life-btn, #btn-life-run-local, #btn-life-submit { padding-inline: 10px; }
+  .life-action-buttons .life-btn { flex: 1 1 auto; }
+  .life-header-title { font-size: 15px; }
+  .life-task-card h2 { font-size: 19px; }
+  .pet-dictionary-options button { overflow-wrap: anywhere; }
+}
+@media (max-width: 440px) {
+  #screen-life .hud-left { width: 100%; justify-content: space-between; gap: 6px; }
+  #screen-life .hud-item strong { display: block; margin: 0; }
+  #screen-life .hud-item { display: grid; gap: 2px; }
+  #screen-life .life-hud { position: relative; }
+  #life-sparkline { display: none; }
+  .life-intro-view .intro-demo-actions button { padding-inline: 8px; }
+  #screen-pet .life-step-badge { font-size: 12px; }
+}

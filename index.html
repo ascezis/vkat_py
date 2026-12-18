@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0B0C'/%3E%3Cpath d='M8 7l7 9-7 9' stroke='%23FF6A00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Crect x='17' y='22' width='8' height='3.5' rx='1.75' fill='%23FFFFFF'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="app/styles.css?v=3.13.0">
   <link rel="stylesheet" href="app/pet-art.css">
+  <link rel="stylesheet" href="app/project-workspace.css">
 </head>
 
 <body>
@@ -867,7 +868,7 @@
         <button type="button" id="btn-life-back" class="btn-ghost-sm" title="Вернуться на витрину пет-проектов">← Пет-проекты</button>
         <h1 class="life-header-title">Alife-System</h1>
         <span class="life-step-badge" id="life-step-indicator">шаг 1 из 4</span>
-        <span class="life-step-dots" id="life-step-dots"></span>
+        <span class="life-step-dots" aria-label="Шаги проекта" role="group" id="life-step-dots"></span>
       </div>
       <div class="life-header-right">
         <button type="button" id="btn-life-open-intro" class="btn-ghost-sm life-btn-theory" title="Теория и правила симулятора">Теория и правила</button>
@@ -883,7 +884,7 @@
     <div id="life-intro-view" class="life-intro-view" style="display: none;">
       <div class="life-intro-container">
         <!-- Навигационные вкладки глав -->
-        <nav class="life-intro-tabs" id="life-intro-tabs">
+        <nav class="life-intro-tabs" id="life-intro-tabs" aria-label="Разделы введения">
           <button type="button" class="intro-tab-btn active" data-slide="1">01 Конвей</button>
           <button type="button" class="intro-tab-btn" data-slide="2">02 Окрестность Мура</button>
           <button type="button" class="intro-tab-btn" data-slide="3">03 Законы B3/S23</button>
@@ -895,24 +896,26 @@
           <!-- СЛАЙД 1: Концепт: Игра без игроков -->
           <article class="intro-slide active" data-slide="1">
             <div class="intro-kicker">концепт симуляции</div>
-            <h2 class="intro-title">Джон Конвей и феномен эмерджентности</h2>
-            <div class="intro-photo-row">
-            <figure class="intro-photo">
-              <img src="assets/images/conway.jpg" alt="Джон Х. Конвей, 2005">
-              <figcaption class="intro-photo-attribution">фото: Thane Plambeck · CC BY 2.0</figcaption>
-            </figure>
-            </div>
-            <div class="intro-content">
-              <p>В 1970 году британский математик Джон Конвей разработал модель «Жизнь» (Game of Life). Это математический клеточный автомат класса <strong>Zero-player game</strong> — игра с нулевым числом игроков.</p>
-              <p>Здесь нет персонажей, джойстиков или команд перемещения в коде. Твоя роль — <strong>архитектор законов физики</strong>. Ты задаёшь локальные правила поведения для отдельной клетки, а макромир эволюционирует сам.</p>
-              <div class="intro-box">
-                <div class="intro-box-title">Главный принцип клеточных автоматов</div>
-                <div class="intro-box-formula">
-                  <span>Простые правила одной клетки</span>
-                  <span class="formula-arrow">→</span>
-                  <span class="formula-accent">Сложное коллективное поведение</span>
+            <h2 class="intro-title">Как устроена «Жизнь» Джона Конвея</h2>
+            <div class="intro-pair">
+              <div class="intro-content">
+                <p>В 1970 году британский математик Джон Конвей разработал модель «Жизнь» (Game of Life). Это математический клеточный автомат класса <strong>Zero-player game</strong> — игра с нулевым числом игроков.</p>
+                <p>Ты задаёшь правило для одной клетки. На каждом шаге все клетки одновременно меняют состояние. Из этих изменений складывается поведение целого поля. Это явление называют <strong>эмерджентностью</strong>.</p>
+                <div class="intro-box">
+                  <div class="intro-box-title">Главный принцип клеточных автоматов</div>
+                  <div class="intro-box-formula">
+                    <span>Простые правила одной клетки</span>
+                    <span class="formula-arrow">→</span>
+                    <span class="formula-accent">Сложное коллективное поведение</span>
+                  </div>
+                  <p class="intro-box-desc">Из двух условий рождаются вечные осцилляторы, пульсары, самодвижущиеся планеры (глайдеры) и вычислительные конвейеры, способные эмулировать компьютер Тьюринга.</p>
                 </div>
-                <p class="intro-box-desc">Из двух условий рождаются вечные осцилляторы, пульсары, самодвижущиеся планеры (глайдеры) и вычислительные конвейеры, способные эмулировать компьютер Тьюринга.</p>
+              </div>
+              <div class="intro-photo-row">
+              <figure class="intro-photo">
+                <img src="assets/images/conway.jpg" alt="Джон Х. Конвей, 2005">
+                <figcaption class="intro-photo-attribution">фото: Thane Plambeck · CC BY 2.0</figcaption>
+              </figure>
               </div>
             </div>
             <div class="intro-footer">
@@ -986,7 +989,7 @@
                     <button type="button" class="life-btn life-btn-sm" id="btn-demo-toggle">Пауза</button>
                   </div>
                 </div>
-                <div class="intro-demo-hint">Полигон живой: тыкай в клетки — клик ставит или убирает, зажми и веди — рисуй. Эволюция идёт сама, ⏸ — пауза.</div>
+                <div class="intro-demo-hint">Нажми на клетку, чтобы изменить её состояние. Удерживай и веди, чтобы рисовать.</div>
                 <div class="intro-demo-canvas-row">
                   <canvas id="life-demo-canvas" width="280" height="280"></canvas>
                   <div class="intro-demo-info" id="intro-demo-info">
@@ -1117,10 +1120,14 @@
       <section class="life-editor-panel" id="life-editor-panel">
         <div class="life-task-card">
           <h2 id="life-task-title">Шаг 1: Сенсор границ мира</h2>
-          <div id="life-glyph-slot" class="life-glyph-slot"></div>
           <div id="life-task-desc" class="life-task-desc"></div>
+          <details class="project-explanation">
+            <summary>Схема и пояснение</summary>
+            <div id="life-glyph-slot" class="life-glyph-slot"></div>
+            <p class="life-narrative"></p>
+          </details>
           <div class="life-hint-box">
-            <button type="button" id="btn-life-hint" class="life-btn life-btn-sm life-btn-ghost" style="display: none;">Подсказка</button>
+            <button type="button" id="btn-life-hint" aria-controls="life-hint-content" aria-expanded="false" class="life-btn life-btn-sm life-btn-ghost" style="display: none;">Подсказка</button>
             <div id="life-hint-content" class="life-hint-content"></div>
           </div>
         </div>
@@ -1139,7 +1146,7 @@
         </div>
 
         <div class="life-action-bar">
-          <div id="life-feedback" class="life-feedback-msg"></div>
+          <div id="life-feedback" role="status" class="life-feedback-msg"></div>
           <div class="life-action-buttons">
             <button type="button" id="btn-life-run-local" class="life-btn life-btn-ghost" disabled title="Откроется после сдачи шагов 1-3">Испытать на поле</button>
             <button type="button" id="btn-life-submit" class="life-btn" title="Ctrl + Enter">Проверить</button>
@@ -1183,7 +1190,7 @@ def get_grid_json(grid):
         <button type="button" id="btn-pet-back" class="btn-ghost-sm" title="Вернуться на витрину пет-проектов">← Пет-проекты</button>
         <h1 class="life-header-title">Тамагочи</h1>
         <span class="life-step-badge" id="pet-step-indicator">шаг 1 из 4</span>
-        <span class="life-step-dots" id="pet-step-dots"></span>
+        <span class="life-step-dots" aria-label="Шаги проекта" role="group" id="pet-step-dots"></span>
       </div>
       <div class="life-header-right">
         <button type="button" id="btn-pet-open-intro" class="btn-ghost-sm life-btn-theory" title="Как устроен терариум">Как играть</button>
@@ -1194,37 +1201,46 @@ def get_grid_json(grid):
     <!-- ВВОДНЫЙ БРИФИНГ (2 СЛАЙДА) -->
     <div id="pet-intro-view" class="life-intro-view" style="display: none;">
       <div class="life-intro-container">
-        <nav class="life-intro-tabs" id="pet-intro-tabs">
+        <nav class="life-intro-tabs" id="pet-intro-tabs" aria-label="Разделы введения">
           <button type="button" class="intro-tab-btn active" data-slide="1">01 Знакомство</button>
           <button type="button" class="intro-tab-btn" data-slide="2">02 Управление</button>
         </nav>
         <div id="pet-intro-slides">
           <article class="intro-slide" data-slide="1">
-            <h2>Это Байт. Он пока в яйце.</h2>
-            <div class="intro-visual" data-glyph="petHatch"></div>
-            <p>Тамагочи — пет-проект, где твой Python становится жизнью: пара строк — и питомец на сцене
-              меняет поведение. Никаких двумерных списков — питомец это <b>словарь</b>:
-              ключи <b>«имя»</b>, <b>«сытость»</b>, <b>«настроение»</b>, <b>«энергия»</b> (числа 0..100).</p>
-            <p>Яйцо трескается от каждой проверки — даже неудачной. Собери питомца в шаге 1 —
-              и скорлупа разломится у тебя на глазах.</p>
-            <p>Каждый шаг — несколько строк и мгновенный результат: Байт жуёт твоим <code>feed()</code>,
-              прыгает твоим <code>play()</code> и живёт по часам твоего <code>tick()</code>.</p>
+            <div class="intro-kicker">Знакомство</div>
+            <h2 class="intro-title">Это Байт. Он пока в яйце.</h2>
+            <div class="intro-pair">
+              <div class="intro-content">
+                <p>Чтобы Байт вылупился, создай для него <strong>словарь Python</strong>. По ключу <code>имя</code> хранится строка. Ещё три ключа хранят числа от 0 до 100.</p>
+                <div class="intro-box">
+                  <div class="intro-box-title">В начале игры</div>
+                  <div class="pet-initial-stats"><span>Сытость <b>50</b></span><span>Настроение <b>50</b></span><span>Энергия <b>50</b></span></div>
+                </div>
+                <p>При каждой проверке на скорлупе появляется трещина. Когда словарь будет готов, из яйца вылупится Байт.</p>
+                <p>Дальше ты напишешь функции <code>feed()</code>, <code>play()</code> и <code>tick()</code>. Они позволят кормить Байта, играть с ним и следить за временем.</p>
+              </div>
+              <div class="intro-visual" data-glyph="petHatch"></div>
+            </div>
+            <div class="intro-footer">
+              <button type="button" class="life-btn" data-pet-slide="2">Управление →</button>
+            </div>
           </article>
           <article class="intro-slide" data-slide="2">
-            <h2>Управление терариумом</h2>
-            <p>Кнопки сцены — это <b>вызовы твоих сданных функций</b>: «Кормить» запускает твой
-              <code>feed()</code> (оживёт после шага 2), «Играть» — твой <code>play()</code> (после шага 3).
-              «Спать» — единственное действие без кода, доступно сразу после вылупления.
-              После шага 4 заведутся суточные часы: «+1 час» и «Автодень».</p>
-            <div class="intro-visual" data-glyph="petDay"></div>
-            <p><b>Клик по питомцу</b> — погладить (чуть-чуть настроения в подарок).</p>
-            <p>После вылупления откроется «Словарь Байта»: три опыта с ключами и значениями и свободная песочница на живом питомце.</p>
-            <p>Кнопка <b>«Запустить»</b> — свободная песочница: управляй питомцем кодом прямо из редактора!
-              Вызывай <code>feed(pet)</code>, <code>play(pet)</code> или меняй словарь <code>pet</code> руками —
-              Байт на сцене тут же применит твои изменения.</p>
-            <p>Питомец «спит в капсуле», пока ты не в сети: между сессиями статы бережно замораживаются —
-              никакого мёртвого питомца после выходных.</p>
-            <button type="button" id="btn-pet-enter-lab" class="life-btn">Войти в терариум →</button>
+            <div class="intro-kicker">Управление</div>
+            <h2 class="intro-title">Как устроен терариум</h2>
+            <div class="intro-pair">
+              <div class="intro-content">
+                <p>Нажми на Байта, чтобы погладить его и поднять настроение. Сразу после вылупления его можно уложить спать. Тогда же откроется «Словарь Байта» с тремя заданиями и свободным опытом.</p>
+                <p>После второго шага кнопка <strong>«Кормить»</strong> вызовет твою функцию <code>feed(pet)</code>. После третьего шага заработает <strong>«Играть»</strong> с функцией <code>play(pet)</code>.</p>
+                <p>На четвёртом шаге появятся часы. Переводи время кнопкой «+1 час» или включи «Автодень». Пока тебя нет, время в терариуме стоит.</p>
+                <p>Чтобы проверить идею, измени словарь <code>pet</code> в редакторе и нажми <strong>«Запустить»</strong>. Результат увидишь на сцене.</p>
+              </div>
+              <div class="intro-visual" data-glyph="petDay"></div>
+            </div>
+            <div class="intro-footer">
+              <button type="button" class="life-btn life-btn-ghost" data-pet-slide="1">← Назад</button>
+              <button type="button" id="btn-pet-enter-lab" class="life-btn">Войти в терариум →</button>
+            </div>
           </article>
         </div>
       </div>
@@ -1259,10 +1275,14 @@ def get_grid_json(grid):
         <div id="pet-lesson-view" class="pet-lesson-view">
         <div class="life-task-card">
           <h2 id="pet-task-title">Шаг 1: Искра жизни</h2>
-          <div id="pet-glyph-slot" class="life-glyph-slot"></div>
           <div id="pet-task-desc" class="life-task-desc"></div>
+          <details class="project-explanation">
+            <summary>Схема и пояснение</summary>
+            <div id="pet-glyph-slot" class="life-glyph-slot"></div>
+            <p class="life-narrative"></p>
+          </details>
           <div class="life-hint-box">
-            <button type="button" id="btn-pet-hint" class="life-btn life-btn-sm life-btn-ghost" style="display: none;">Подсказка</button>
+            <button type="button" id="btn-pet-hint" aria-controls="pet-hint-content" aria-expanded="false" class="life-btn life-btn-sm life-btn-ghost" style="display: none;">Подсказка</button>
             <div id="pet-hint-content" class="life-hint-content"></div>
           </div>
         </div>
@@ -1281,15 +1301,16 @@ def get_grid_json(grid):
         </div>
 
         <div class="life-action-bar">
-          <div id="pet-feedback" class="life-feedback-msg"></div>
+          <div id="pet-feedback" role="status" class="life-feedback-msg"></div>
           <div class="life-action-buttons">
             <button type="button" id="btn-pet-run" class="life-btn life-btn-ghost" title="Свободный запуск: строки ввода ниже питают input()">Запустить</button>
             <button type="button" id="btn-pet-submit" class="life-btn" title="Ctrl + Enter">Проверить</button>
           </div>
-          <div class="pet-stdin-row">
+          <details class="pet-stdin-row">
+            <summary>Ввод для input()</summary>
             <label for="pet-stdin-input">строки ввода (по одной на строку):</label>
             <textarea id="pet-stdin-input" class="pet-stdin-input" rows="3" spellcheck="false" placeholder="3&#10;7&#10;10"></textarea>
-          </div>
+          </details>
         </div>
         </div>
         <section id="pet-dictionary-view" class="pet-dictionary-view" hidden aria-label="Лаборатория словаря Байта">

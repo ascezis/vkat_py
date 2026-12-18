@@ -294,8 +294,10 @@
     } else {
       S.dom.glyphSlot.innerHTML = '';
     }
-    S.dom.taskDesc.innerHTML =
-      '<p class="life-narrative">' + escapeHtml(step.narrative) + '</p>' + step.taskHtml;
+    S.dom.taskDesc.innerHTML = step.taskHtml;
+    const explanation = S.dom.glyphSlot.parentElement;
+    explanation.open = false;
+    explanation.querySelector('.life-narrative').textContent = step.narrative || '';
 
     const drafts = (window.VkatApp && window.VkatApp.state.codeDrafts) || {};
     S.dom.editor.value = drafts[step.id] || step.initialCode;
@@ -354,6 +356,7 @@
   // ─── Подсказки (паттерн life-renderer) ───────────────────────────────────────
 
   function updateHintButton() {
+    S.dom.btnHint.setAttribute('aria-expanded', String(S.dom.hintContent.style.display !== 'none'));
     const step = S.module.steps[S.currentStepIndex];
     if (!step) return;
     const hints = (step.hints || []).map(h => typeof h === 'string' ? { text: h } : h);
@@ -392,6 +395,9 @@
       S.dom.hintContent.style.display = isVis ? 'none' : 'flex';
     }
     updateHintButton();
+    if (S.dom.hintContent.style.display !== 'none') {
+      S.dom.hintContent.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function renderHintsList(hints, count) {
@@ -512,12 +518,8 @@
   }
 
   function showFeedback() {
-    if (S.dom.editorPanel) {
-      S.dom.editorPanel.scrollTop = S.dom.editorPanel.scrollHeight;
-      setTimeout(() => {
-        if (S.dom.editorPanel) S.dom.editorPanel.scrollTop = S.dom.editorPanel.scrollHeight;
-      }, 400);
-    }
+    // На телефоне прокручивается вся страница, на компьютере — правая панель.
+    S.dom.feedback.scrollIntoView({ block: 'nearest' });
   }
 
   function onStepPassed(step, code, result) {
@@ -819,7 +821,14 @@
   function showIntroView(slideNum) {
     S.introActive = true;
     S.introSlide = Math.max(1, Math.min(2, typeof slideNum === 'number' ? slideNum : 1));
-    if (S.dom.introView) S.dom.introView.style.display = 'block';
+    if (S.dom.introView) {
+      S.dom.introView.style.display = 'block';
+      S.dom.introView.scrollTop = 0;
+      S.dom.introView.parentElement.classList.add('project-intro-active');
+      if (S.dom.introView.getBoundingClientRect().top < 0) {
+        S.dom.introView.parentElement.scrollIntoView({ block: 'start' });
+      }
+    }
     // Workbench скрывается на время брифинга (как в Alife)
     const body = document.getElementById('pet-body');
     if (body) body.style.display = 'none';
@@ -831,6 +840,8 @@
       tabs.forEach(tab => {
         const s = parseInt(tab.dataset.slide, 10);
         tab.classList.toggle('active', s === S.introSlide);
+        if (s === S.introSlide) tab.setAttribute('aria-current', 'step');
+        else tab.removeAttribute('aria-current');
       });
     }
     if (S.dom.introSlides) {
@@ -846,7 +857,10 @@
     S.introActive = false;
     const body = document.getElementById('pet-body');
     if (body) body.style.display = '';
-    if (S.dom.introView) S.dom.introView.style.display = 'none';
+    if (S.dom.introView) {
+      S.dom.introView.style.display = 'none';
+      S.dom.introView.parentElement.classList.remove('project-intro-active');
+    }
     if (S.dom.btnOpenIntro) S.dom.btnOpenIntro.style.display = 'inline-flex';
     if (S.dom.btnSkipIntro) S.dom.btnSkipIntro.style.display = 'none';
     if (window.VkatStorage) {
@@ -961,6 +975,9 @@
       });
     }
 
+    S.dom.introSlides.querySelectorAll('[data-pet-slide]').forEach(btn => {
+      btn.addEventListener('click', () => showIntroView(Number(btn.dataset.petSlide)));
+    });
     S.dom.btnSubmit.addEventListener('click', submitStep);
     S.dom.btnRun.addEventListener('click', runFree);
     S.dom.btnHint.addEventListener('click', revealHint);
